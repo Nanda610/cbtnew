@@ -51,6 +51,10 @@ export function getEmbeddedStandaloneSnapshot() {
  */
 export function isOfflineModeEnabled(): boolean {
   if (typeof window === 'undefined') return true;
+  const host = window.location.hostname.toLowerCase();
+  if (host.endsWith('.vercel.app') || host.endsWith('.vercel.dev')) {
+    return false;
+  }
   if (getEmbeddedStandaloneSnapshot()) {
     // Exported standalone HTML packages default to local offline storage isolation
     try {
@@ -70,9 +74,9 @@ export function isOfflineModeEnabled(): boolean {
   try {
     const stored = localStorage.getItem(OFFLINE_MODE_KEY);
     if (stored === null) {
-      // Default to Offline Mode enabled
-      localStorage.setItem(OFFLINE_MODE_KEY, 'true');
-      return true;
+      // Default to Online Mode enabled for multi-device realtime sync
+      localStorage.setItem(OFFLINE_MODE_KEY, 'false');
+      return false;
     }
     return stored !== 'false';
   } catch {

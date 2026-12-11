@@ -48,6 +48,9 @@ import {
   syncScheduleSessionsToCloud,
   syncAccountsToCloud,
   broadcastProctorActionToCloud,
+  syncSessionToCloud,
+  syncMonitoringFeedToCloud,
+  syncViolationToCloud,
   isFirestoreOnline,
 } from './firestoreSync.ts';
 
@@ -993,15 +996,6 @@ export function initOnlineRealtimeSync(): void {
           const mergedParts = mergeParticipantsNonDestructive(data.participants, true);
           saveParticipantsLocalOnly(mergedParts);
           hasChanges = true;
-          // If local had more participants than server, push the merged list back to server & Firestore
-          if (mergedParts.length > data.participants.length || mergedParts.length > prevCount) {
-            fetch('/api/sync/participants', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(mergedParts),
-            }).catch(() => {});
-            persistParticipantsToFirestore(mergedParts);
-          }
         } else {
           const recovered = mergeParticipantsNonDestructive([], true);
           saveParticipantsLocalOnly(recovered);
@@ -1352,6 +1346,14 @@ export async function persistResultToFirestore(result: ExamResult): Promise<void
   await upsertSupabaseDocument('results', cleanFirestoreData(getExamResults())).catch(() => {});
 }
 
+export async function persistSessionToFirestore(session: ExamSession): Promise<void> {
+  await syncSessionToCloud(session);
+}
+
+export async function persistViolationToFirestore(violation: any): Promise<void> {
+  await syncViolationToCloud(violation);
+}
+
 export async function pushAllDataToSupabase(): Promise<{
   success: boolean;
   syncedKeys: string[];
@@ -1512,6 +1514,12 @@ export function rotateExamTokenNow(): InstitutionSettings {
 }
 
 export function rotateExamTokenIfExpired(): InstitutionSettings | null {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname.toLowerCase();
+    if (!host.includes('localhost') && !host.includes('127.0.0.1')) {
+      return null;
+    }
+  }
   const current = getInstitutionSettings();
   const updatedMs = current.token_updated_at ? new Date(current.token_updated_at).getTime() : 0;
   if (!updatedMs || isNaN(updatedMs) || Date.now() - updatedMs >= TOKEN_ROTATION_INTERVAL_MS) {
@@ -2123,11 +2131,7 @@ export function saveActiveSession(session: ExamSession): void {
   notifyDataChanged('sessions');
 
   if (!isOfflineModeEnabled()) {
-    fetch('/api/sync/sessions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session }),
-    }).catch(() => {});
+    persistSessionToFirestore(session).catch(() => {});
   }
 }
 
@@ -2514,6 +2518,10 @@ export function updateStudentMonitoringFeed(
     }
 
     localStorage.setItem(MONITORING_FEEDS_KEY, JSON.stringify(feedsForStorage));
+
+    if (!isOfflineModeEnabled()) {
+      syncMonitoringFeedToCloud(feedsForStorage[feedUpdate.participant_id]).catch(() => {});
+    }
     notifyDataChanged('monitoring_feed');
   } catch (e) {
     console.error('Error saving student monitoring feed:', e);
@@ -2559,6 +2567,10 @@ export function addMonitoringViolationLog(
     const updated = [newEntry, ...logs].slice(0, 150);
     localStorage.setItem(MONITORING_LOGS_KEY, JSON.stringify(updated));
     notifyDataChanged('monitoring_logs');
+
+    if (!isOfflineModeEnabled()) {
+      persistViolationToFirestore(newEntry).catch(() => {});
+    }
   } catch (e) {
     console.error('Error logging monitoring violation:', e);
   }

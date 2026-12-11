@@ -27,8 +27,17 @@ import {
   ExamResult,
   ExamScheduleSession,
   UserAccount,
+  ExamSession,
 } from '@/src/types/cbt.ts';
 import { ALL_SMP_GENERAL_EXAMS, ALL_SMP_TKA_QUESTIONS } from './defaultTkaQuestions.ts';
+import {
+  appendSharedList,
+  listenSharedDoc,
+  mergeSharedMap,
+  readSharedDoc,
+  SHARED_DOCS,
+  writeSharedDoc,
+} from './sharedCloud.ts';
 
 const SETTINGS_KEY = 'cbt_smp_tka_institution_settings_v3';
 const EXAMS_KEY = 'cbt_smp_tka_exams_v3';
@@ -37,6 +46,9 @@ const QUESTIONS_KEY = 'cbt_smp_tka_questions_v3';
 const RESULTS_KEY = 'cbt_smp_tka_exam_results_v3';
 const SCHEDULE_SESSIONS_KEY = 'cbt_smp_tka_schedule_sessions_v1';
 const ACCOUNTS_KEY = 'cbt_smp_tka_user_accounts_v1';
+const SESSIONS_KEY = 'cbt_smp_tka_sessions_v3';
+const MONITORING_FEEDS_KEY = 'cbt_smp_tka_monitoring_feeds_v1';
+const MONITORING_LOGS_KEY = 'cbt_smp_tka_monitoring_logs_v1';
 
 let isSyncInitialized = false;
 let activeUnsubscribers: Unsubscribe[] = [];
@@ -129,6 +141,10 @@ export function startFirestoreRealtimeSync(): () => void {
 
   isSyncInitialized = true;
   activeUnsubscribers = [];
+  activeUnsubscribers.push(...startSharedDocumentSync());
+  return () => {
+    stopFirestoreRealtimeSync();
+  };
 
   // Seed check in background
   seedFirestoreIfEmpty().catch(() => {});
@@ -294,6 +310,116 @@ export function startFirestoreRealtimeSync(): () => void {
       }
     );
     activeUnsubscribers.push(unsubActions);
+
+    // 7. QUESTIONS LISTENER (collection: questions)
+    const unsubQuestions = onSnapshot(
+      collection(db, 'questions'),
+      (colSnap) => {
+        isCloudOnline = true;
+        if (!colSnap.empty) {
+          const remoteQuestions: Question[] = [];
+          colSnap.forEach((doc) => {
+            remoteQuestions.push(doc.data() as Question);
+          });
+          if (remoteQuestions.length > 0) {
+            localStorage.setItem(QUESTIONS_KEY, JSON.stringify(remoteQuestions));
+            notifyLocalChange('firestore_questions');
+          }
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'questions');
+      }
+    );
+    activeUnsubscribers.push(unsubQuestions);
+
+    // 8. USER ACCOUNTS LISTENER (collection: user_accounts)
+    const unsubAccounts = onSnapshot(
+      collection(db, 'user_accounts'),
+      (colSnap) => {
+        isCloudOnline = true;
+        if (!colSnap.empty) {
+          const remoteAccounts: UserAccount[] = [];
+          colSnap.forEach((doc) => {
+            remoteAccounts.push(doc.data() as UserAccount);
+          });
+          if (remoteAccounts.length > 0) {
+            localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(remoteAccounts));
+            notifyLocalChange('firestore_accounts');
+          }
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'user_accounts');
+      }
+    );
+    activeUnsubscribers.push(unsubAccounts);
+
+    // 9. SESSIONS LISTENER (collection: sessions)
+    const unsubSessions = onSnapshot(
+      collection(db, 'sessions'),
+      (colSnap) => {
+        isCloudOnline = true;
+        if (!colSnap.empty) {
+          const remoteSessions: Record<string, ExamSession> = {};
+          colSnap.forEach((doc) => {
+            remoteSessions[doc.id] = doc.data() as ExamSession;
+          });
+          if (Object.keys(remoteSessions).length > 0) {
+            localStorage.setItem(SESSIONS_KEY, JSON.stringify(remoteSessions));
+            notifyLocalChange('firestore_sessions');
+          }
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'sessions');
+      }
+    );
+    activeUnsubscribers.push(unsubSessions);
+
+    // 10. MONITORING FEEDS LISTENER (collection: monitoringFeeds)
+    const unsubFeeds = onSnapshot(
+      collection(db, 'monitoringFeeds'),
+      (colSnap) => {
+        isCloudOnline = true;
+        if (!colSnap.empty) {
+          const remoteFeeds: Record<string, any> = {};
+          colSnap.forEach((doc) => {
+            remoteFeeds[doc.id] = doc.data();
+          });
+          if (Object.keys(remoteFeeds).length > 0) {
+            localStorage.setItem(MONITORING_FEEDS_KEY, JSON.stringify(remoteFeeds));
+            notifyLocalChange('firestore_feeds');
+          }
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'monitoringFeeds');
+      }
+    );
+    activeUnsubscribers.push(unsubFeeds);
+
+    // 11. VIOLATIONS LISTENER (collection: violations)
+    const unsubViolations = onSnapshot(
+      collection(db, 'violations'),
+      (colSnap) => {
+        isCloudOnline = true;
+        if (!colSnap.empty) {
+          const remoteViolations: any[] = [];
+          colSnap.forEach((doc) => {
+            remoteViolations.push({ id: doc.id, ...doc.data() });
+          });
+          if (remoteViolations.length > 0) {
+            localStorage.setItem(MONITORING_LOGS_KEY, JSON.stringify(remoteViolations));
+            notifyLocalChange('firestore_violations');
+          }
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'violations');
+      }
+    );
+    activeUnsubscribers.push(unsubViolations);
   } catch (err) {
     console.warn('[Firestore Sync] Error setting up listeners:', err);
   }
@@ -321,11 +447,105 @@ export function stopFirestoreRealtimeSync(): void {
 // OUTBOUND SYNC HELPERS (Call from storage.ts when user mutates data)
 // ============================================================================
 
+async function seedSharedDocsIfMissing() {
+  const pairs: Array<[string, string]> = [
+    [SHARED_DOCS.settings, SETTINGS_KEY],
+    [SHARED_DOCS.exams, EXAMS_KEY],
+    [SHARED_DOCS.participants, PARTICIPANTS_KEY],
+    [SHARED_DOCS.questions, QUESTIONS_KEY],
+    [SHARED_DOCS.results, RESULTS_KEY],
+    [SHARED_DOCS.accounts, ACCOUNTS_KEY],
+    [SHARED_DOCS.schedules, SCHEDULE_SESSIONS_KEY],
+  ];
+  for (const [id, key] of pairs) {
+    try {
+      const existing = await readSharedDoc(id);
+      if (existing) continue;
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      await writeSharedDoc(id, JSON.parse(raw));
+    } catch (error) {
+      console.warn('[CloudSync] seed skipped:', id, error);
+    }
+  }
+}
+
+function applyJson(key: string, value: unknown, source: string) {
+  const next = JSON.stringify(value);
+  if (localStorage.getItem(key) !== next) {
+    localStorage.setItem(key, next);
+    notifyLocalChange(source);
+  }
+}
+
+function startSharedDocumentSync(): Unsubscribe[] {
+  const seenActions = new Set<string>();
+  void seedSharedDocsIfMissing();
+  return [
+    listenSharedDoc(SHARED_DOCS.settings, (payload) => {
+      isCloudOnline = true;
+      if (payload) applyJson(SETTINGS_KEY, payload, 'firestore_settings');
+    }),
+    listenSharedDoc(SHARED_DOCS.exams, (payload) => {
+      isCloudOnline = true;
+      if (Array.isArray(payload) && payload.length > 0) applyJson(EXAMS_KEY, payload, 'firestore_exams');
+    }),
+    listenSharedDoc(SHARED_DOCS.participants, (payload) => {
+      isCloudOnline = true;
+      if (Array.isArray(payload)) applyJson(PARTICIPANTS_KEY, payload, 'firestore_participants');
+    }),
+    listenSharedDoc(SHARED_DOCS.questions, (payload) => {
+      isCloudOnline = true;
+      if (Array.isArray(payload) && payload.length > 0) applyJson(QUESTIONS_KEY, payload, 'firestore_questions');
+    }),
+    listenSharedDoc(SHARED_DOCS.results, (payload) => {
+      isCloudOnline = true;
+      if (Array.isArray(payload)) applyJson(RESULTS_KEY, payload, 'firestore_results');
+    }),
+    listenSharedDoc(SHARED_DOCS.accounts, (payload) => {
+      isCloudOnline = true;
+      if (Array.isArray(payload) && payload.length > 0) applyJson(ACCOUNTS_KEY, payload, 'firestore_accounts');
+    }),
+    listenSharedDoc(SHARED_DOCS.schedules, (payload) => {
+      isCloudOnline = true;
+      if (Array.isArray(payload) && payload.length > 0) applyJson(SCHEDULE_SESSIONS_KEY, payload, 'firestore_schedule');
+    }),
+    listenSharedDoc(SHARED_DOCS.sessions, (payload) => {
+      isCloudOnline = true;
+      if (!payload || typeof payload !== 'object') return;
+      Object.values(payload as Record<string, ExamSession>).forEach((session) => {
+        if (!session?.participant_id || !session?.exam_id) return;
+        localStorage.setItem(`${SESSIONS_KEY}_${session.participant_id}_${session.exam_id}`, JSON.stringify(session));
+      });
+      notifyLocalChange('firestore_sessions');
+    }),
+    listenSharedDoc(SHARED_DOCS.feeds, (payload) => {
+      isCloudOnline = true;
+      if (payload && typeof payload === 'object') applyJson(MONITORING_FEEDS_KEY, payload, 'firestore_feeds');
+    }),
+    listenSharedDoc(SHARED_DOCS.violations, (payload) => {
+      isCloudOnline = true;
+      if (Array.isArray(payload)) applyJson(MONITORING_LOGS_KEY, payload, 'firestore_violations');
+    }),
+    listenSharedDoc(SHARED_DOCS.actions, (payload) => {
+      isCloudOnline = true;
+      if (!Array.isArray(payload)) return;
+      const now = Date.now();
+      payload.forEach((action) => {
+        if (!action?.id || seenActions.has(action.id)) return;
+        if (now - Number(action.timestamp || 0) > 60000) return;
+        seenActions.add(action.id);
+        window.dispatchEvent(new CustomEvent('cbt:proctor_cloud_action', { detail: action }));
+      });
+    }),
+  ];
+}
+
 export async function syncSettingsToCloud(settings: InstitutionSettings): Promise<void> {
   try {
-    await setDoc(doc(db, 'settings', 'main'), sanitizePayload(settings));
+    await writeSharedDoc(SHARED_DOCS.settings, settings);
   } catch (e) {
-    handleFirestoreError(e, OperationType.WRITE, 'settings/main');
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_settings');
   }
 }
 
@@ -339,13 +559,9 @@ export async function syncExamToCloud(exam: Exam): Promise<void> {
 
 export async function syncExamsToCloud(exams: Exam[]): Promise<void> {
   try {
-    const batch = writeBatch(db);
-    exams.forEach((exam) => {
-      batch.set(doc(db, 'exams', exam.id), sanitizePayload(exam));
-    });
-    await batch.commit();
+    await writeSharedDoc(SHARED_DOCS.exams, exams);
   } catch (e) {
-    handleFirestoreError(e, OperationType.WRITE, 'exams');
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_exams');
   }
 }
 
@@ -359,17 +575,9 @@ export async function syncParticipantToCloud(participant: Participant): Promise<
 
 export async function syncParticipantsToCloud(participants: Participant[]): Promise<void> {
   try {
-    // Process in batches of 400 to respect Firestore limits
-    for (let i = 0; i < participants.length; i += 400) {
-      const slice = participants.slice(i, i + 400);
-      const batch = writeBatch(db);
-      slice.forEach((p) => {
-        batch.set(doc(db, 'participants', p.id), sanitizePayload(p));
-      });
-      await batch.commit();
-    }
+    await writeSharedDoc(SHARED_DOCS.participants, participants);
   } catch (e) {
-    handleFirestoreError(e, OperationType.WRITE, 'participants');
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_participants');
   }
 }
 
@@ -383,49 +591,63 @@ export async function syncQuestionToCloud(question: Question): Promise<void> {
 
 export async function syncQuestionsToCloud(questions: Question[]): Promise<void> {
   try {
-    for (let i = 0; i < questions.length; i += 400) {
-      const slice = questions.slice(i, i + 400);
-      const batch = writeBatch(db);
-      slice.forEach((q) => {
-        batch.set(doc(db, 'questions', q.id), sanitizePayload(q));
-      });
-      await batch.commit();
-    }
+    await writeSharedDoc(SHARED_DOCS.questions, questions);
   } catch (e) {
-    handleFirestoreError(e, OperationType.WRITE, 'questions');
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_questions');
   }
 }
 
 export async function syncResultToCloud(result: ExamResult): Promise<void> {
-  const resultId = result.id || (result as any).result_id || `res_${result.participant_id}_${result.exam_id}_${Date.now()}`;
   try {
-    await setDoc(doc(db, 'results', resultId), sanitizePayload(result));
+    const current = (await readSharedDoc<ExamResult[]>(SHARED_DOCS.results)) || [];
+    const resultId = result.id || `${result.participant_id}_${result.exam_id}`;
+    const next = current.filter((item) => (item.id || `${item.participant_id}_${item.exam_id}`) !== resultId);
+    next.unshift({ ...result, id: result.id || resultId });
+    await writeSharedDoc(SHARED_DOCS.results, next);
   } catch (e) {
-    handleFirestoreError(e, OperationType.WRITE, `results/${resultId}`);
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_results');
   }
 }
 
 export async function syncScheduleSessionsToCloud(sessions: ExamScheduleSession[]): Promise<void> {
   try {
-    const batch = writeBatch(db);
-    sessions.forEach((s) => {
-      batch.set(doc(db, 'schedule_sessions', s.id), sanitizePayload(s));
-    });
-    await batch.commit();
+    await writeSharedDoc(SHARED_DOCS.schedules, sessions);
   } catch (e) {
-    handleFirestoreError(e, OperationType.WRITE, 'schedule_sessions');
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_schedules');
   }
 }
 
 export async function syncAccountsToCloud(accounts: UserAccount[]): Promise<void> {
   try {
-    const batch = writeBatch(db);
-    accounts.forEach((a) => {
-      batch.set(doc(db, 'user_accounts', a.id), sanitizePayload(a));
-    });
-    await batch.commit();
+    await writeSharedDoc(SHARED_DOCS.accounts, accounts);
   } catch (e) {
-    handleFirestoreError(e, OperationType.WRITE, 'user_accounts');
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_accounts');
+  }
+}
+
+export async function syncSessionToCloud(session: ExamSession): Promise<void> {
+  const sessionId = `${session.participant_id}_${session.exam_id}`;
+  try {
+    await mergeSharedMap(SHARED_DOCS.sessions, sessionId, session);
+  } catch (e) {
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_sessions');
+  }
+}
+
+export async function syncMonitoringFeedToCloud(feed: any): Promise<void> {
+  if (!feed?.participant_id) return;
+  try {
+    await mergeSharedMap(SHARED_DOCS.feeds, feed.participant_id, feed);
+  } catch (e) {
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_feeds');
+  }
+}
+
+export async function syncViolationToCloud(violation: any): Promise<void> {
+  try {
+    await appendSharedList(SHARED_DOCS.violations, violation, 150);
+  } catch (e) {
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_violations');
   }
 }
 
@@ -437,13 +659,14 @@ export async function broadcastProctorActionToCloud(action: {
 }): Promise<void> {
   try {
     const actionId = `action_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    await setDoc(
-      doc(db, 'proctor_actions', actionId),
-      sanitizePayload({
+    await appendSharedList(
+      SHARED_DOCS.actions,
+      {
         ...action,
         id: actionId,
         timestamp: Date.now(),
-      })
+      },
+      50
     );
   } catch (e) {
     handleFirestoreError(e, OperationType.CREATE, 'proctor_actions');

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { generateAiQuestion, generateBatchAiQuestions } from './src/lib/serverAiQuestionGenerator.ts';
+import { readSharedExamState } from './src/lib/serverSharedCloud.ts';
 
 dotenv.config();
 
@@ -924,7 +925,16 @@ app.get('/api/sync/stream', (req, res) => {
 });
 
 // Full state retrieval
-app.get('/api/sync/all', (_req, res) => {
+app.get('/api/sync/all', async (_req, res) => {
+  try {
+    const cloudState = await readSharedExamState();
+    if (cloudState.settings || (Array.isArray(cloudState.exams) && cloudState.exams.length > 0)) {
+      return res.json(cloudState);
+    }
+  } catch (error) {
+    console.warn('[SyncHub] Cloud state unavailable, using local state:', error);
+  }
+
   const feeds: Record<string, ServerFeedItem> = {};
   const now = Date.now();
   for (const [id, feed] of serverMonitoringFeeds.entries()) {
