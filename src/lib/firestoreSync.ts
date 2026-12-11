@@ -470,7 +470,17 @@ async function seedSharedDocsIfMissing() {
   }
 }
 
-function applyJson(key: string, value: unknown, source: string) {
+function remoteIsOlderThanLocalSave(kind: string, remoteUpdatedAt = 0): boolean {
+  try {
+    const revisions = JSON.parse(localStorage.getItem('cbt_admin_revision_v1') || '{}');
+    return Number(remoteUpdatedAt || 0) < Number(revisions?.[kind] || 0);
+  } catch {
+    return false;
+  }
+}
+
+function applyJson(key: string, value: unknown, source: string, kind: string, remoteUpdatedAt = 0) {
+  if (remoteIsOlderThanLocalSave(kind, remoteUpdatedAt)) return;
   const next = JSON.stringify(value);
   if (localStorage.getItem(key) !== next) {
     localStorage.setItem(key, next);
@@ -482,33 +492,33 @@ function startSharedDocumentSync(): Unsubscribe[] {
   const seenActions = new Set<string>();
   void seedSharedDocsIfMissing();
   return [
-    listenSharedDoc(SHARED_DOCS.settings, (payload) => {
+    listenSharedDoc(SHARED_DOCS.settings, (payload, updatedAt) => {
       isCloudOnline = true;
-      if (payload) applyJson(SETTINGS_KEY, payload, 'firestore_settings');
+      if (payload) applyJson(SETTINGS_KEY, payload, 'firestore_settings', 'settings', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.exams, (payload) => {
+    listenSharedDoc(SHARED_DOCS.exams, (payload, updatedAt) => {
       isCloudOnline = true;
-      if (Array.isArray(payload) && payload.length > 0) applyJson(EXAMS_KEY, payload, 'firestore_exams');
+      if (Array.isArray(payload)) applyJson(EXAMS_KEY, payload, 'firestore_exams', 'exams', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.participants, (payload) => {
+    listenSharedDoc(SHARED_DOCS.participants, (payload, updatedAt) => {
       isCloudOnline = true;
-      if (Array.isArray(payload)) applyJson(PARTICIPANTS_KEY, payload, 'firestore_participants');
+      if (Array.isArray(payload)) applyJson(PARTICIPANTS_KEY, payload, 'firestore_participants', 'participants', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.questions, (payload) => {
+    listenSharedDoc(SHARED_DOCS.questions, (payload, updatedAt) => {
       isCloudOnline = true;
-      if (Array.isArray(payload) && payload.length > 0) applyJson(QUESTIONS_KEY, payload, 'firestore_questions');
+      if (Array.isArray(payload)) applyJson(QUESTIONS_KEY, payload, 'firestore_questions', 'questions', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.results, (payload) => {
+    listenSharedDoc(SHARED_DOCS.results, (payload, updatedAt) => {
       isCloudOnline = true;
-      if (Array.isArray(payload)) applyJson(RESULTS_KEY, payload, 'firestore_results');
+      if (Array.isArray(payload)) applyJson(RESULTS_KEY, payload, 'firestore_results', 'results', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.accounts, (payload) => {
+    listenSharedDoc(SHARED_DOCS.accounts, (payload, updatedAt) => {
       isCloudOnline = true;
-      if (Array.isArray(payload) && payload.length > 0) applyJson(ACCOUNTS_KEY, payload, 'firestore_accounts');
+      if (Array.isArray(payload)) applyJson(ACCOUNTS_KEY, payload, 'firestore_accounts', 'accounts', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.schedules, (payload) => {
+    listenSharedDoc(SHARED_DOCS.schedules, (payload, updatedAt) => {
       isCloudOnline = true;
-      if (Array.isArray(payload) && payload.length > 0) applyJson(SCHEDULE_SESSIONS_KEY, payload, 'firestore_schedule');
+      if (Array.isArray(payload)) applyJson(SCHEDULE_SESSIONS_KEY, payload, 'firestore_schedule', 'schedules', updatedAt);
     }),
     listenSharedDoc(SHARED_DOCS.sessions, (payload) => {
       isCloudOnline = true;

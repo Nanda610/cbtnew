@@ -861,63 +861,43 @@ if (typeof window !== 'undefined') {
 }
 
 // Helper Storage Getters & Setters
+const ADMIN_REVISION_KEY = 'cbt_admin_revision_v1';
+
+function readAdminRevisions(): Record<string, number> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ADMIN_REVISION_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function markAdminRevision(kind: string): number {
+  const updatedAt = Date.now();
+  const revisions = readAdminRevisions();
+  revisions[kind] = updatedAt;
+  localStorage.setItem(ADMIN_REVISION_KEY, JSON.stringify(revisions));
+  return updatedAt;
+}
+
+export function getAdminRevision(kind: string): number {
+  return Number(readAdminRevisions()[kind] || 0);
+}
+
+export function shouldApplyRemoteUpdate(kind: string, remoteUpdatedAt = 0): boolean {
+  return Number(remoteUpdatedAt || 0) >= getAdminRevision(kind);
+}
+
 export function getInstitutionSettings(): InstitutionSettings {
   if (typeof window === 'undefined') return INITIAL_SETTINGS;
   hydrateFromEmbeddedStandaloneSnapshotIfNeeded();
   const saved = localStorage.getItem(SETTINGS_KEY);
   if (!saved) {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(INITIAL_SETTINGS));
     return INITIAL_SETTINGS;
   }
   try {
-    const parsed: InstitutionSettings = JSON.parse(saved);
-    let modified = false;
-    if (
-      !parsed.school_name ||
-      parsed.school_name === 'SMP Negeri 1 Unggulan & MTs Model Sains'
-    ) {
-      parsed.school_name = 'SMP ISLAM YASPAI';
-      modified = true;
-    }
-    if (
-      !parsed.exam_event_name ||
-      parsed.exam_event_name === 'Tes Kemampuan Akademik (TKA) Standar Nasional SMP 2026'
-    ) {
-      parsed.exam_event_name = 'Penilaian Asesmen';
-      modified = true;
-    }
-    if (!parsed.active_exam_token) {
-      parsed.active_exam_token = 'TKA26';
-      parsed.is_token_required = true;
-      parsed.token_updated_at = new Date().toISOString();
-      modified = true;
-    }
-    if (!parsed.school_npsn) {
-      parsed.school_npsn = '20519101';
-      modified = true;
-    }
-    if (!parsed.school_city) {
-      parsed.school_city = 'Pasuruan';
-      modified = true;
-    }
-    if (!parsed.school_address) {
-      parsed.school_address = 'Jl. Pendidikan No. 01, Kota Pasuruan';
-      modified = true;
-    }
-    if (!parsed.headmaster_name) {
-      parsed.headmaster_name = 'Drs. H. Bambang Sudiro, M.Pd.';
-      parsed.headmaster_nip = '19710514 199702 1 003';
-      parsed.headmaster_city_date = 'Pasuruan, Mei 2026';
-      modified = true;
-    }
-    if (!parsed.headmaster_city_date || parsed.headmaster_city_date === 'Jakarta, Mei 2026') {
-      parsed.headmaster_city_date = 'Pasuruan, Mei 2026';
-      modified = true;
-    }
-    if (modified) {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(parsed));
-    }
-    return parsed;
+    return JSON.parse(saved) as InstitutionSettings;
   } catch {
     return INITIAL_SETTINGS;
   }
@@ -969,11 +949,11 @@ export function initOnlineRealtimeSync(): void {
       .then((data) => {
         if (!data) return;
         let hasChanges = false;
-        if (data.settings) {
+        if (data.settings && shouldApplyRemoteUpdate('settings', data.revisions?.settings || 0)) {
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(data.settings));
           hasChanges = true;
         }
-        if (Array.isArray(data.exams) && data.exams.length > 0) {
+        if (Array.isArray(data.exams) && data.exams.length > 0 && shouldApplyRemoteUpdate('exams', data.revisions?.exams || 0)) {
           localStorage.setItem(EXAMS_KEY, JSON.stringify(data.exams));
           hasChanges = true;
         }
@@ -991,29 +971,19 @@ export function initOnlineRealtimeSync(): void {
           data.deletedParticipantIds.forEach((id: string) => localDel.add(id));
           localStorage.setItem(DELETED_PARTICIPANTS_KEY, JSON.stringify(Array.from(localDel)));
         }
-        if (Array.isArray(data.participants) && data.participants.length > 0) {
-          const prevCount = getRawLocalParticipants().length;
-          const mergedParts = mergeParticipantsNonDestructive(data.participants, true);
-          saveParticipantsLocalOnly(mergedParts);
+        if (Array.isArray(data.participants) && shouldApplyRemoteUpdate('participants', data.revisions?.participants || 0)) {
+          saveParticipantsLocalOnly(data.participants);
           hasChanges = true;
-        } else {
-          const recovered = mergeParticipantsNonDestructive([], true);
-          saveParticipantsLocalOnly(recovered);
-          fetch('/api/sync/participants', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(recovered),
-          }).catch(() => {});
         }
-        if (Array.isArray(data.questions) && data.questions.length > 0) {
+        if (Array.isArray(data.questions) && data.questions.length > 0 && shouldApplyRemoteUpdate('questions', data.revisions?.questions || 0)) {
           localStorage.setItem(QUESTIONS_KEY, JSON.stringify(data.questions));
           hasChanges = true;
         }
-        if (Array.isArray(data.accounts) && data.accounts.length > 0) {
+        if (Array.isArray(data.accounts) && data.accounts.length > 0 && shouldApplyRemoteUpdate('accounts', data.revisions?.accounts || 0)) {
           localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(data.accounts));
           hasChanges = true;
         }
-        if (Array.isArray(data.scheduleSessions) && data.scheduleSessions.length > 0) {
+        if (Array.isArray(data.scheduleSessions) && data.scheduleSessions.length > 0 && shouldApplyRemoteUpdate('schedules', data.revisions?.schedules || 0)) {
           localStorage.setItem(SCHEDULE_SESSIONS_KEY, JSON.stringify(data.scheduleSessions));
           hasChanges = true;
         }
@@ -1531,6 +1501,7 @@ export function rotateExamTokenIfExpired(): InstitutionSettings | null {
 export function saveInstitutionSettings(settings: InstitutionSettings): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  markAdminRevision('settings');
   notifyDataChanged('settings');
 
   // Push to Cloud Firestore persistent database
@@ -1582,20 +1553,7 @@ export function getExams(): Exam[] {
     return INITIAL_EXAMS;
   }
   try {
-    const list: Exam[] = JSON.parse(saved);
-    const deletedExams = getDeletedExamIds();
-    let modified = false;
-    // Auto-merge any official SMP general subject exam missing from storage (unless explicitly deleted)
-    for (const defExam of ALL_SMP_GENERAL_EXAMS) {
-      if (!deletedExams.has(defExam.id) && !list.some((e) => e.id === defExam.id)) {
-        list.push(defExam);
-        modified = true;
-      }
-    }
-    if (modified) {
-      localStorage.setItem(EXAMS_KEY, JSON.stringify(list));
-    }
-    return list;
+    return JSON.parse(saved) as Exam[];
   } catch {
     return INITIAL_EXAMS;
   }
@@ -1604,6 +1562,7 @@ export function getExams(): Exam[] {
 export function saveExams(exams: Exam[]): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(EXAMS_KEY, JSON.stringify(exams));
+  markAdminRevision('exams');
   notifyDataChanged('exams');
 
   // Push to Cloud Firestore persistent database
@@ -1771,8 +1730,10 @@ export function mergeParticipantsNonDestructive(
     }
   };
 
-  // 1. Seed from INITIAL_PARTICIPANTS first so canonical IDs (part-001..part-006, Hans) are established
-  INITIAL_PARTICIPANTS.forEach((p) => upsertParticipant(p, true));
+  // Saved admin tables are authoritative. Default demo participants are only used before the first save.
+  if (!localStorage.getItem(PARTICIPANTS_KEY)) {
+    INITIAL_PARTICIPANTS.forEach((p) => upsertParticipant(p, true));
+  }
 
   // 2. Scan all legacy and backup localStorage keys
   for (const key of LEGACY_PARTICIPANTS_KEYS) {
@@ -1897,18 +1858,17 @@ function saveParticipantsLocalOnly(participants: Participant[]): void {
 
 export function getParticipants(): Participant[] {
   if (typeof window === 'undefined') return INITIAL_PARTICIPANTS;
-  const merged = mergeParticipantsNonDestructive([], true);
-  const currentRaw = getRawLocalParticipants();
-  if (currentRaw.length !== merged.length) {
-    saveParticipantsLocalOnly(merged);
+  if (localStorage.getItem(PARTICIPANTS_KEY)) {
+    return getRawLocalParticipants();
   }
-  return merged;
+  return mergeParticipantsNonDestructive([], true);
 }
 
 export function saveParticipants(participants: Participant[]): void {
   if (typeof window === 'undefined') return;
   const cleaned = cleanFirestoreData(participants);
   saveParticipantsLocalOnly(cleaned);
+  markAdminRevision('participants');
   notifyDataChanged('participants');
 
   // Push to Cloud Firestore persistent database
@@ -1976,34 +1936,7 @@ export function getQuestions(): Question[] {
     return INITIAL_QUESTIONS;
   }
   try {
-    const list: Question[] = JSON.parse(saved);
-    let modified = false;
-    const canonicalClassMap = new Map<string, string[]>(
-      INITIAL_QUESTIONS.filter((q) => q.target_classes && q.target_classes.length > 0).map((q) => [
-        q.id,
-        q.target_classes!,
-      ])
-    );
-
-    // Migrate untagged legacy default questions to explicit Kelas 7 / 8 / 9
-    for (const q of list) {
-      if ((!q.target_classes || q.target_classes.length === 0) && canonicalClassMap.has(q.id)) {
-        q.target_classes = [...canonicalClassMap.get(q.id)!];
-        modified = true;
-      }
-    }
-
-    // Auto-merge default TKA questions for new SMP subjects & grade balancing if not yet present
-    for (const defQ of ALL_SMP_TKA_QUESTIONS) {
-      if (!list.some((q) => q.id === defQ.id)) {
-        list.push(defQ);
-        modified = true;
-      }
-    }
-    if (modified) {
-      localStorage.setItem(QUESTIONS_KEY, JSON.stringify(list));
-    }
-    return list;
+    return JSON.parse(saved) as Question[];
   } catch {
     return INITIAL_QUESTIONS;
   }
@@ -2012,6 +1945,7 @@ export function getQuestions(): Question[] {
 export function saveQuestions(questions: Question[]): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(QUESTIONS_KEY, JSON.stringify(questions));
+  markAdminRevision('questions');
   notifyDataChanged('questions');
 
   // Push to Cloud Firestore persistent database
@@ -2658,7 +2592,7 @@ export function getExamScheduleSessions(): ExamScheduleSession[] {
       return INITIAL_SCHEDULE_SESSIONS;
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_SCHEDULE_SESSIONS;
+    return Array.isArray(parsed) ? parsed : INITIAL_SCHEDULE_SESSIONS;
   } catch (e) {
     console.error('Error reading exam schedule sessions:', e);
     return INITIAL_SCHEDULE_SESSIONS;
@@ -2669,6 +2603,7 @@ export function saveExamScheduleSessions(sessions: ExamScheduleSession[]): void 
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(SCHEDULE_SESSIONS_KEY, JSON.stringify(sessions));
+    markAdminRevision('schedules');
     notifyDataChanged('sessions');
 
     // Persist to Cloud Firestore persistent database
@@ -2925,7 +2860,7 @@ export function getUserAccounts(): UserAccount[] {
     const raw = localStorage.getItem(ACCOUNTS_KEY);
     if (!raw) return INITIAL_USER_ACCOUNTS;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_USER_ACCOUNTS;
+    return Array.isArray(parsed) ? parsed : INITIAL_USER_ACCOUNTS;
   } catch (err) {
     console.warn('Error reading user accounts:', err);
     return INITIAL_USER_ACCOUNTS;
@@ -2935,6 +2870,7 @@ export function getUserAccounts(): UserAccount[] {
 export function saveUserAccounts(accounts: UserAccount[]): void {
   try {
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    markAdminRevision('accounts');
     notifyDataChanged('accounts');
     window.dispatchEvent(new CustomEvent('cbt:datachanged', { detail: { type: 'accounts' } }));
 

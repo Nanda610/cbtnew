@@ -24,7 +24,31 @@ function clean<T>(value: T): T {
 }
 
 export async function writeSharedDoc(id: string, payload: unknown): Promise<void> {
-  await setDoc(ref(id), { payload: clean(payload), updatedAt: Date.now() });
+  const safePayload = clean(payload);
+  const updatedAt = Date.now();
+  const encoded = JSON.stringify(safePayload);
+  if (encoded.length < 700000 || !Array.isArray(safePayload)) {
+    await setDoc(ref(id), { payload: safePayload, updatedAt, chunked: false });
+    return;
+  }
+
+  const chunks: unknown[][] = [];
+  let current: unknown[] = [];
+  let currentSize = 2;
+  for (const item of safePayload) {
+    const itemSize = JSON.stringify(item).length + 1;
+    if (current.length > 0 && currentSize + itemSize > 700000) {
+      chunks.push(current);
+      current = [];
+      currentSize = 2;
+    }
+    current.push(item);
+    currentSize += itemSize;
+  }
+  if (current.length > 0) chunks.push(current);
+
+  await Promise.all(chunks.map((chunk, index) => setDoc(ref(`${id}__${index}`), { payload: chunk, updatedAt })));
+  await setDoc(ref(id), { payload: null, updatedAt, chunked: true, chunkCount: chunks.length });
 }
 
 export async function readSharedDoc<T>(id: string): Promise<T | null> {
@@ -57,11 +81,28 @@ export async function appendSharedList(id: string, item: unknown, limit = 150): 
   });
 }
 
-export function listenSharedDoc(id: string, onPayload: (payload: any) => void): Unsubscribe {
+async function readChunkedPayload(id: string, count: number): Promise<unknown[]> {
+  const chunks = await Promise.all(
+    Array.from({ length: count }, (_, index) => getDoc(ref(`${id}__${index}`)))
+  );
+  return chunks.flatMap((snap) => (snap.exists() && Array.isArray(snap.data().payload) ? snap.data().payload : []));
+}
+
+export function listenSharedDoc(
+  id: string,
+  onPayload: (payload: any, updatedAt?: number) => void
+): Unsubscribe {
   return onSnapshot(
     ref(id),
     (snap) => {
-      if (snap.exists()) onPayload(snap.data().payload);
+      if (!snap.exists()) return;
+      const data = snap.data();
+      const updatedAt = Number(data.updatedAt || 0);
+      if (data.chunked && Number(data.chunkCount) > 0) {
+        void readChunkedPayload(id, Number(data.chunkCount)).then((payload) => onPayload(payload, updatedAt));
+        return;
+      }
+      onPayload(data.payload, updatedAt);
     },
     (error) => {
       console.warn(`[CloudSync] ${id}:`, error);

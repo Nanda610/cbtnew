@@ -20,10 +20,23 @@ const app = getApps().length
 
 const cloud = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
-async function readPayload<T>(id: string): Promise<T | null> {
+async function readPayload<T>(id: string): Promise<{ payload: T | null; updatedAt: number }> {
   const snap = await getDoc(doc(cloud, 'test', id));
-  if (!snap.exists()) return null;
-  return (snap.data().payload ?? null) as T;
+  if (!snap.exists()) return { payload: null, updatedAt: 0 };
+  const data = snap.data();
+  if (data.chunked && Number(data.chunkCount) > 0) {
+    const chunks = await Promise.all(
+      Array.from({ length: Number(data.chunkCount) }, (_, index) => getDoc(doc(cloud, 'test', `${id}__${index}`)))
+    );
+    const payload = chunks.flatMap((chunk) =>
+      chunk.exists() && Array.isArray(chunk.data().payload) ? chunk.data().payload : []
+    );
+    return { payload: payload as T, updatedAt: Number(data.updatedAt || 0) };
+  }
+  return {
+    payload: (data.payload ?? null) as T,
+    updatedAt: Number(data.updatedAt || 0),
+  };
 }
 
 export async function readSharedExamState() {
@@ -43,7 +56,7 @@ export async function readSharedExamState() {
     ]);
 
   const warnings: Record<string, any> = {};
-  for (const action of actions || []) {
+  for (const action of actions.payload || []) {
     if (action?.action_type === 'WARNING' && action.participant_id) {
       warnings[action.participant_id] = { message: action.message, timestamp: action.timestamp };
     }
@@ -53,17 +66,26 @@ export async function readSharedExamState() {
   }
 
   return {
-    settings,
-    exams,
-    participants,
-    questions,
-    results: results || [],
-    sessions: sessions || {},
-    violations: violations || [],
-    accounts,
-    scheduleSessions,
-    monitoringFeeds: feeds || {},
+    settings: settings.payload,
+    exams: exams.payload,
+    participants: participants.payload,
+    questions: questions.payload,
+    results: results.payload || [],
+    sessions: sessions.payload || {},
+    violations: violations.payload || [],
+    accounts: accounts.payload,
+    scheduleSessions: scheduleSessions.payload,
+    monitoringFeeds: feeds.payload || {},
     proctorWarnings: warnings,
+    revisions: {
+      settings: settings.updatedAt,
+      exams: exams.updatedAt,
+      participants: participants.updatedAt,
+      questions: questions.updatedAt,
+      results: results.updatedAt,
+      accounts: accounts.updatedAt,
+      schedules: scheduleSessions.updatedAt,
+    },
     timestamp: Date.now(),
   };
 }
