@@ -2162,14 +2162,14 @@ export function generateBatchLksOfflineQuestions(params: {
       ? [topic.trim(), ...context.relevantChapters.filter((c) => !c.toLowerCase().includes(topic.trim().toLowerCase()))]
       : context.relevantChapters;
 
-  return schedule.map((qType, idx) => {
+  const drafted = schedule.map((qType, idx) => {
     const grade = selectedGrades[idx % selectedGrades.length];
     const rawChapter = chapterPool[idx % Math.max(1, chapterPool.length)] || subjectName;
     const cleanChapter = rawChapter.replace(/^Kelas \d:\s*/i, '').replace(/^\[Kls \d\]\s*/i, '').trim();
-    const targetChapter = topic.trim() && idx === 0 ? topic.trim() : cleanChapter;
+    const targetChapter = cleanChapter || topic.trim() || subjectName;
     const chosenCog: CognitiveLevel =
       cognitiveLevel === 'AUTO_MIX' ? COGNITIVE_CYCLE[idx % COGNITIVE_CYCLE.length] : cognitiveLevel;
-
+    const scenarioNote = CONTEXT_SCENARIOS[idx % CONTEXT_SCENARIOS.length];
     const generated = generateLksOfflineQuestion({
       subjectName,
       topic: targetChapter,
@@ -2179,17 +2179,154 @@ export function generateBatchLksOfflineQuestions(params: {
       cognitiveLevel: chosenCog,
       includeImage: idx < 2 ? includeImage : includeImage === true,
     });
-
-    // Ensure every item in multi-question batch has unique scenario framing if same chapter recurs
-    const scenarioNote = CONTEXT_SCENARIOS[idx % CONTEXT_SCENARIOS.length];
-    const prefixTag = `[Soal ${idx + 1} — ${targetChapter} • ${scenarioNote.charAt(0).toUpperCase() + scenarioNote.slice(1)}]\n`;
+    const varied = buildDistinctQuestionFrame({
+      index: idx,
+      subjectName,
+      grade,
+      chapter: targetChapter,
+      scenario: scenarioNote,
+      questionType: qType,
+    });
 
     return {
       ...generated,
+      ...varied,
       topic: targetChapter,
-      question_text: prefixTag ? `${prefixTag}${generated.question_text}` : generated.question_text,
+      cognitive_level: chosenCog,
+      question_type: qType,
       target_classes: normalizedClasses,
       source_mode: 'offline-lks' as const,
     };
   });
+
+  return keepDistinctQuestions(drafted, questionCount);
+}
+
+function normalizeComparableText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\[soal\s+\d+[^\]]*\]/gi, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\b(kelas|materi|siswa|dalam|pada|yang|dan|atau|untuk|dengan|adalah|merupakan)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function textSimilarity(left: string, right: string): number {
+  const a = new Set(normalizeComparableText(left).split(' ').filter((word) => word.length > 3));
+  const b = new Set(normalizeComparableText(right).split(' ').filter((word) => word.length > 3));
+  if (a.size === 0 || b.size === 0) return 0;
+  let shared = 0;
+  a.forEach((word) => {
+    if (b.has(word)) shared += 1;
+  });
+  return shared / Math.max(a.size, b.size);
+}
+
+export function keepDistinctQuestions<T extends { question_text?: string; topic?: string }>(
+  questions: T[],
+  limit = questions.length
+): T[] {
+  const kept: T[] = [];
+  for (const question of questions) {
+    const text = String(question.question_text || '');
+    const tooSimilar = kept.some(
+      (existing) =>
+        textSimilarity(text, String(existing.question_text || '')) >= 0.58 ||
+        (question.topic &&
+          existing.topic &&
+          question.topic === existing.topic &&
+          textSimilarity(text, String(existing.question_text || '')) >= 0.42)
+    );
+    if (!tooSimilar) kept.push(question);
+    if (kept.length >= limit) break;
+  }
+  return kept;
+}
+
+function buildDistinctQuestionFrame(params: {
+  index: number;
+  subjectName: string;
+  grade: string;
+  chapter: string;
+  scenario: string;
+  questionType: string;
+}) {
+  const { index, subjectName, grade, chapter, scenario, questionType } = params;
+  const frames = [
+    {
+      question_text: `Saat ${scenario}, kelompok siswa Kelas ${grade} harus memutuskan langkah paling tepat terkait "${chapter}" pada mata pelajaran ${subjectName}. Keputusan manakah yang paling sesuai?`,
+      option_a: `Menyusun langkah penerapan ${chapter} berdasarkan bukti, urutan, dan tujuan kegiatan`,
+      option_b: `Memilih cara tercepat tanpa mencocokkan dengan konsep ${chapter}`,
+      option_c: `Mengganti materi ${chapter} dengan istilah lain yang lebih mudah dihafal`,
+      option_d: `Menunda keputusan sampai seluruh anggota menyalin jawaban kelompok lain`,
+    },
+    {
+      question_text: `Perhatikan data hasil kerja siswa Kelas ${grade} tentang "${chapter}". Data itu menunjukkan sebagian jawaban benar, tetapi alasan yang diberikan tidak nyambung. Analisis manakah yang paling tepat?`,
+      option_a: `Jawaban akhir saja belum cukup; alasan harus sesuai konsep ${chapter}`,
+      option_b: `Semua jawaban otomatis benar bila angka atau istilahnya mirip`,
+      option_c: `Kesalahan alasan tidak perlu diperbaiki selama hasil akhirnya ada`,
+      option_d: `Data pengamatan tidak boleh dipakai untuk menilai pemahaman ${subjectName}`,
+    },
+    {
+      question_text: `Seorang siswa Kelas ${grade} membuat kesimpulan: "${chapter} selalu berhasil dalam setiap situasi tanpa pengecualian." Ditinjau dari materi ${subjectName}, penilaian manakah yang paling tepat?`,
+      option_a: `Kesimpulan itu terlalu umum dan perlu dibatasi sesuai kondisi materi`,
+      option_b: `Kesimpulan mutlak benar karena memakai nama materi ${chapter}`,
+      option_c: `Kesimpulan tidak perlu diuji dengan contoh atau data`,
+      option_d: `Materi ${chapter} tidak memiliki batas penerapan sama sekali`,
+    },
+    {
+      question_text: `Guru meminta siswa Kelas ${grade} membandingkan dua cara menyelesaikan masalah "${chapter}" dalam konteks ${scenario}. Perbandingan manakah yang paling tepat?`,
+      option_a: `Cara yang dipilih harus paling sesuai dengan konsep, data, dan tujuan masalah`,
+      option_b: `Kedua cara selalu sama baiknya tanpa perlu melihat konteks`,
+      option_c: `Cara yang lebih panjang otomatis lebih benar`,
+      option_d: `Perbandingan tidak diperlukan karena ${subjectName} hanya menuntut hafalan`,
+    },
+    {
+      question_text: `Dalam proyek Kelas ${grade}, siswa menemukan informasi baru tentang "${chapter}" yang bertentangan dengan dugaan awal. Tindakan ilmiah manakah yang paling tepat?`,
+      option_a: `Memeriksa sumber, membandingkan dengan konsep ${chapter}, lalu memperbaiki kesimpulan`,
+      option_b: `Mempertahankan dugaan awal agar laporan tidak perlu diubah`,
+      option_c: `Menghapus data yang tidak sesuai keinginan kelompok`,
+      option_d: `Mengganti mata pelajaran ${subjectName} dengan opini pribadi`,
+    },
+    {
+      question_text: `Urutan kerja berikut digunakan siswa Kelas ${grade} untuk memahami "${chapter}": mengamati, menandai konsep penting, menguji contoh, lalu menyimpulkan. Langkah manakah yang paling menentukan kualitas kesimpulan?`,
+      option_a: `Menguji contoh pada konsep ${chapter} sebelum membuat kesimpulan`,
+      option_b: `Langsung menyimpulkan sebelum mengamati data`,
+      option_c: `Menyalin definisi tanpa menghubungkannya dengan contoh`,
+      option_d: `Melewatkan pengujian karena ${scenario} hanya bersifat formalitas`,
+    },
+  ];
+  const frame = frames[index % frames.length];
+  const complex = [
+    { key: 'A', text: frame.option_a },
+    { key: 'B', text: `Penerapan ${chapter} perlu mempertimbangkan kondisi nyata siswa Kelas ${grade}.` },
+    { key: 'C', text: frame.option_c },
+    { key: 'D', text: `Materi ${chapter} tidak berkaitan dengan kegiatan ${scenario}.` },
+  ];
+  const statements = [
+    { id: `cat-${index}-1`, statement: frame.option_a, correct_value: 'Benar' },
+    { id: `cat-${index}-2`, statement: frame.option_b, correct_value: 'Salah' },
+    { id: `cat-${index}-3`, statement: `Konteks ${scenario} membantu menguji pemahaman ${chapter}.`, correct_value: 'Benar' },
+  ];
+  return {
+    question_text:
+      questionType === 'PG_KOMPLEKS'
+        ? `${frame.question_text} Pilih semua pernyataan yang sesuai.`
+        : questionType === 'PG_KATEGORI'
+          ? `Tentukan Benar atau Salah untuk pernyataan tentang "${chapter}" pada konteks ${scenario}.`
+          : frame.question_text,
+    option_a: frame.option_a,
+    option_b: frame.option_b,
+    option_c: frame.option_c,
+    option_d: frame.option_d,
+    correct_answer: 'A',
+    complex_options: complex,
+    correct_complex_answers: ['A', 'B'],
+    category_statements: statements,
+    category_positive_label: 'Benar',
+    category_negative_label: 'Salah',
+    explanation: `Soal ${index + 1} menilai sudut berbeda dari materi "${chapter}" melalui ${scenario}, bukan mengulang rumusan soal sebelumnya.`,
+  };
 }

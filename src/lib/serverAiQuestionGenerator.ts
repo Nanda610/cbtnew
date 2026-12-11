@@ -3,6 +3,7 @@ import {
   getKemendikdasmenCurriculumContext,
   generateLksOfflineQuestion,
   generateBatchLksOfflineQuestions,
+  keepDistinctQuestions,
   buildTkaTypeSchedule,
   type TkaMultipleChoiceType,
 } from './kemendikdasmenCurriculum.ts';
@@ -604,7 +605,11 @@ ATURAN MUTLAK PENYUSUNAN PAKET SOAL TKA:
 1. FOKUS MAPEL & KELAS:
    - Seluruh soal WAJIB sesuai mata pelajaran "${subjectName}" (${curriculumContext.canonicalSubject}) dan disesuaikan secara ketat dengan level kompetensi ${curriculumContext.targetGradeSummary}.
    - Dilarang mencampur materi kelas yang tidak dipilih.
-2. FORMAT KHUSUS TIGA RAGAM PILIHAN GANDA TKA:
+    2. KEUNIKAN SETIAP BUTIR:
+   - Setiap soal wajib memakai skenario, data, dan sudut tanya yang berbeda.
+   - Dilarang mengulang stem, pilihan jawaban, atau kesimpulan yang hanya berbeda nomor soal atau nama bab.
+   - Jika fokus bab sama, ubah jenis tugas: keputusan, analisis data, evaluasi kesimpulan, perbandingan, atau urutan kerja.
+    3. FORMAT KHUSUS TIGA RAGAM PILIHAN GANDA TKA:
    - PG_SEDERHANA: Pilihan HANYA A, B, C, D (tanpa E) dengan tepat 1 "correct_answer".
    - PG_KOMPLEKS: Sediakan 4 pernyataan A, B, C, D pada "complex_options" dan MINIMAL 2 kunci jawaban benar pada "correct_complex_answers".
    - PG_KATEGORI: Sediakan 3 pernyataan terstruktur pada "category_statements" dengan "category_positive_label": "Benar", "category_negative_label": "Salah".`;
@@ -719,10 +724,7 @@ Kembalikan HANYA object JSON valid:
         });
       }
 
-      const uniqueGenerated = allGenerated.filter((item, index, list) => {
-        const text = String(item.question_text || '').replace(/\s+/g, ' ').trim().toLowerCase();
-        return text.length > 0 && list.findIndex((other) => String(other.question_text || '').replace(/\s+/g, ' ').trim().toLowerCase() === text) === index;
-      });
+      const uniqueGenerated = keepDistinctQuestions(allGenerated, safeCount);
 
       return {
         success: true,

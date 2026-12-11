@@ -26,6 +26,7 @@ import {
   buildTkaTypeSchedule,
   getKemendikdasmenCurriculumContext,
   getLksTopicSuggestions,
+  keepDistinctQuestions,
   type TkaMultipleChoiceType,
 } from '@/src/lib/kemendikdasmenCurriculum.ts';
 import {
@@ -213,10 +214,12 @@ export const SmartTkaGeneratorModal: React.FC<SmartTkaGeneratorModalProps> = ({
     sourceMode: 'gemini-ai' | 'offline-lks'
   ) => {
     const normalizedClasses = normalizeTargetClasses(targetClasses);
-    const stamped = questionsList.map((item) => ({
-      ...item,
-      target_classes: normalizeTargetClasses(item.target_classes || normalizedClasses),
-    }));
+    const stamped = keepDistinctQuestions(
+      questionsList.map((item) => ({
+        ...item,
+        target_classes: normalizeTargetClasses(item.target_classes || normalizedClasses),
+      }))
+    );
     onQuestionsGenerated(activeExam?.id || examId, stamped);
     setGeneratedResult({
       questions: stamped,
