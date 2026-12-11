@@ -1510,14 +1510,14 @@ export function rotateExamTokenIfExpired(): InstitutionSettings | null {
   return null;
 }
 
-export function saveInstitutionSettings(settings: InstitutionSettings): void {
+export async function saveInstitutionSettings(settings: InstitutionSettings): Promise<void> {
   if (typeof window === 'undefined') return;
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   markAdminRevision('settings');
   notifyDataChanged('settings');
 
   // Push to Cloud Firestore persistent database
-  persistSettingsToFirestore(settings);
+  await persistSettingsToFirestore(settings);
 
   // Push to backend sync relay for multi-device proctoring (only when not in Offline Mandiri Mode)
   if (!isOfflineModeEnabled()) {

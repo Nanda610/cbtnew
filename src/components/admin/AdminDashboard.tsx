@@ -229,12 +229,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Settings State
   const [tempSettings, setTempSettings] = useState<InstitutionSettings>(settings);
   const [settingsSuccessMsg, setSettingsSuccessMsg] = useState('');
+  const settingsFormDirty = React.useRef(false);
   const [previewKemendikbudDoc, setPreviewKemendikbudDoc] = useState<
     'STUDENT_ATTENDANCE' | 'PROCTOR_ATTENDANCE' | 'EXAM_REPORT' | null
   >(null);
 
   React.useEffect(() => {
-    setTempSettings(settings);
+    if (settingsFormDirty.current) return;
+    setTempSettings({
+      ...settings,
+      academic_year: settings.academic_year || '',
+      school_name: settings.school_name || '',
+      exam_event_name: settings.exam_event_name || '',
+      admin_pin: settings.admin_pin || '',
+    });
   }, [settings]);
 
   // Real-time active CCTV camera stream count for background monitoring indicator (checked every 6s)
@@ -385,12 +393,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   // Handle Settings Save
-  const handleSaveSettings = (e: React.FormEvent) => {
+  const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateSettings(tempSettings);
-    saveInstitutionSettings(tempSettings);
-    setSettingsSuccessMsg('Pengaturan institusi berhasil disimpan!');
-    setTimeout(() => setSettingsSuccessMsg(''), 3000);
+    const nextSettings: InstitutionSettings = {
+      ...tempSettings,
+      academic_year: String(tempSettings.academic_year || '').trim(),
+      school_name: String(tempSettings.school_name || '').trim(),
+      exam_event_name: String(tempSettings.exam_event_name || '').trim(),
+      admin_pin: String(tempSettings.admin_pin || '').trim(),
+    };
+    if (!nextSettings.academic_year) {
+      setSettingsSuccessMsg('Tahun pelajaran wajib diisi, misalnya 2025/2026.');
+      return;
+    }
+    setTempSettings(nextSettings);
+    onUpdateSettings(nextSettings);
+    try {
+      await saveInstitutionSettings(nextSettings);
+      settingsFormDirty.current = false;
+      setSettingsSuccessMsg(`Profil sekolah tersimpan. Tahun pelajaran: ${nextSettings.academic_year}`);
+    } catch (error) {
+      console.error(error);
+      setSettingsSuccessMsg('Gagal menyimpan ke server. Periksa koneksi, lalu simpan lagi.');
+    }
+    setTimeout(() => setSettingsSuccessMsg(''), 4000);
   };
 
   // Participant Handlers
@@ -2006,7 +2032,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   )}
                 </div>
 
-                <form onSubmit={handleSaveSettings} className="space-y-4">
+                <form
+                  onSubmit={handleSaveSettings}
+                  onChange={() => {
+                    settingsFormDirty.current = true;
+                  }}
+                  className="space-y-4"
+                >
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div className="lg:col-span-2">
                       <label className="block text-xs font-semibold text-slate-300 mb-1">
@@ -2042,7 +2074,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </label>
                       <input
                         type="text"
-                        value={tempSettings.school_city || 'Pasuruan'}
+                        value={tempSettings.school_city || ''}
                         onChange={(e) =>
                           setTempSettings({ ...tempSettings, school_city: e.target.value })
                         }
@@ -2083,7 +2115,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </label>
                       <input
                         type="text"
-                        value={tempSettings.academic_year}
+                        value={tempSettings.academic_year || ''}
+                        placeholder="2025/2026"
                         onChange={(e) =>
                           setTempSettings({ ...tempSettings, academic_year: e.target.value })
                         }
@@ -2224,7 +2257,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   )}
                 </div>
 
-                <form onSubmit={handleSaveSettings} className="space-y-5">
+                <form
+                  onSubmit={handleSaveSettings}
+                  onChange={() => {
+                    settingsFormDirty.current = true;
+                  }}
+                  className="space-y-5"
+                >
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-300 mb-1">
@@ -2497,7 +2536,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   )}
                 </div>
 
-                <form onSubmit={handleSaveSettings} className="space-y-5">
+                <form
+                  onSubmit={handleSaveSettings}
+                  onChange={() => {
+                    settingsFormDirty.current = true;
+                  }}
+                  className="space-y-5"
+                >
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {/* Opsi 1: Upload Gambar Banner KOP Surat Sekolah Utuh */}
                     <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">

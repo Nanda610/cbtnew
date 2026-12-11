@@ -495,7 +495,16 @@ function startSharedDocumentSync(): Unsubscribe[] {
   return [
     listenSharedDoc(SHARED_DOCS.settings, (payload, updatedAt) => {
       isCloudOnline = true;
-      if (payload) applyJson(SETTINGS_KEY, payload, 'firestore_settings', 'settings', updatedAt);
+      if (!payload) return;
+      void readSharedDoc<Record<string, string>>('cbt_settings_media').then((media) => {
+        const merged = { ...payload };
+        if (media) {
+          for (const [key, value] of Object.entries(media)) {
+            if (merged[key] === `cloud-media:${key}`) merged[key] = value;
+          }
+        }
+        applyJson(SETTINGS_KEY, merged, 'firestore_settings', 'settings', updatedAt);
+      });
     }),
     listenSharedDoc(SHARED_DOCS.exams, (payload, updatedAt) => {
       isCloudOnline = true;
@@ -552,11 +561,28 @@ function startSharedDocumentSync(): Unsubscribe[] {
   ];
 }
 
+const SETTINGS_MEDIA_KEYS = [
+  'logo_url',
+  'stamp_url',
+  'signature_url',
+  'kop_banner_url',
+  'kop_logo_url',
+  'kop_secondary_logo_url',
+] as const;
+
 export async function syncSettingsToCloud(settings: InstitutionSettings): Promise<void> {
-  try {
-    await writeSharedDoc(SHARED_DOCS.settings, settings);
-  } catch (e) {
-    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_settings');
+  const slim: InstitutionSettings = { ...settings };
+  const media: Record<string, string> = {};
+  for (const key of SETTINGS_MEDIA_KEYS) {
+    const value = slim[key];
+    if (typeof value === 'string' && value.length > 20000) {
+      media[key] = value;
+      slim[key] = `cloud-media:${key}`;
+    }
+  }
+  await writeSharedDoc(SHARED_DOCS.settings, slim);
+  if (Object.keys(media).length > 0) {
+    await writeSharedDoc('cbt_settings_media', media);
   }
 }
 

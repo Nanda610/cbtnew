@@ -76,7 +76,14 @@ export default function App() {
       // Ignore high-frequency monitoring feed/camera frame broadcasts to prevent full app re-renders
       if (e && 'detail' in e) {
         const detail = (e as CustomEvent).detail;
-        if (detail?.type === 'monitoring_feed' || detail?.type === 'monitoring_logs') {
+        const source = String(detail?.source || detail?.type || '');
+        if (
+          source === 'monitoring_feed' ||
+          source === 'monitoring_logs' ||
+          source === 'firestore_feeds' ||
+          source === 'firestore_sessions' ||
+          source === 'firestore_violations'
+        ) {
           return;
         }
       }
@@ -86,11 +93,16 @@ export default function App() {
           return;
         }
       }
-      setSettings(getInstitutionSettings());
-      setExams(getExams());
-      setParticipants(getParticipants());
-      setQuestions(getQuestions());
-      setResults(getExamResults());
+      const nextSettings = getInstitutionSettings();
+      const nextExams = getExams();
+      const nextParticipants = getParticipants();
+      const nextQuestions = getQuestions();
+      const nextResults = getExamResults();
+      setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(nextSettings) ? prev : nextSettings));
+      setExams((prev) => (JSON.stringify(prev) === JSON.stringify(nextExams) ? prev : nextExams));
+      setParticipants((prev) => (JSON.stringify(prev) === JSON.stringify(nextParticipants) ? prev : nextParticipants));
+      setQuestions((prev) => (JSON.stringify(prev) === JSON.stringify(nextQuestions) ? prev : nextQuestions));
+      setResults((prev) => (JSON.stringify(prev) === JSON.stringify(nextResults) ? prev : nextResults));
     };
 
     handleSync();
