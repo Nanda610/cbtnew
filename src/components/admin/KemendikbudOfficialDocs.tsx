@@ -597,7 +597,7 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
                   BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER
                 </h2>
                 <p className="text-xs font-bold mt-1 uppercase text-gray-800">
-                  {reportMeta.examEventName || 'TES KEMAMPUAN AKADEMIK (TKA)'} - TAHUN AJARAN {reportMeta.academicYear}
+                  {settings.exam_event_name || reportMeta.examEventName || 'TES KEMAMPUAN AKADEMIK (TKA)'} - TAHUN AJARAN {settings.academic_year || reportMeta.academicYear}
                 </p>
               </div>
 

@@ -510,7 +510,7 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
               </h1>
 </div>
             <p className="text-xs text-sky-200/70 font-mono tracking-wide">
-              {settings.exam_event_name} • TA 2025/2026
+              {settings.exam_event_name} • TA {settings.academic_year || '2025/2026'}
             </p>
           </div>
         </div>

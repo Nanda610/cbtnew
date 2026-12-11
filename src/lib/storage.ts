@@ -1514,6 +1514,16 @@ export async function saveInstitutionSettings(settings: InstitutionSettings): Pr
   if (typeof window === 'undefined') return;
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   markAdminRevision('settings');
+  const reportMeta = getExamReportMetadata();
+  saveExamReportMetadata({
+    ...reportMeta,
+    schoolName: settings.school_name || reportMeta.schoolName,
+    academicYear: settings.academic_year || reportMeta.academicYear,
+    examEventName: settings.exam_event_name || reportMeta.examEventName,
+    locationCity: settings.school_city || reportMeta.locationCity,
+    chiefProctorName: settings.headmaster_name || reportMeta.chiefProctorName,
+    chiefProctorNip: settings.headmaster_nip || reportMeta.chiefProctorNip,
+  });
   notifyDataChanged('settings');
 
   // Push to Cloud Firestore persistent database
@@ -2785,22 +2795,24 @@ export function getExamReportMetadata(): ExamReportMetadata {
       notes: 'Pelaksanaan ujian berjalan tertib dan lancar tanpa kendala teknis berarti.',
     };
   }
+  const institution = getInstitutionSettings();
+  let stored: Partial<ExamReportMetadata> = {};
   try {
     const raw = localStorage.getItem(EXAM_REPORT_META_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) stored = JSON.parse(raw);
   } catch (e) {
     console.error('Error reading exam report metadata:', e);
   }
   return {
-    schoolName: 'SMP Negeri 1 Kemendikbud',
-    academicYear: '2025/2026',
-    examEventName: 'Tes Kemampuan Akademik (TKA) - Asesmen Akhir',
-    subjectName: 'Bahasa Indonesia & Matematika',
-    examDate: new Date().toISOString().split('T')[0],
-    locationCity: 'Jakarta Pusat',
-    chiefProctorName: 'Drs. H. Bambang Subagyo, M.M.',
-    chiefProctorNip: '19680410 199302 1 002',
-    notes: 'Pelaksanaan ujian berjalan tertib dan lancar tanpa kendala teknis berarti.',
+    schoolName: institution.school_name || stored.schoolName || 'SMP Negeri 1 Kemendikbud',
+    academicYear: institution.academic_year || stored.academicYear || '2025/2026',
+    examEventName: institution.exam_event_name || stored.examEventName || 'Tes Kemampuan Akademik (TKA) - Asesmen Akhir',
+    subjectName: stored.subjectName || 'Bahasa Indonesia & Matematika',
+    examDate: stored.examDate || new Date().toISOString().split('T')[0],
+    locationCity: institution.school_city || stored.locationCity || 'Pasuruan',
+    chiefProctorName: institution.headmaster_name || stored.chiefProctorName || 'Kepala Sekolah',
+    chiefProctorNip: institution.headmaster_nip || stored.chiefProctorNip || '',
+    notes: stored.notes || 'Pelaksanaan ujian berjalan tertib dan lancar tanpa kendala teknis berarti.',
   };
 }
 

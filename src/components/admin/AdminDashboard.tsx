@@ -1072,6 +1072,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setIsQuestionModalOpen(false);
   };
 
+  const handleDeleteAllQuestions = () => {
+    if (questions.length === 0) {
+      showToast('Bank soal sudah kosong.');
+      return;
+    }
+    setConfirmModal({
+      isOpen: true,
+      title: 'Hapus Semua Soal',
+      message: `Semua ${questions.length} soal di bank soal akan dihapus dari aplikasi dan sinkronisasi. Tindakan ini tidak dapat dibatalkan.`,
+      confirmText: 'Ya, Hapus Semua',
+      confirmStyle: 'danger',
+      onConfirm: () => {
+        onUpdateQuestions([]);
+        saveQuestions([]);
+        setQuestionPage(1);
+        showToast('Semua soal berhasil dihapus dari bank soal.');
+      },
+    });
+  };
+
   const handleDeleteQuestion = (id: string) => {
     setConfirmModal({
       isOpen: true,
@@ -1633,8 +1653,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </span>
             </h1>
             <p className="text-xs text-slate-400">
-              {settings.school_name}{' '}
-              {loggedInUserAccount ? `• Login: ${loggedInUserAccount.full_name}` : ''}
+              {settings.school_name} • Tahun Pelajaran {settings.academic_year || '2025/2026'}
+              {loggedInUserAccount ? ` • Login: ${loggedInUserAccount.full_name}` : ''}
             </p>
           </div>
         </div>
@@ -3778,6 +3798,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     >
                       <Cpu className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
                       <span>Pembuatan Soal dengan AI</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleDeleteAllQuestions}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold cursor-pointer shadow transition"
+                      title="Hapus seluruh soal di bank soal"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Hapus Semua Soal</span>
                     </button>
 
                     <button
