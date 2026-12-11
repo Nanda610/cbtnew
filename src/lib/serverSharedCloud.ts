@@ -1,6 +1,13 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { doc, getDoc, getFirestore } from 'firebase/firestore/lite';
-import firebaseConfig from '../../firebase-applet-config.json';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyCOvwgJTU7fQP7vDAB9uP8ZJCN05YzNezI',
+  authDomain: 'symmetric-streamer-fsmzh.firebaseapp.com',
+  projectId: 'symmetric-streamer-fsmzh',
+  appId: '1:783056563025:web:6ab29c50bf51e5d1940170',
+  firestoreDatabaseId: 'ai-studio-2f9a5ccf-9ed8-430c-827b-54ed90c6367a',
+};
 
 const app = getApps().length
   ? getApps()[0]
