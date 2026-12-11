@@ -310,6 +310,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     exams[0]?.id || ''
   );
   const [bankQuestionClassFilter, setBankQuestionClassFilter] = useState<string>('ALL');
+  const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>([]);
   const [includeAllClassQuestionsInTab, setIncludeAllClassQuestionsInTab] = useState<boolean>(false);
   const [examClassFilter, setExamClassFilter] = useState<'ALL' | 'Kelas 7' | 'Kelas 8' | 'Kelas 9' | 'SHARED'>('ALL');
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
@@ -1072,22 +1073,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setIsQuestionModalOpen(false);
   };
 
-  const handleDeleteAllQuestions = () => {
-    if (questions.length === 0) {
-      showToast('Bank soal sudah kosong.');
+  const toggleQuestionSelection = (id: string) => {
+    setSelectedQuestionIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleDeleteSelectedQuestions = (visibleIds: string[] = []) => {
+    const idsToDelete = selectedQuestionIds.length > 0 ? selectedQuestionIds : visibleIds;
+    if (idsToDelete.length === 0) {
+      showToast('Centang soal yang ingin dihapus terlebih dahulu.');
       return;
     }
     setConfirmModal({
       isOpen: true,
-      title: 'Hapus Semua Soal',
-      message: `Semua ${questions.length} soal di bank soal akan dihapus dari aplikasi dan sinkronisasi. Tindakan ini tidak dapat dibatalkan.`,
-      confirmText: 'Ya, Hapus Semua',
+      title: 'Hapus Soal Terpilih',
+      message: `${idsToDelete.length} soal yang dicentang akan dihapus dari bank soal dan sinkronisasi. Tindakan ini tidak dapat dibatalkan.`,
+      confirmText: 'Ya, Hapus Terpilih',
       confirmStyle: 'danger',
       onConfirm: () => {
-        onUpdateQuestions([]);
-        saveQuestions([]);
+        const selected = new Set(idsToDelete);
+        const updated = questions.filter((question) => !selected.has(question.id));
+        onUpdateQuestions(updated);
+        saveQuestions(updated);
+        setSelectedQuestionIds((prev) => prev.filter((id) => !selected.has(id)));
         setQuestionPage(1);
-        showToast('Semua soal berhasil dihapus dari bank soal.');
+        showToast(`${idsToDelete.length} soal terpilih berhasil dihapus.`);
       },
     });
   };
@@ -3714,6 +3725,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       value={selectedExamForQuestions}
                       onChange={(e) => {
                         setSelectedExamForQuestions(e.target.value);
+                        setSelectedQuestionIds([]);
                         setQuestionPage(1);
                       }}
                       className="bg-slate-950 border border-slate-700 hover:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none cursor-pointer max-w-full sm:max-w-md"
@@ -3802,12 +3814,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                     <button
                       type="button"
-                      onClick={handleDeleteAllQuestions}
+                      onClick={() => handleDeleteSelectedQuestions(filteredBankQuestions.map((question) => question.id))}
                       className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold cursor-pointer shadow transition"
-                      title="Hapus seluruh soal di bank soal"
+                      title="Hapus soal yang sudah dicentang. Jika belum ada centang, semua soal yang sedang tampil akan dipilih untuk dihapus."
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>Hapus Semua Soal</span>
+                      <span>
+                        {selectedQuestionIds.length > 0
+                          ? `Hapus Terpilih (${selectedQuestionIds.length})`
+                          : 'Hapus Semua Tampil'}
+                      </span>
                     </button>
 
                     <button
@@ -3981,6 +3997,50 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs text-slate-300">
+                    <CheckSquare className="w-4 h-4 text-indigo-400" />
+                    <span className="font-bold text-white">Koleksi Soal</span>
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-mono">
+                      {selectedQuestionIds.length} dicentang
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const visibleIds = filteredBankQuestions.map((question) => question.id);
+                        const allVisibleSelected = visibleIds.every((id) => selectedQuestionIds.includes(id));
+                        setSelectedQuestionIds((prev) =>
+                          allVisibleSelected
+                            ? prev.filter((id) => !visibleIds.includes(id))
+                            : Array.from(new Set([...prev, ...visibleIds]))
+                        );
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+                    >
+                      {filteredBankQuestions.every((question) => selectedQuestionIds.includes(question.id)) && filteredBankQuestions.length > 0
+                        ? 'Batalkan centang tampilan'
+                        : 'Centang semua yang tampil'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQuestionIds([])}
+                      className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+                    >
+                      Bersihkan pilihan
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteSelectedQuestions()}
+                      disabled={selectedQuestionIds.length === 0}
+                      className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      Hapus soal dicentang
+                    </button>
+                  </div>
+                </div>
+
                 {/* Questions List */}
                 <div className="space-y-3">
                   {paginatedQuestions.length > 0 ? (
@@ -3989,10 +4049,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       return (
                         <div
                           key={q.id}
-                          className="bg-slate-900 border border-slate-800 rounded-2xl p-4 md:p-5 space-y-3"
+                          className={`bg-slate-900 border rounded-2xl p-4 md:p-5 space-y-3 ${
+                            selectedQuestionIds.includes(q.id) ? 'border-rose-500/60' : 'border-slate-800'
+                          }`}
                         >
                           <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
                             <div className="flex items-center gap-2 flex-wrap">
+                              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+                                <input
+                                  type="checkbox"
+                                  checked={selectedQuestionIds.includes(q.id)}
+                                  onChange={() => toggleQuestionSelection(q.id)}
+                                  className="rounded border-slate-600 bg-slate-900 text-rose-500 focus:ring-0"
+                                />
+                                <span>Pilih</span>
+                              </label>
                               <span className="px-2.5 py-0.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 font-bold font-mono text-xs">
                                 Nomor {actualNumber}
                               </span>
