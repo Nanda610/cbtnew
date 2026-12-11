@@ -448,21 +448,22 @@ export function stopFirestoreRealtimeSync(): void {
 // ============================================================================
 
 async function seedSharedDocsIfMissing() {
-  const pairs: Array<[string, string]> = [
-    [SHARED_DOCS.settings, SETTINGS_KEY],
-    [SHARED_DOCS.exams, EXAMS_KEY],
-    [SHARED_DOCS.participants, PARTICIPANTS_KEY],
-    [SHARED_DOCS.questions, QUESTIONS_KEY],
-    [SHARED_DOCS.results, RESULTS_KEY],
-    [SHARED_DOCS.accounts, ACCOUNTS_KEY],
-    [SHARED_DOCS.schedules, SCHEDULE_SESSIONS_KEY],
+  const pairs: Array<[string, string, string]> = [
+    [SHARED_DOCS.settings, SETTINGS_KEY, 'settings'],
+    [SHARED_DOCS.exams, EXAMS_KEY, 'exams'],
+    [SHARED_DOCS.participants, PARTICIPANTS_KEY, 'participants'],
+    [SHARED_DOCS.questions, QUESTIONS_KEY, 'questions'],
+    [SHARED_DOCS.results, RESULTS_KEY, 'results'],
+    [SHARED_DOCS.accounts, ACCOUNTS_KEY, 'accounts'],
+    [SHARED_DOCS.schedules, SCHEDULE_SESSIONS_KEY, 'schedules'],
   ];
-  for (const [id, key] of pairs) {
+  for (const [id, key, kind] of pairs) {
     try {
       const existing = await readSharedDoc(id);
       if (existing) continue;
       const raw = localStorage.getItem(key);
-      if (!raw) continue;
+      const revision = Number(JSON.parse(localStorage.getItem('cbt_admin_revision_v1') || '{}')?.[kind] || 0);
+      if (!raw || !revision) continue;
       await writeSharedDoc(id, JSON.parse(raw));
     } catch (error) {
       console.warn('[CloudSync] seed skipped:', id, error);

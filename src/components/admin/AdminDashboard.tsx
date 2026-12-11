@@ -116,6 +116,8 @@ import {
   markParticipantDeleted,
   recoverAllMissingParticipants,
   saveQuestions,
+  dedupeQuestions,
+  questionFingerprint,
   persistQuestionsToFirestore,
   saveExamResults,
   resetParticipantSession,
@@ -1154,10 +1156,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       explanation: data.explanation || undefined,
     };
 
-    const updated = [...questions, newQuestion];
+    const duplicate = questions.some(
+      (question) => question.exam_id === examId && questionFingerprint(question) === questionFingerprint(newQuestion)
+    );
+    if (duplicate) {
+      setResetToast('Soal yang sama sudah ada di bank soal, jadi tidak disimpan dua kali.');
+      setTimeout(() => setResetToast(''), 3500);
+      return;
+    }
+
+    const updated = dedupeQuestions([...questions, newQuestion]);
     onUpdateQuestions(updated);
     saveQuestions(updated);
-    persistQuestionsToFirestore(updated);
     setResetToast(`Soal #${nextNum} dari AI berhasil disimpan langsung ke Bank Soal!`);
     setTimeout(() => setResetToast(''), 3500);
   };
@@ -1209,16 +1219,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       };
     });
 
-    const updated = [...questions, ...createdQuestions];
+    const existingFingerprints = new Set(
+      questions.filter((question) => question.exam_id === targetExamId).map((question) => questionFingerprint(question))
+    );
+    const uniqueCreated = createdQuestions.filter((question) => {
+      const fingerprint = questionFingerprint(question);
+      if (existingFingerprints.has(fingerprint)) return false;
+      existingFingerprints.add(fingerprint);
+      return true;
+    });
+    if (uniqueCreated.length === 0) {
+      setResetToast('Semua soal hasil generator sudah ada di bank soal.');
+      setTimeout(() => setResetToast(''), 3500);
+      return;
+    }
+
+    const updated = dedupeQuestions([...questions, ...uniqueCreated]);
     onUpdateQuestions(updated);
     saveQuestions(updated);
-    persistQuestionsToFirestore(updated);
     if (selectedExamForQuestions !== targetExamId) {
       setSelectedExamForQuestions(targetExamId);
     }
     setQuestionPage(1);
     setResetToast(
-      `${createdQuestions.length} Soal TKA (${activeExam?.subject_name || 'Mapel'}) berhasil dibuat & disimpan ke Bank Soal!`
+      `${uniqueCreated.length} Soal TKA (${activeExam?.subject_name || 'Mapel'}) berhasil dibuat & disimpan ke Bank Soal!`
     );
     setTimeout(() => setResetToast(''), 4000);
   };

@@ -258,12 +258,18 @@ export const AiQuestionStudioColumn: React.FC<AiQuestionStudioColumnProps> = ({
           setLastGenerated(null);
           setLastGeneratedBatch([]);
         } else {
-          const list: GeneratedAiQuestionData[] = (batchData.questions || []).map(
-            (item: GeneratedAiQuestionData) => ({
+          const seenTexts = new Set<string>();
+          const list: GeneratedAiQuestionData[] = (batchData.questions || [])
+            .map((item: GeneratedAiQuestionData) => ({
               ...item,
               target_classes: normalizeTargetClasses(item.target_classes || normalizedClasses),
-            })
-          );
+            }))
+            .filter((item: GeneratedAiQuestionData) => {
+              const text = String(item.question_text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+              if (!text || seenTexts.has(text)) return false;
+              seenTexts.add(text);
+              return true;
+            });
           setLastGenerated(null);
           setLastGeneratedBatch(list);
         }

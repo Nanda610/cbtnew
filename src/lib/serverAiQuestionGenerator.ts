@@ -719,11 +719,16 @@ Kembalikan HANYA object JSON valid:
         });
       }
 
+      const uniqueGenerated = allGenerated.filter((item, index, list) => {
+        const text = String(item.question_text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        return text.length > 0 && list.findIndex((other) => String(other.question_text || '').replace(/\s+/g, ' ').trim().toLowerCase() === text) === index;
+      });
+
       return {
         success: true,
         is_relevant: true,
-        questions: allGenerated,
-        summary: buildSummary(allGenerated),
+        questions: uniqueGenerated,
+        summary: buildSummary(uniqueGenerated),
         source_mode: 'gemini-ai',
       };
     } catch (aiErr) {

@@ -2181,12 +2181,8 @@ export function generateBatchLksOfflineQuestions(params: {
     });
 
     // Ensure every item in multi-question batch has unique scenario framing if same chapter recurs
-    const passRound = Math.floor(idx / Math.max(1, chapterPool.length));
     const scenarioNote = CONTEXT_SCENARIOS[idx % CONTEXT_SCENARIOS.length];
-    const prefixTag =
-      passRound > 0
-        ? `[Latihan Pemahaman ${idx + 1} — ${targetChapter} • ${scenarioNote.charAt(0).toUpperCase() + scenarioNote.slice(1)}]\n`
-        : '';
+    const prefixTag = `[Soal ${idx + 1} — ${targetChapter} • ${scenarioNote.charAt(0).toUpperCase() + scenarioNote.slice(1)}]\n`;
 
     return {
       ...generated,

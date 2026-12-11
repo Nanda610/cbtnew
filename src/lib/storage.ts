@@ -885,8 +885,11 @@ export function getAdminRevision(kind: string): number {
   return Number(readAdminRevisions()[kind] || 0);
 }
 
-export function shouldApplyRemoteUpdate(kind: string, remoteUpdatedAt = 0): boolean {
-  return Number(remoteUpdatedAt || 0) >= getAdminRevision(kind);
+export function shouldApplyRemoteUpdate(kind: string, remoteUpdatedAt = 0, storageKey?: string): boolean {
+  const localRevision = getAdminRevision(kind);
+  const hasLocalData = storageKey ? localStorage.getItem(storageKey) !== null : localRevision > 0;
+  if (!remoteUpdatedAt) return !hasLocalData;
+  return remoteUpdatedAt >= localRevision;
 }
 
 export function getInstitutionSettings(): InstitutionSettings {
@@ -943,17 +946,20 @@ export function initOnlineRealtimeSync(): void {
       sseConnection = null;
     }
 
+    const publishedHost = window.location.hostname.toLowerCase();
+    const useServerMemorySync = publishedHost.includes('localhost') || publishedHost.includes('127.0.0.1');
+
     // 1. Initial State Fetch from Server Hub
     fetch('/api/sync/all')
       .then((res) => res.json())
       .then((data) => {
         if (!data) return;
         let hasChanges = false;
-        if (data.settings && shouldApplyRemoteUpdate('settings', data.revisions?.settings || 0)) {
+        if (data.settings && shouldApplyRemoteUpdate('settings', data.revisions?.settings || 0, SETTINGS_KEY)) {
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(data.settings));
           hasChanges = true;
         }
-        if (Array.isArray(data.exams) && data.exams.length > 0 && shouldApplyRemoteUpdate('exams', data.revisions?.exams || 0)) {
+        if (Array.isArray(data.exams) && shouldApplyRemoteUpdate('exams', data.revisions?.exams || 0, EXAMS_KEY)) {
           localStorage.setItem(EXAMS_KEY, JSON.stringify(data.exams));
           hasChanges = true;
         }
@@ -971,19 +977,19 @@ export function initOnlineRealtimeSync(): void {
           data.deletedParticipantIds.forEach((id: string) => localDel.add(id));
           localStorage.setItem(DELETED_PARTICIPANTS_KEY, JSON.stringify(Array.from(localDel)));
         }
-        if (Array.isArray(data.participants) && shouldApplyRemoteUpdate('participants', data.revisions?.participants || 0)) {
+        if (Array.isArray(data.participants) && shouldApplyRemoteUpdate('participants', data.revisions?.participants || 0, PARTICIPANTS_KEY)) {
           saveParticipantsLocalOnly(data.participants);
           hasChanges = true;
         }
-        if (Array.isArray(data.questions) && data.questions.length > 0 && shouldApplyRemoteUpdate('questions', data.revisions?.questions || 0)) {
-          localStorage.setItem(QUESTIONS_KEY, JSON.stringify(data.questions));
+        if (Array.isArray(data.questions) && shouldApplyRemoteUpdate('questions', data.revisions?.questions || 0, QUESTIONS_KEY)) {
+          localStorage.setItem(QUESTIONS_KEY, JSON.stringify(dedupeQuestions(data.questions)));
           hasChanges = true;
         }
-        if (Array.isArray(data.accounts) && data.accounts.length > 0 && shouldApplyRemoteUpdate('accounts', data.revisions?.accounts || 0)) {
+        if (Array.isArray(data.accounts) && shouldApplyRemoteUpdate('accounts', data.revisions?.accounts || 0, ACCOUNTS_KEY)) {
           localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(data.accounts));
           hasChanges = true;
         }
-        if (Array.isArray(data.scheduleSessions) && data.scheduleSessions.length > 0 && shouldApplyRemoteUpdate('schedules', data.revisions?.schedules || 0)) {
+        if (Array.isArray(data.scheduleSessions) && shouldApplyRemoteUpdate('schedules', data.revisions?.schedules || 0, SCHEDULE_SESSIONS_KEY)) {
           localStorage.setItem(SCHEDULE_SESSIONS_KEY, JSON.stringify(data.scheduleSessions));
           hasChanges = true;
         }
@@ -1042,6 +1048,12 @@ export function initOnlineRealtimeSync(): void {
         console.warn('Initial server sync fetch error:', e);
       });
 
+    // Published hosting must not accept the ephemeral server memory stream.
+    // That stream reloads the factory file and was resetting every admin menu.
+    if (!useServerMemorySync) {
+      return;
+    }
+
     // 2. Open Persistent SSE Connection
     const es = new EventSource('/api/sync/stream');
     sseConnection = es;
@@ -1053,7 +1065,7 @@ export function initOnlineRealtimeSync(): void {
 
         switch (type) {
           case 'settings':
-            if (data) {
+            if (data && shouldApplyRemoteUpdate('settings', 0, SETTINGS_KEY)) {
               localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
               notifyDataChanged('settings');
             }
@@ -1549,7 +1561,6 @@ export function getExams(): Exam[] {
   if (typeof window === 'undefined') return INITIAL_EXAMS;
   const saved = localStorage.getItem(EXAMS_KEY);
   if (!saved) {
-    localStorage.setItem(EXAMS_KEY, JSON.stringify(INITIAL_EXAMS));
     return INITIAL_EXAMS;
   }
   try {
@@ -1932,30 +1943,52 @@ export function getQuestions(): Question[] {
   if (typeof window === 'undefined') return INITIAL_QUESTIONS;
   const saved = localStorage.getItem(QUESTIONS_KEY);
   if (!saved) {
-    localStorage.setItem(QUESTIONS_KEY, JSON.stringify(INITIAL_QUESTIONS));
     return INITIAL_QUESTIONS;
   }
   try {
-    return JSON.parse(saved) as Question[];
+    return dedupeQuestions(JSON.parse(saved) as Question[]);
   } catch {
     return INITIAL_QUESTIONS;
   }
 }
 
+export function questionFingerprint(question: Pick<Question, 'exam_id' | 'question_text'>): string {
+  const text = String(question.question_text || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  return `${question.exam_id || ''}::${text}`;
+}
+
+export function dedupeQuestions(questions: Question[]): Question[] {
+  const seen = new Set<string>();
+  const unique: Question[] = [];
+  for (const question of questions) {
+    const fingerprint = questionFingerprint(question);
+    if (!fingerprint.endsWith('::') && seen.has(fingerprint)) continue;
+    if (question.id && unique.some((item) => item.id === question.id)) continue;
+    seen.add(fingerprint);
+    unique.push(question);
+  }
+  return unique;
+}
+
 export function saveQuestions(questions: Question[]): void {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(QUESTIONS_KEY, JSON.stringify(questions));
+  const uniqueQuestions = dedupeQuestions(questions);
+  localStorage.setItem(QUESTIONS_KEY, JSON.stringify(uniqueQuestions));
   markAdminRevision('questions');
   notifyDataChanged('questions');
 
   // Push to Cloud Firestore persistent database
-  persistQuestionsToFirestore(questions);
+  persistQuestionsToFirestore(uniqueQuestions);
 
   if (!isOfflineModeEnabled()) {
     fetch('/api/sync/questions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(questions),
+      body: JSON.stringify(uniqueQuestions),
     }).catch(() => {});
   }
 }
@@ -1999,7 +2032,6 @@ export function getExamResults(): ExamResult[] {
   if (typeof window === 'undefined') return INITIAL_RESULTS;
   const saved = localStorage.getItem(RESULTS_KEY);
   if (!saved) {
-    localStorage.setItem(RESULTS_KEY, JSON.stringify(INITIAL_RESULTS));
     return INITIAL_RESULTS;
   }
   try {
@@ -2588,7 +2620,6 @@ export function getExamScheduleSessions(): ExamScheduleSession[] {
   try {
     const raw = localStorage.getItem(SCHEDULE_SESSIONS_KEY);
     if (!raw) {
-      localStorage.setItem(SCHEDULE_SESSIONS_KEY, JSON.stringify(INITIAL_SCHEDULE_SESSIONS));
       return INITIAL_SCHEDULE_SESSIONS;
     }
     const parsed = JSON.parse(raw);
