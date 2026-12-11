@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#060c1a" />
+      <stop offset="50%" stop-color="#0b1936" />
+      <stop offset="100%" stop-color="#0f2942" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#38bdf8" stroke-width="6" stroke-opacity="0.35" />
+  <!-- Graduation Cap -->
+  <polygon points="256,108 426,184 256,260 86,184" fill="url(#accentGrad)" />
+  <path d="M148,224 L148,312 C148,348 202,376 256,376 C310,376 364,348 364,312 L364,224 L256,274 Z" fill="#0284c7" opacity="0.9" />
+  <line x1="396" y1="198" x2="396" y2="308" stroke="#fbbf24" stroke-width="12" stroke-linecap="round" />
+  <circle cx="396" cy="316" r="14" fill="#fbbf24" />
+  <!-- CBT Offline Badge -->
+  <rect x="136" y="396" width="240" height="52" rx="26" fill="#059669" stroke="#34d399" stroke-width="4" />
+  <text x="256" y="430" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="900" text-anchor="middle" letter-spacing="2">CBT OFFLINE</text>
+</svg>

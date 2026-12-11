@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "InstitutionSettings": {
+      "title": "InstitutionSettings",
+      "description": "School institutional settings and configurations",
+      "type": "object",
+      "properties": {
+        "school_name": { "type": "string" },
+        "logo_url": { "type": "string" },
+        "academic_year": { "type": "string" },
+        "exam_event_name": { "type": "string" },
+        "admin_pin": { "type": "string" },
+        "kkm_standard": { "type": "number" },
+        "active_exam_token": { "type": "string" },
+        "is_token_required": { "type": "boolean" },
+        "token_updated_at": { "type": "string" },
+        "proctor_broadcast_message": { "type": "string" },
+        "proctor_broadcast_timestamp": { "type": "string" }
+      },
+      "required": ["school_name", "admin_pin"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Exam subject configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subject_name": { "type": "string" },
+        "duration_minutes": { "type": "number" },
+        "is_active": { "type": "boolean" },
+        "randomize_questions": { "type": "boolean" },
+        "total_questions": { "type": "number" },
+        "kkm": { "type": "number" },
+        "created_at": { "type": "string" }
+      },
+      "required": ["id", "title", "subject_name", "duration_minutes"]
+    },
+    "Participant": {
+      "title": "Participant",
+      "description": "Student exam participant",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "exam_number": { "type": "string" },
+        "full_name": { "type": "string" },
+        "class_name": { "type": "string" },
+        "nisn": { "type": "string" },
+        "is_active": { "type": "boolean" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "exam_number", "full_name"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Question bank item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "exam_id": { "type": "string" },
+        "question_number": { "type": "number" },
+        "question_type": { "type": "string" },
+        "question_text": { "type": "string" },
+        "stimulus_text": { "type": "string" },
+        "correct_answer": { "type": "string" }
+      },
+      "required": ["id", "exam_id", "question_text"]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Student completed exam result",
+      "type": "object",
+      "properties": {
+        "result_id": { "type": "string" },
+        "participant_id": { "type": "string" },
+        "exam_id": { "type": "string" },
+        "score": { "type": "number" },
+        "total_questions": { "type": "number" },
+        "correct_count": { "type": "number" },
+        "wrong_count": { "type": "number" },
+        "empty_count": { "type": "number" },
+        "submitted_at": { "type": "string" }
+      },
+      "required": ["result_id", "participant_id", "exam_id", "score"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Admin, Teacher, and Proctor user authorization accounts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "full_name": { "type": "string" },
+        "role": { "type": "string" },
+        "pin_code": { "type": "string" },
+        "subject_or_room": { "type": "string" },
+        "is_active": { "type": "boolean" },
+        "created_at": { "type": "string" },
+        "photo_url": { "type": "string" },
+        "nip": { "type": "string" }
+      },
+      "required": ["id", "username", "full_name", "role", "pin_code"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": "InstitutionSettings",
+      "description": "Institution and proctor settings"
+    },
+    "/exams/{examId}": {
+      "schema": "Exam",
+      "description": "Collection of exams"
+    },
+    "/participants/{participantId}": {
+      "schema": "Participant",
+      "description": "Collection of participants"
+    },
+    "/questions/{questionId}": {
+      "schema": "Question",
+      "description": "Question bank"
+    },
+    "/results/{resultId}": {
+      "schema": "ExamResult",
+      "description": "Exam results"
+    },
+    "/user_accounts/{accountId}": {
+      "schema": "UserAccount",
+      "description": "User accounts and authorization roles"
+    },
+    "/schedule_sessions/{sessionId}": {
+      "schema": "ScheduleSession",
+      "description": "Exam schedule sessions"
+    },
+    "/proctor_actions/{actionId}": {
+      "schema": "ProctorAction",
+      "description": "Live real-time proctor interventions and warnings"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "/",
+  "name": "CBT TKA SMP - Aplikasi Ujian Offline Mandiri",
+  "short_name": "CBT TKA SMP",
+  "description": "Sistem Computer Based Test (CBT) Tes Kemampuan Akademik (TKA) khusus SMP/MTs Mode Offline Mandiri dengan audio pembaca soal disabilitas, formula KaTeX, dan dashboard proktor.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060c1a",
+  "theme_color": "#0284c7",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

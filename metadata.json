@@ -1,0 +1,8 @@
+{
+  "name": "CBT TKA SMP",
+  "description": "Sistem Computer Based Test (CBT) Tes Kemampuan Akademik (TKA) khusus SMP/MTs dengan audio pembaca soal disabilitas, formula KaTeX, dan dashboard proktor.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

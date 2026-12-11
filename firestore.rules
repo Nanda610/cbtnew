@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    match /settings/{settingId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(settingId);
+    }
+
+    match /exams/{examId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(examId);
+    }
+
+    match /participants/{participantId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(participantId);
+    }
+
+    match /questions/{questionId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(questionId);
+    }
+
+    match /results/{resultId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(resultId);
+    }
+
+    match /sessions/{sessionId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(sessionId);
+    }
+
+    match /violations/{violationId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(violationId);
+    }
+
+    match /user_accounts/{accountId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(accountId);
+    }
+
+    match /schedule_sessions/{sessionId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(sessionId);
+    }
+
+    match /proctor_actions/{actionId} {
+      allow list: if true;
+      allow get, create, update, delete: if isValidId(actionId);
+    }
+
+    match /test/{testId} {
+      allow read, write: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <title>CBT TKA SMP - Tes Kemampuan Akademik Berbasis Komputer</title>
+    <meta name="description" content="Sistem Computer Based Test (CBT) Tes Kemampuan Akademik (TKA) khusus SMP/MTs Mode Offline Mandiri dengan audio pembaca soal disabilitas, formula KaTeX, dan dashboard proktor." />
+    <meta property="og:title" content="CBT TKA SMP - Tes Kemampuan Akademik Berbasis Komputer" />
+    <meta property="og:description" content="Sistem Computer Based Test (CBT) Tes Kemampuan Akademik (TKA) khusus SMP/MTs Mode Offline Mandiri dengan audio pembaca soal disabilitas, formula KaTeX, dan dashboard proktor." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CBT TKA SMP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CBT TKA SMP - Tes Kemampuan Akademik Berbasis Komputer" />
+    <meta name="twitter:description" content="Sistem Computer Based Test (CBT) Tes Kemampuan Akademik (TKA) khusus SMP/MTs Mode Offline Mandiri dengan audio pembaca soal disabilitas, formula KaTeX, dan dashboard proktor." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CBT TKA SMP",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "All",
+        "description": "Sistem Computer Based Test (CBT) Tes Kemampuan Akademik (TKA) khusus SMP/MTs Mode Offline Mandiri dengan audio pembaca soal disabilitas, formula KaTeX, dan dashboard proktor."
+      }
+    </script>
+    <meta name="theme-color" content="#0284c7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CBT TKA SMP" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-600 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>

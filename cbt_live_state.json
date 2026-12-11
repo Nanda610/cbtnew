@@ -1,0 +1,1943 @@
+{
+  "settings": {
+    "is_token_required": true,
+    "token_updated_at": "2026-12-10T21:57:05.974Z",
+    "school_name": "SMP ISLAM YASPAI BEJI",
+    "updated_at": "2026-10-15T15:45:05.277Z",
+    "headmaster_city_date": "Jakarta, Mei 2026",
+    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg",
+    "academic_year": "2026/2027",
+    "headmaster_name": "Drs. H. Bambang Sudiro, M.Pd.",
+    "active_exam_token": "86RSCA",
+    "admin_pin": "123456",
+    "exam_event_name": "Penilaian Asesmen",
+    "headmaster_nip": "19710514 199702 1 003"
+  },
+  "exams": [
+    {
+      "id": "exam-tka-bindo-01",
+      "is_active": false,
+      "duration_minutes": 45,
+      "subject_name": "Bahasa Indonesia SMP",
+      "total_questions": 5,
+      "created_at": "2026-03-01T08:00:00Z",
+      "randomize_questions": false,
+      "title": "TKA Literasi Membaca & Teks Informasi SMP 2026",
+      "kkm": 75
+    },
+    {
+      "is_active": false,
+      "title": "TKA Penalaran Matematika & Numerasi SMP 2026",
+      "duration_minutes": 45,
+      "kkm": 75,
+      "id": "exam-tka-mat-01",
+      "subject_name": "Matematika SMP",
+      "randomize_questions": false,
+      "total_questions": 10,
+      "created_at": "2026-03-01T08:00:00Z"
+    },
+    {
+      "randomize_questions": false,
+      "duration_minutes": 40,
+      "title": "TKA Literasi Sains & Penyelidikan IPA SMP 2026",
+      "id": "exam-tka-ipa-02",
+      "subject_name": "IPA Terpadu SMP",
+      "created_at": "2026-03-02T08:00:00Z",
+      "is_active": false,
+      "total_questions": 8,
+      "kkm": 75
+    },
+    {
+      "randomize_questions": false,
+      "title": "TKA Literasi Sosial, Geografi & Dinamika Ruang SMP 2026",
+      "is_active": false,
+      "id": "exam-tka-ips-03",
+      "subject_name": "IPS Terpadu SMP",
+      "duration_minutes": 40,
+      "kkm": 75,
+      "created_at": "2026-03-03T08:00:00Z",
+      "total_questions": 5
+    },
+    {
+      "is_active": true,
+      "created_at": "2026-03-04T08:00:00Z",
+      "id": "exam-tka-bing-04",
+      "total_questions": 5,
+      "duration_minutes": 40,
+      "kkm": 75,
+      "randomize_questions": false,
+      "title": "TKA English Literacy & Analytical Reading SMP 2026",
+      "subject_name": "Bahasa Inggris SMP"
+    },
+    {
+      "subject_name": "Pendidikan Pancasila (PPKn)",
+      "is_active": true,
+      "kkm": 75,
+      "duration_minutes": 35,
+      "title": "TKA Konstitusi, Demokrasi & Kebhinekaan SMP 2026",
+      "id": "exam-tka-ppkn-05",
+      "total_questions": 5,
+      "created_at": "2026-03-05T08:00:00Z",
+      "randomize_questions": false
+    },
+    {
+      "randomize_questions": false,
+      "kkm": 75,
+      "id": "exam-tka-infor-06",
+      "duration_minutes": 40,
+      "subject_name": "Informatika SMP",
+      "title": "TKA Berpikir Komputasional & Algoritma SMP 2026",
+      "created_at": "2026-03-06T08:00:00Z",
+      "total_questions": 5,
+      "is_active": false
+    },
+    {
+      "created_at": "2026-03-07T08:00:00Z",
+      "kkm": 75,
+      "is_active": false,
+      "total_questions": 5,
+      "title": "TKA Moderasi Beragama & Budi Pekerti Mulia SMP 2026",
+      "id": "exam-tka-pabp-07",
+      "randomize_questions": false,
+      "subject_name": "PABP (Pendidikan Agama)",
+      "duration_minutes": 35
+    },
+    {
+      "randomize_questions": false,
+      "subject_name": "PJOK SMP",
+      "is_active": false,
+      "kkm": 75,
+      "duration_minutes": 35,
+      "title": "TKA Kebugaran Jasmani & Pola Hidup Sehat SMP 2026",
+      "created_at": "2026-03-08T08:00:00Z",
+      "id": "exam-tka-pjok-08",
+      "total_questions": 5
+    },
+    {
+      "id": "exam-tka-seni-09",
+      "randomize_questions": false,
+      "duration_minutes": 35,
+      "subject_name": "Seni Budaya SMP",
+      "is_active": false,
+      "created_at": "2026-03-09T08:00:00Z",
+      "total_questions": 5,
+      "title": "TKA Ragam Rupa & Apresiasi Seni Nusantara SMP 2026",
+      "kkm": 75
+    }
+  ],
+  "participants": [
+    {
+      "session_name": "Sesi 1 (07:30 - 09:30 WIB)",
+      "session_id": "sesi-1",
+      "exam_number": "2026-006",
+      "is_active": true,
+      "nisn": "0101234566",
+      "id": "part-006",
+      "full_name": "Zahra Anindya Safitri",
+      "status": "BELUM_UJIAN",
+      "class_name": "VIII-B (Kelas 8)"
+    },
+    {
+      "id": "part-002",
+      "class_name": "IX-A (Kelas 9 Unggulan)",
+      "full_name": "Siti Aisyah Rahma",
+      "status": "BELUM_UJIAN",
+      "nisn": "0091234562",
+      "exam_number": "2026-002",
+      "session_id": "sesi-2",
+      "session_name": "Sesi 2 (10:00 - 12:00 WIB)",
+      "is_active": true
+    },
+    {
+      "is_active": true,
+      "class_name": "IX-B (Kelas 9 Reguler)",
+      "nisn": "0091234563",
+      "status": "BELUM_UJIAN",
+      "session_name": "Sesi 1 (07:30 - 09:30 WIB)",
+      "full_name": "Muhammad Rizky Aditya",
+      "session_id": "sesi-1",
+      "exam_number": "2026-003",
+      "id": "part-003"
+    },
+    {
+      "session_name": "Sesi 2 (10:00 - 12:00 WIB)",
+      "status": "BELUM_UJIAN",
+      "session_id": "sesi-2",
+      "full_name": "Budi Santoso Wibowo",
+      "class_name": "VIII-A (Kelas 8)",
+      "id": "part-005",
+      "nisn": "0101234565",
+      "is_active": true,
+      "exam_number": "2026-005"
+    },
+    {
+      "full_name": "Hans",
+      "session_id": "sesi-1",
+      "nisn": "008232122",
+      "id": "part-1792065143418",
+      "status": "TERKUNCI_CURANG",
+      "is_active": true,
+      "exam_number": "2026-007",
+      "session_name": "Sesi 1 (07:30 - 09:30 WIB)",
+      "class_name": "IX-A"
+    },
+    {
+      "class_name": "IX-B (Kelas 9 Reguler)",
+      "status": "BELUM_UJIAN",
+      "is_active": true,
+      "session_name": "Sesi 2 (10:00 - 12:00 WIB)",
+      "full_name": "Nurul Hidayah Putri",
+      "nisn": "0091234564",
+      "session_id": "sesi-2",
+      "id": "part-004",
+      "exam_number": "2026-004"
+    },
+    {
+      "id": "part-001",
+      "is_active": true,
+      "session_id": "sesi-1",
+      "status": "BELUM_UJIAN",
+      "session_name": "Sesi 1 (07:30 - 09:30 WIB)",
+      "exam_number": "2026-001",
+      "class_name": "IX-A (Kelas 9 Unggulan)",
+      "nisn": "0091234561",
+      "full_name": "Ahmad Fauzan Pratama"
+    },
+    {
+      "status": "BELUM_UJIAN",
+      "is_active": true,
+      "id": "part-1792161453658",
+      "class_name": "IX (Reguler)",
+      "exam_number": "2025-007",
+      "nisn": "0093367883",
+      "full_name": "Hans"
+    },
+    {
+      "id": "part-1792164871649",
+      "exam_number": "2026-001",
+      "full_name": "Ahmad Fauzan Pratama",
+      "class_name": "IX (Reguler)",
+      "nisn": "0091234561",
+      "is_active": true,
+      "status": "SELESAI"
+    }
+  ],
+  "questions": [
+    {
+      "question_number": 1,
+      "id": "q-smp-mat-1",
+      "option_b": "Rp22.000,00",
+      "score_weight": 10,
+      "option_d": "Rp26.500,00",
+      "correct_answer": "A",
+      "option_a": "Rp24.000,00",
+      "explanation": "Eliminasi SPLDV: $3b + 2p = 17.000$ dan $2b + 5p = 26.000 \\implies b = 3.000$ dan $p = 4.000$. Total 4 buku dan 3 pulpen $= 4(3.000) + 3(4.000) = 12.000 + 12.000 = \\text{Rp}24.000,00$.",
+      "option_e": "Rp21.000,00",
+      "question_text": "Di koperasi sekolah SMP, harga 3 buku tulis dan 2 pulpen adalah Rp17.000,00. Sedangkan harga 2 buku tulis dan 5 pulpen adalah Rp26.000,00. Jika Bagas membeli 4 buku tulis dan 3 pulpen, berapakah total biaya yang harus dibayarkan?",
+      "question_type": "PG_SEDERHANA",
+      "option_c": "Rp25.000,00",
+      "exam_id": "exam-tka-mat-01"
+    },
+    {
+      "option_c": "$10\\sqrt{2}$",
+      "exam_id": "exam-tka-mat-01",
+      "option_e": "$9\\sqrt{2}$",
+      "explanation": "$\\sqrt{72} = 6\\sqrt{2}$, $\\sqrt{50} = 5\\sqrt{2}$, $\\sqrt{18} = 3\\sqrt{2}$. Maka $6\\sqrt{2} + 5\\sqrt{2} - 3\\sqrt{2} = 8\\sqrt{2}$.",
+      "option_b": "$7\\sqrt{2}$",
+      "question_text": "Bentuk paling sederhana dari operasi penjumlahan dan pengurangan bentuk akar berikut adalah:\n\n$$\\sqrt{72} + \\sqrt{50} - \\sqrt{18}$$",
+      "score_weight": 10,
+      "id": "q-smp-mat-2",
+      "question_type": "PG_SEDERHANA",
+      "correct_answer": "A",
+      "question_number": 2,
+      "option_a": "$8\\sqrt{2}$",
+      "option_d": "$6\\sqrt{2}$"
+    },
+    {
+      "complex_options": [
+        {
+          "text": "Beda antar suku barisan tersebut adalah $b = 4$.",
+          "key": "A"
+        },
+        {
+          "key": "B",
+          "text": "Rumus suku ke-$n$ barisan tersebut adalah $U_n = 4n + 3$."
+        },
+        {
+          "text": "Nilai suku ke-10 barisan tersebut adalah $45$.",
+          "key": "C"
+        },
+        {
+          "key": "D",
+          "text": "Jumlah 5 suku pertama barisan tersebut adalah $80$."
+        }
+      ],
+      "question_text": "Perhatikan barisan aritmatika berikut: $7, 11, 15, 19, 23, \\dots$.\n\nBerdasarkan karakteristik barisan tersebut, pilihlah **DUA** pernyataan yang bernilai **BENAR** di bawah ini!",
+      "correct_complex_answers": [
+        "A",
+        "B"
+      ],
+      "explanation": "Pernyataan A benar ($b = 11 - 7 = 4$). Pernyataan B benar ($U_n = 7 + (n-1)4 = 4n + 3$). Pernyataan C salah ($U_{10} = 4(10)+3 = 43$). Pernyataan D salah ($7+11+15+19+23 = 75$).",
+      "question_type": "PG_KOMPLEKS",
+      "score_weight": 10,
+      "question_number": 3,
+      "id": "q-smp-mat-3",
+      "exam_id": "exam-tka-mat-01"
+    },
+    {
+      "question_number": 4,
+      "exam_id": "exam-tka-mat-01",
+      "image_alignment": "center",
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"200\" viewBox=\"0 0 300 200\"><rect width=\"300\" height=\"200\" rx=\"16\" fill=\"%230f172a\"/><polygon points=\"50,150 250,150 50,40\" fill=\"%23312e81\" stroke=\"%23818cf8\" stroke-width=\"3\"/><rect x=\"50\" y=\"130\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"%23a5b4fc\" stroke-width=\"2\"/><text x=\"15\" y=\"100\" fill=\"%23e2e8f0\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\">a = 9 cm</text><text x=\"135\" y=\"175\" fill=\"%23e2e8f0\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\">b = ?</text><text x=\"160\" y=\"90\" fill=\"%23fbbf24\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\">c = 15 cm</text></svg>",
+      "complex_options": [
+        {
+          "key": "A",
+          "text": "Panjang sisi penyiku lainnya adalah $b = 12\\text{ cm}$."
+        },
+        {
+          "text": "Keliling segitiga tersebut adalah $36\\text{ cm}$.",
+          "key": "B"
+        },
+        {
+          "text": "Luas daerah segitiga tersebut adalah $60\\text{ cm}^2$.",
+          "key": "C"
+        },
+        {
+          "key": "D",
+          "text": "Segitiga tersebut merupakan segitiga sama kaki."
+        }
+      ],
+      "image_size": "md",
+      "explanation": "Sisi penyiku $b = \\sqrt{15^2 - 9^2} = \\sqrt{225 - 81} = \\sqrt{144} = 12\\text{ cm}$ (Benar A). Keliling $= 9 + 12 + 15 = 36\\text{ cm}$ (Benar B). Luas $= \\frac{1}{2} \\times 9 \\times 12 = 54\\text{ cm}^2$ (C salah).",
+      "score_weight": 10,
+      "correct_complex_answers": [
+        "A",
+        "B"
+      ],
+      "image_position": "RIGHT",
+      "question_type": "PG_KOMPLEKS",
+      "id": "q-smp-mat-4",
+      "question_text": "Perhatikan gambar stimulus segitiga siku-siku berikut. Panjang sisi tegak penyiku $a = 9\\text{ cm}$ dan sisi miring hipotenusa $c = 15\\text{ cm}$.\n\nBerdasarkan teorema Pythagoras dan sifat geometri segitiga tersebut, pilihlah **DUA** pernyataan yang **BENAR**!"
+    },
+    {
+      "exam_id": "exam-tka-mat-01",
+      "explanation": "1. Benar ($100.000 - 25.000 = 75.000$). 2. Salah (Diskon 20%+10% setara diskon $28\\%$, bukan $30\\%$). 3. Benar ($200.000 + 22.000 = 222.000$). 4. Salah (Untung terjadi jika Harga Jual > Harga Beli).",
+      "question_number": 5,
+      "question_text": "Toko Buku \"Cendekia\" memberikan promo diskon bertingkat untuk pembelanjaan buku pelajaran SMP. Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk setiap pernyataan berikut!",
+      "question_type": "PG_KATEGORI",
+      "id": "q-smp-mat-5",
+      "category_statements": [
+        {
+          "statement": "Sebuah buku seharga Rp100.000,00 dengan diskon 25% memiliki harga bayar Rp75.000,00.",
+          "correct_value": "BENAR",
+          "id": "cat-mat-1"
+        },
+        {
+          "id": "cat-mat-2",
+          "statement": "Diskon bertingkat 20% + 10% setara nilainya dengan diskon langsung sebesar 30%.",
+          "correct_value": "SALAH"
+        },
+        {
+          "id": "cat-mat-3",
+          "correct_value": "BENAR",
+          "statement": "Jika pembelian Rp200.000,00 dikenakan PPN 11%, maka total tagihan menjadi Rp222.000,00."
+        },
+        {
+          "statement": "Keuntungan diperoleh penjual jika Harga Jual lebih kecil dari Harga Beli.",
+          "id": "cat-mat-4",
+          "correct_value": "SALAH"
+        }
+      ],
+      "score_weight": 10
+    },
+    {
+      "question_number": 6,
+      "id": "q-smp-mat-6",
+      "category_statements": [
+        {
+          "correct_value": "BENAR",
+          "statement": "Jika kecepatan kendaraan bertambah dua kali lipat, maka waktu tempuh perjalanan menjadi setengahnya (Perbandingan Berbalik Nilai).",
+          "id": "cat-mat-2-1"
+        },
+        {
+          "correct_value": "SALAH",
+          "statement": "Median dari data terurut: 4, 6, 7, 9, 10, 12 adalah 7,5.",
+          "id": "cat-mat-2-2"
+        },
+        {
+          "correct_value": "BENAR",
+          "id": "cat-mat-2-3",
+          "statement": "Nilai rata-rata ulangan 15 siswa putri bernilai 80 dan 10 siswa putra bernilai 75 memiliki rata-rata gabungan sebesar 78."
+        }
+      ],
+      "score_weight": 10,
+      "question_text": "Tentukan apakah pernyataan mengenai statistika dan perbandingan berikut **Benar** atau **Salah**!",
+      "question_type": "PG_KATEGORI",
+      "exam_id": "exam-tka-mat-01",
+      "explanation": "1. Benar. 2. Salah (Median dari 4,6,7,9,10,12 adalah $\\frac{7+9}{2} = 8$). 3. Benar ($\\frac{15(80)+10(75)}{25} = \\frac{1200+750}{25} = 78$)."
+    },
+    {
+      "matching_targets": [
+        {
+          "target": "$\\pi r^2 t$",
+          "id": "t1"
+        },
+        {
+          "target": "$\\frac{1}{3} \\pi r^2 t$",
+          "id": "t2"
+        },
+        {
+          "target": "$\\frac{4}{3} \\pi r^3$",
+          "id": "t3"
+        },
+        {
+          "id": "t4",
+          "target": "$4 \\pi r^2$"
+        }
+      ],
+      "matching_premises": [
+        {
+          "premise": "Volume Tabung dengan jari-jari $r$ dan tinggi $t$",
+          "id": "p1",
+          "correct_match_id": "t1"
+        },
+        {
+          "correct_match_id": "t2",
+          "premise": "Volume Kerucut dengan jari-jari $r$ dan tinggi $t$",
+          "id": "p2"
+        },
+        {
+          "premise": "Volume Bola dengan jari-jari $r$",
+          "correct_match_id": "t3",
+          "id": "p3"
+        }
+      ],
+      "explanation": "Volume tabung: $\\pi r^2 t$. Volume kerucut: $\\frac{1}{3} \\pi r^2 t$. Volume bola: $\\frac{4}{3} \\pi r^3$.",
+      "exam_id": "exam-tka-mat-01",
+      "id": "q-smp-mat-7",
+      "question_number": 7,
+      "score_weight": 10,
+      "question_type": "PG_MENJODOHKAN",
+      "question_text": "Jodohkanlah nama bangun ruang sisi lengkung pada kolom kiri dengan rumus volume yang tepat pada kolom kanan!"
+    },
+    {
+      "id": "q-smp-mat-8",
+      "matching_targets": [
+        {
+          "target": "$x^2 - 25$",
+          "id": "r1"
+        },
+        {
+          "id": "r2",
+          "target": "$x^2 + 6x + 9$"
+        },
+        {
+          "target": "$x^2 - 8x + 16$",
+          "id": "r3"
+        },
+        {
+          "target": "$x^2 - 9$",
+          "id": "r4"
+        }
+      ],
+      "explanation": "Selisih kuadrat $(x+5)(x-5) = x^2 - 25$. Kuadrat suku dua $(x+3)^2 = x^2+6x+9$. $(x-4)^2 = x^2-8x+16$.",
+      "score_weight": 10,
+      "question_text": "Jodohkan operasi bentuk aljabar di sebelah kiri dengan bentuk penjabaran sederhananya di sebelah kanan!",
+      "question_number": 8,
+      "question_type": "PG_MENJODOHKAN",
+      "matching_premises": [
+        {
+          "id": "m1",
+          "correct_match_id": "r1",
+          "premise": "$(x + 5)(x - 5)$"
+        },
+        {
+          "correct_match_id": "r2",
+          "id": "m2",
+          "premise": "$(x + 3)^2$"
+        },
+        {
+          "premise": "$(x - 4)^2$",
+          "id": "m3",
+          "correct_match_id": "r3"
+        }
+      ],
+      "exam_id": "exam-tka-mat-01"
+    },
+    {
+      "question_text": "**Studi Kasus Pemecahan Masalah (Laju Aliran & Debit Air):**\n\nSebuah kolam renang sekolah berukuran panjang $10\\text{ m}$, lebar $6\\text{ m}$, dan kedalaman rata-rata $1{,}5\\text{ m}$. Kolam tersebut diisi air menggunakan pipa pengisi dengan debit $Q = 200\\text{ liter/menit}$.\n\n**Tugas Penalaran Anda:**\n1. Hitung total volume kolam renang dalam satuan liter ($1\\text{ m}^3 = 1.000\\text{ liter}$).\n2. Berapa jam waktu yang dibutuhkan untuk mengisi kolam dari keadaan kosong hingga terisi penuh?\n3. Jelaskan argumen logis Anda dan paparkan seluruh langkah perhitungan secara runtut!",
+      "exam_id": "exam-tka-mat-01",
+      "image_position": "TOP",
+      "question_type": "URAIAN_ANALISIS",
+      "question_number": 9,
+      "explanation": "Volume = 90.000 liter. Waktu = 450 menit = 7,5 jam. Diperlukan paparan sistematis dan satuan yang akurat.",
+      "image_alignment": "center",
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"360\" height=\"150\" viewBox=\"0 0 360 150\"><rect width=\"360\" height=\"150\" rx=\"16\" fill=\"%230f172a\"/><rect x=\"40\" y=\"40\" width=\"280\" height=\"80\" rx=\"8\" fill=\"%230284c7\" fill-opacity=\"0.25\" stroke=\"%2338bdf8\" stroke-width=\"2.5\"/><text x=\"130\" y=\"30\" fill=\"%23e2e8f0\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\">Panjang p = 10 m</text><text x=\"325\" y=\"85\" fill=\"%23e2e8f0\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\">l = 6 m</text><text x=\"110\" y=\"85\" fill=\"%2338bdf8\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\">Debit Q = 200 L/menit</text><text x=\"140\" y=\"138\" fill=\"%2394a3b8\" font-family=\"sans-serif\" font-size=\"11\">Kedalaman t = 1,5 m</text></svg>",
+      "score_weight": 10,
+      "essay_rubric": {
+        "sample_answer": "Langkah 1: Volume kolam = 10 m x 6 m x 1,5 m = 90 m^3. Karena 1 m^3 = 1.000 liter, maka kapasitas = 90.000 liter.\nLangkah 2: Waktu pengisian t = Volume / Debit = 90.000 liter / 200 liter/menit = 450 menit.\nLangkah 3: Konversi ke satuan jam = 450 / 60 = 7,5 jam (7 jam 30 menit).",
+        "guidelines": [
+          "Menghitung volume balok kolam: V = p x l x t = 10 x 6 x 1,5 = 90 m^3 = 90.000 liter.",
+          "Menggunakan hubungan debit: Waktu = Volume / Debit = 90.000 / 200 = 450 menit.",
+          "Konversi ke jam: 450 menit / 60 = 7,5 jam (7 jam 30 menit).",
+          "Menyertakan penjelasan argumen dan langkah-langkah secara logis dan terstruktur."
+        ]
+      },
+      "id": "q-smp-mat-9",
+      "image_size": "md"
+    },
+    {
+      "score_weight": 10,
+      "explanation": "Tambahan pekerja = 5 orang. Waktu tersisa tinggal 18 hari untuk menyelesaikan 360 satuan pekerjaan.",
+      "question_type": "URAIAN_ANALISIS",
+      "essay_rubric": {
+        "sample_answer": "Sisa waktu rencana semula = 40 - 16 = 24 hari. Beban kerja = 15 pekerja x 24 hari = 360 satuan kerja.\nKarena terhenti 6 hari, sisa waktu efektif = 24 - 6 = 18 hari.\nJumlah pekerja yang dibutuhkan = 360 / 18 = 20 pekerja.\nMaka tambahan pekerja yang harus direkrut = 20 - 15 = 5 orang.",
+        "guidelines": [
+          "Beban sisa pekerjaan semula: 15 pekerja x (40 - 16) hari = 15 x 24 = 360 orang-hari.",
+          "Sisa waktu efektif setelah libur: 24 hari - 6 hari = 18 hari tersisa.",
+          "Kebutuhan pekerja baru: 360 / 18 = 20 orang pekerja.",
+          "Tambahan pekerja yang dibutuhkan: 20 - 15 = 5 orang pekerja."
+        ]
+      },
+      "id": "q-smp-mat-10",
+      "exam_id": "exam-tka-mat-01",
+      "question_text": "**Studi Kasus Pemecahan Masalah (Efisiensi Tenaga Kerja Proyek):**\n\nSebuah proyek pembangunan laboratorium komputer SMP ditargetkan selesai dalam 40 hari dengan 15 orang pekerja. Setelah proyek berjalan selama 16 hari, pekerjaan terpaksa dihentikan selama 6 hari karena kendala cuaca ekstrem.\n\n**Tugas Penalaran Anda:**\n1. Analisis sisa beban pekerjaan dan sisa waktu yang tersedia agar proyek selesai tepat waktu sesuai jadwal semula.\n2. Hitung jumlah pekerja tambahan minimal yang harus ditambahkan oleh kontraktor.\n3. Jelaskan argumen matematika Anda mengapa jumlah pekerja harus ditambah menggunakan prinsip perbandingan berbalik nilai!",
+      "question_number": 10
+    },
+    {
+      "question_number": 1,
+      "question_text": "Sebuah mobil mainan bergerak lurus dari keadaan diam ($v_0 = 0\\text{ m/s}$) dengan percepatan tetap $a = 3\\text{ m/s}^2$. Kecepatan akhir mobil setelah bergerak selama $t = 6\\text{ sekon}$ dan jarak yang ditempuhnya berturut-turut adalah...",
+      "explanation": "$v_t = v_0 + at = 0 + (3)(6) = 18\\text{ m/s}$. Jarak $s = v_0 t + \\frac{1}{2}at^2 = \\frac{1}{2}(3)(36) = 54\\text{ m}$.",
+      "score_weight": 12.5,
+      "exam_id": "exam-tka-ipa-02",
+      "question_type": "PG_SEDERHANA",
+      "option_c": "$12\\text{ m/s}$ dan $54\\text{ meter}$",
+      "option_e": "$20\\text{ m/s}$ dan $60\\text{ meter}$",
+      "option_a": "$18\\text{ m/s}$ dan $54\\text{ meter}$",
+      "option_d": "$15\\text{ m/s}$ dan $45\\text{ meter}$",
+      "correct_answer": "A",
+      "id": "q-smp-ipa-1",
+      "option_b": "$18\\text{ m/s}$ dan $36\\text{ meter}$"
+    },
+    {
+      "exam_id": "exam-tka-ipa-02",
+      "explanation": "$P = \\rho g h = 1000 \\times 10 \\times 0{,}4 = 4.000\\text{ Pa}$ (Benar A). Tekanan sebanding dengan kedalaman $h$ (Benar B). Tekanan zat cair tidak bergantung pada bentuk wadah.",
+      "question_number": 2,
+      "question_type": "PG_KOMPLEKS",
+      "correct_complex_answers": [
+        "A",
+        "B"
+      ],
+      "complex_options": [
+        {
+          "key": "A",
+          "text": "Besar tekanan hidrostatis yang dialami ikan adalah $4.000\\text{ Pa}$."
+        },
+        {
+          "text": "Semakin dalam posisi ikan berenang, tekanan hidrostatis akan semakin besar.",
+          "key": "B"
+        },
+        {
+          "text": "Tekanan hidrostatis dipengaruhi oleh bentuk dan luas permukaan wadah akuarium.",
+          "key": "C"
+        },
+        {
+          "key": "D",
+          "text": "Tekanan hidrostatis berbanding terbalik dengan massa jenis zat cair."
+        }
+      ],
+      "id": "q-smp-ipa-2",
+      "score_weight": 12.5,
+      "question_text": "Perhatikan fenomena tekanan hidrostatis zat cair. Seekor ikan berenang pada kedalaman $h = 40\\text{ cm}$ di akuarium (massa jenis air $\\rho = 1.000\\text{ kg/m}^3$, $g = 10\\text{ m/s}^2$).\n\nPilihlah **DUA** pernyataan yang **BENAR** di bawah ini!"
+    },
+    {
+      "exam_id": "exam-tka-ipa-02",
+      "id": "q-smp-ipa-3",
+      "question_text": "Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk setiap pernyataan tentang kalor dan perubahan wujud zat berikut!",
+      "explanation": "1. Benar. 2. Salah (saat perubahan wujud, suhu zat tetap/konstan). 3. Benar ($Q = 0{,}5 \\times 4.200 \\times 60 = 126.000\\text{ J}$).",
+      "score_weight": 12.5,
+      "category_statements": [
+        {
+          "correct_value": "BENAR",
+          "statement": "Kalor yang diperlukan untuk menaikkan suhu zat dirumuskan dengan $Q = m \\cdot c \\cdot \\Delta T$.",
+          "id": "cat-ipa-1"
+        },
+        {
+          "correct_value": "SALAH",
+          "id": "cat-ipa-2",
+          "statement": "Saat zat mengalami perubahan wujud (misalnya es mencair), suhunya akan terus meningkat tajam."
+        },
+        {
+          "correct_value": "BENAR",
+          "statement": "Air 500 gram dipanaskan dari 20°C ke 80°C (c = 4.200 J/kg°C) menyerap kalor sebesar 126.000 Joule.",
+          "id": "cat-ipa-3"
+        }
+      ],
+      "question_type": "PG_KATEGORI",
+      "question_number": 3
+    },
+    {
+      "explanation": "Kuat arus = Ampere, Tegangan = Volt, Hambatan = Ohm.",
+      "matching_premises": [
+        {
+          "premise": "Kuat Arus Listrik ($I$)",
+          "id": "bp1",
+          "correct_match_id": "bt1"
+        },
+        {
+          "correct_match_id": "bt2",
+          "premise": "Beda Potensial / Tegangan Listrik ($V$)",
+          "id": "bp2"
+        },
+        {
+          "correct_match_id": "bt3",
+          "premise": "Hambatan Listrik ($R$)",
+          "id": "bp3"
+        }
+      ],
+      "id": "q-smp-ipa-4",
+      "exam_id": "exam-tka-ipa-02",
+      "score_weight": 12.5,
+      "question_text": "Jodohkan besaran kelistrikan pada kolom kiri dengan satuan internasional (SI) yang tepat pada kolom kanan!",
+      "question_type": "PG_MENJODOHKAN",
+      "question_number": 4,
+      "matching_targets": [
+        {
+          "id": "bt1",
+          "target": "Ampere (A)"
+        },
+        {
+          "target": "Volt (V)",
+          "id": "bt2"
+        },
+        {
+          "id": "bt3",
+          "target": "Ohm ($\\Omega$)"
+        },
+        {
+          "id": "bt4",
+          "target": "Watt (W)"
+        }
+      ]
+    },
+    {
+      "question_type": "PG_SEDERHANA",
+      "explanation": "Filtrasi terjadi di Glomerulus yang dilindungi oleh Kapsula Bowman menghasilkan urine primer.",
+      "question_text": "Pada sistem ekskresi manusia, darah disaring di nefron ginjal menghasilkan urine primer. Bagian nefron ginjal tempat terjadinya proses filtrasi tersebut adalah...",
+      "option_e": "Tubulus Kolektivus",
+      "exam_id": "exam-tka-ipa-02",
+      "option_c": "Lengkung Henle",
+      "option_d": "Tubulus Kontortus Distal",
+      "id": "q-smp-ipa-5",
+      "question_number": 5,
+      "option_a": "Glomerulus dan Kapsula Bowman",
+      "correct_answer": "A",
+      "option_b": "Tubulus Kontortus Proksimal",
+      "score_weight": 12.5
+    },
+    {
+      "score_weight": 12.5,
+      "correct_complex_answers": [
+        "A",
+        "B"
+      ],
+      "id": "q-smp-ipa-6",
+      "complex_options": [
+        {
+          "key": "A",
+          "text": "Gas oksigen ($\\text{O}_2$) dihasilkan melalui fotolisis molekul air pada reaksi terang."
+        },
+        {
+          "text": "Glukosa ($\\text{C}_6\\text{H}_{12}\\text{O}_6$) dibentuk dari fiksasi gas karbondioksida pada reaksi gelap.",
+          "key": "B"
+        },
+        {
+          "key": "C",
+          "text": "Fotosintesis hanya dapat berlangsung optimal pada ruangan gelap tanpa cahaya sama sekali."
+        },
+        {
+          "text": "Klorofil berperan memecah glukosa menjadi karbondioksida.",
+          "key": "D"
+        }
+      ],
+      "exam_id": "exam-tka-ipa-02",
+      "question_text": "Perhatikan persamaan fotosintesis: $6\\text{CO}_2 + 6\\text{H}_2\\text{O} \\xrightarrow[\\text{klorofil}]{\\text{cahaya}} \\text{C}_6\\text{H}_{12}\\text{O}_6 + 6\\text{O}_2$.\n\nPilihlah **DUA** pernyataan yang **BENAR** mengenai proses tersebut!",
+      "explanation": "Pernyataan A dan B benar sesuai mekanisme reaksi terang dan gelap fotosintesis.",
+      "question_number": 6,
+      "question_type": "PG_KOMPLEKS"
+    },
+    {
+      "question_text": "Persilangan monohibrid dominan penuh antara tanaman berbiji bulat ($BB$) dan berbiji keriput ($bb$) menghasilkan keturunan $F_1$ bergenotipe $Bb$. Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk pernyataan berikut!",
+      "score_weight": 12.5,
+      "question_number": 7,
+      "explanation": "1. Benar (100% Bb bulat). 2. Benar (3:1). 3. Salah (bb hanya $\\frac{1}{4} = 25\\%$).",
+      "exam_id": "exam-tka-ipa-02",
+      "question_type": "PG_KATEGORI",
+      "id": "q-smp-ipa-7",
+      "category_statements": [
+        {
+          "id": "cat-gen-1",
+          "statement": "Seluruh tanaman pada keturunan pertama (F1) berfenotipe biji bulat.",
+          "correct_value": "BENAR"
+        },
+        {
+          "correct_value": "BENAR",
+          "statement": "Rasio fenotipe pada keturunan kedua (F2) adalah 3 Biji Bulat : 1 Biji Keriput.",
+          "id": "cat-gen-2"
+        },
+        {
+          "id": "cat-gen-3",
+          "statement": "Persentase keturunan F2 yang bergenotipe homozigot resesif (bb) adalah 50%.",
+          "correct_value": "SALAH"
+        }
+      ]
+    },
+    {
+      "question_number": 8,
+      "question_type": "URAIAN_ANALISIS",
+      "essay_rubric": {
+        "sample_answer": "1. Limpasan pupuk kaya N dan P menyuburkan perairan secara abnormal sehingga eceng gondok berkembang biak sangat masif (eutrofikasi).\n2. Permukaan air tertutup sinar matahari, tumbuhan bawah mati, lalu bakteri pengurai (dekomposer) mengonsumsi oksigen terlarut secara masif. Akibatnya kadar oksigen anjlok (anoksia), menyebabkan ikan-ikan mati lemas.\n3. Solusi: Menggunakan pupuk kompos organik ramah lingkungan, membuat kolam resapan penyaring sebelum air limbah sawah masuk danau, dan pembersihan eceng gondok berkala.",
+        "guidelines": [
+          "Menjelaskan akumulasi nutrien N dan P yang memicu pertumbuhan pesat alga dan gulma air.",
+          "Menjelaskan bahwa tumbuhan air yang mati akan diuraikan oleh bakteri aerobik yang mengonsumsi oksigen terlarut (DO), memicu hipoksia dan kematian massal ikan.",
+          "Mengusulkan minimal 2 solusi konkrit: pertanian organik terpadu/pengurangan pupuk kimia, serta pembuatan zona penyangga wetland atau bioremediasi."
+        ]
+      },
+      "exam_id": "exam-tka-ipa-02",
+      "id": "q-smp-ipa-8",
+      "question_text": "**Studi Kasus Pemecahan Masalah Sains (Dampak Eutrofikasi Danau):**\n\nSebuah danau di sekitar lahan pertanian mengalami ledakan populasi tanaman eceng gondok (*blooming algae*) akibat limpasan pupuk buatan yang berlebihan ke perairan.\n\n**Tugas Penalaran Anda:**\n1. Jelaskan mekanisme ilmiah bagaimana pupuk nitrogen dan fosfor memicu fenomena eutrofikasi!\n2. Jelaskan dampak berantai fenomena tersebut terhadap kadar oksigen terlarut (*Dissolved Oxygen*) dan kelangsungan hidup ikan di dasar danau!\n3. Paparkan minimal 2 solusi konkrit pemecahan masalah yang dapat diterapkan secara berkelanjutan!",
+      "explanation": "Dibutuhkan pemaparan ilmiah mengenai siklus nitrogen/fosfor, peran dekomposer aerobik, penurunan DO, dan solusi ekologis.",
+      "score_weight": 12.5
+    },
+    {
+      "option_d": "Buku Pelajaran Sekolah (35%)",
+      "score_weight": 20,
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"240\" viewBox=\"0 0 460 240\"><rect width=\"460\" height=\"240\" rx=\"16\" fill=\"%230f172a\"/><text x=\"24\" y=\"38\" fill=\"%2338bdf8\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\">SURVEI KEBIASAAN MEMBACA DIGITAL SISWA SMP</text><rect x=\"24\" y=\"55\" width=\"412\" height=\"2\" fill=\"%23334155\"/><rect x=\"40\" y=\"80\" width=\"220\" height=\"26\" rx=\"6\" fill=\"%233b82f6\"/><text x=\"50\" y=\"98\" fill=\"%23ffffff\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\">Artikel Edukasi Sains: 55%</text><rect x=\"40\" y=\"118\" width=\"160\" height=\"26\" rx=\"6\" fill=\"%2310b981\"/><text x=\"50\" y=\"136\" fill=\"%23ffffff\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\">Cerita Fiksi & Sastra: 40%</text><rect x=\"40\" y=\"156\" width=\"280\" height=\"26\" rx=\"6\" fill=\"%23f59e0b\"/><text x=\"50\" y=\"174\" fill=\"%23ffffff\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\">Media Sosial & Berita: 70%</text><text x=\"40\" y=\"215\" fill=\"%2394a3b8\" font-family=\"sans-serif\" font-size=\"11\">Sumber: Survei Literasi Dikdasmen 2026 (Sampel 1.200 Siswa SMP)</text></svg>",
+      "option_a": "Media Sosial & Berita daring (70%)",
+      "image_size": "md",
+      "id": "q-smp-bindo-1",
+      "image_position": "TOP",
+      "option_b": "Artikel Edukasi Sains (55%)",
+      "question_text": "Perhatikan infografis survei literasi membaca digital siswa SMP di atas. Berdasarkan data tersebut, jenis bacaan yang memiliki persentase peminat paling tinggi di kalangan siswa adalah...",
+      "correct_answer": "A",
+      "explanation": "Pada grafik batang infografis, Media Sosial & Berita menempati persentase tertinggi yakni 70%.",
+      "question_type": "PG_SEDERHANA",
+      "question_number": 1,
+      "option_e": "Ensiklopedia Digital (25%)",
+      "exam_id": "exam-tka-bindo-01",
+      "image_alignment": "center",
+      "option_c": "Cerita Fiksi & Sastra (40%)"
+    },
+    {
+      "correct_complex_answers": [
+        "A",
+        "C"
+      ],
+      "question_number": 2,
+      "question_text": "Bacalah kutipan teks argumentasi berikut:\n\n\"Peningkatan literasi membaca di era digital menuntut kemampuan menyaring informasi palsu (hoaks). Siswa tidak hanya dituntut mampu membaca cepat, tetapi juga mengevaluasi kredibilitas sumber informasi dan memeriksa fakta pendukung sebelum membagikannya.\"\n\nManakah DUA simpulan yang paling tepat berdasarkan teks di atas?",
+      "question_type": "PG_KOMPLEKS",
+      "id": "q-smp-bindo-2",
+      "explanation": "Opsi A dan C merupakan simpulan logis teks argumentasi tersebut.",
+      "complex_options": [
+        {
+          "text": "Kemampuan literasi digital mencakup verifikasi fakta dan kredibilitas sumber bacaan.",
+          "key": "A"
+        },
+        {
+          "text": "Kecepatan membaca adalah satu-satunya indikator keberhasilan literasi siswa.",
+          "key": "B"
+        },
+        {
+          "text": "Membagikan informasi tanpa memeriksa kebenarannya berpotensi menyebarkan berita bohong.",
+          "key": "C"
+        },
+        {
+          "text": "Semua informasi yang ada di internet dapat langsung dipercaya tanpa konfirmasi.",
+          "key": "D"
+        }
+      ],
+      "score_weight": 20,
+      "exam_id": "exam-tka-bindo-01"
+    },
+    {
+      "question_text": "Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk kaidah kebahasaan dan struktur teks laporan hasil observasi berikut!",
+      "question_number": 3,
+      "score_weight": 20,
+      "explanation": "Laporan observasi harus objektif, tidak memuat opini subjektif emosional.",
+      "exam_id": "exam-tka-bindo-01",
+      "category_statements": [
+        {
+          "statement": "Teks laporan hasil observasi harus bersifat objektif dan berdasarkan fakta empiris di lapangan.",
+          "id": "cat-bi-1",
+          "correct_value": "BENAR"
+        },
+        {
+          "correct_value": "SALAH",
+          "id": "cat-bi-2",
+          "statement": "Opini pribadi penulis yang bersifat emosional diutamakan dalam teks hasil observasi."
+        },
+        {
+          "correct_value": "BENAR",
+          "id": "cat-bi-3",
+          "statement": "Penggunaan kalimat definisi dan kalimat klasifikasi merupakan ciri kebahasaan teks observasi."
+        }
+      ],
+      "id": "q-smp-bindo-3",
+      "question_type": "PG_KATEGORI"
+    },
+    {
+      "score_weight": 20,
+      "matching_premises": [
+        {
+          "id": "p1",
+          "premise": "Majas Metafora",
+          "correct_match_id": "t1"
+        },
+        {
+          "correct_match_id": "t2",
+          "premise": "Majas Personifikasi",
+          "id": "p2"
+        },
+        {
+          "premise": "Majas Hiperbola",
+          "id": "p3",
+          "correct_match_id": "t3"
+        }
+      ],
+      "matching_targets": [
+        {
+          "target": "Perbandingan langsung dua hal tanpa kata penghubung",
+          "id": "t1"
+        },
+        {
+          "target": "Pelekatan sifat-sifat insani kepada benda mati",
+          "id": "t2"
+        },
+        {
+          "target": "Ungkapan melebih-lebihkan kenyataan secara ekstrem",
+          "id": "t3"
+        },
+        {
+          "id": "t4",
+          "target": "Sindiran halus menggunakan kata berlawanan"
+        }
+      ],
+      "question_text": "Jodohkan istilah kebahasaan dalam teks sastra pada kolom kiri dengan definisinya yang tepat pada kolom kanan dengan menarik garis!",
+      "explanation": "Metafora perbandingan langsung, personifikasi sifat manusia ke benda, hiperbola berlebihan.",
+      "question_number": 4,
+      "exam_id": "exam-tka-bindo-01",
+      "id": "q-smp-bindo-4",
+      "question_type": "PG_MENJODOHKAN"
+    },
+    {
+      "question_type": "URAIAN_ANALISIS",
+      "exam_id": "exam-tka-bindo-01",
+      "explanation": "Jawaban dinilai dari kepekaan kritis terhadap kalimat dan kemampuan merancang pesan persuasif.",
+      "question_number": 5,
+      "score_weight": 20,
+      "id": "q-smp-bindo-5",
+      "essay_rubric": {
+        "sample_answer": "1. Kalimat di atas mengandung overgeneralisasi karena tidak semua jenis plastik merugikan; plastik tertentu penting untuk kemasan higienis medis dan perangkat komputer.\n2. Dampak pesan ekstrem: warga sekolah merasa tidak realistis sehingga ajakan diabaikan.\n3. Kalimat alternatif: \"Kurangi plastik sekali pakai, bawa tumbler dan tas guna ulang demi sekolah bersih dan lestari!\"",
+        "guidelines": [
+          "Mengidentifikasi kata \"semua\" dan \"apa pun\" sebagai generalisasi berlebihan tanpa mempertimbangkan plastik medis/alat keselamatan.",
+          "Menjelaskan dampak pesan ekstrem: apatis, sulit diterapkan dalam kenyataan.",
+          "Menyusun alternatif persuasif realistis: fokus pada pengurangan plastik sekali pakai dan daur ulang."
+        ]
+      },
+      "question_text": "**Studi Kasus Analisis Kritis Bahasa:**\n\nSebuah poster ajakan di mading sekolah menuliskan: *\"Semua sampah plastik adalah musuh bumi. Jangan pernah gunakan plastik apa pun mulai detik ini!\"*\n\n**Tugas Penalaran Anda:**\n1. Analisis apakah kalimat tersebut mengandung generalisasi berlebihan (*overgeneralization*)!\n2. Jelaskan dampak negatif dari pesan yang terlalu ekstrem terhadap respons praktis warga sekolah.\n3. Rumuskan 1 kalimat ajakan alternatif yang lebih persuasif, realistis, dan berbasis pemecahan masalah lingkungan berkelanjutan!"
+    },
+    {
+      "image_size": "md",
+      "option_a": "Menjadi jalur perlintasan perdagangan internasional yang menghubungkan Asia Timur dan Eropa/Timur Tengah",
+      "score_weight": 20,
+      "exam_id": "exam-tka-ips-03",
+      "question_number": 1,
+      "option_d": "Mengurangi keragaman hayati dan flora fauna di wilayah perairan",
+      "image_alignment": "center",
+      "explanation": "Posisi silang Indonesia menjadikannya poros maritim dan jalur transit perdagangan dunia.",
+      "option_b": "Terbebas sepenuhnya dari potensi bencana gempa bumi dan gunung meletus",
+      "correct_answer": "A",
+      "id": "q-smp-ips-1",
+      "question_text": "Perhatikan gambar peta jalur pelayaran dan angin muson Indonesia di atas. Letak geografis Indonesia di antara dua benua (Asia dan Australia) dan dua samudra (Hindia dan Pasifik) memberikan keuntungan strategis berupa...",
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"240\" viewBox=\"0 0 460 240\"><rect width=\"460\" height=\"240\" rx=\"16\" fill=\"%230b1329\"/><text x=\"24\" y=\"36\" fill=\"%2338bdf8\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\">PETA JALUR PELAYARAN & ANGIN MUSON INDONESIA</text><path d=\"M 60 120 Q 150 90 250 130 T 400 110\" fill=\"none\" stroke=\"%2338bdf8\" stroke-width=\"4\" stroke-dasharray=\"6,4\"/><circle cx=\"90\" cy=\"115\" r=\"8\" fill=\"%23ec4899\"/><text x=\"80\" y=\"145\" fill=\"%23f8fafc\" font-size=\"11\" font-family=\"sans-serif\">Selat Malaka</text><circle cx=\"210\" cy=\"125\" r=\"8\" fill=\"%2310b981\"/><text x=\"180\" y=\"155\" fill=\"%23f8fafc\" font-size=\"11\" font-family=\"sans-serif\">Laut Jawa</text><circle cx=\"340\" cy=\"115\" r=\"8\" fill=\"%23f59e0b\"/><text x=\"320\" y=\"145\" fill=\"%23f8fafc\" font-size=\"11\" font-family=\"sans-serif\">Kep. Maluku</text><path d=\"M 60 180 L 140 160\" stroke=\"%23f43f5e\" stroke-width=\"3\" marker-end=\"url(%23arrow)\"/><text x=\"24\" y=\"215\" fill=\"%23cbd5e1\" font-size=\"11\" font-family=\"sans-serif\">Angin Muson Barat: Angin basah pembawa musim hujan di Nusantara</text></svg>",
+      "question_type": "PG_SEDERHANA",
+      "image_position": "TOP",
+      "option_c": "Hanya memiliki satu jenis musim sepanjang tahun",
+      "option_e": "Membuat Indonesia terisolasi dari pergaulan dunia internasional"
+    },
+    {
+      "id": "q-smp-ips-2",
+      "question_number": 2,
+      "correct_complex_answers": [
+        "A",
+        "B"
+      ],
+      "exam_id": "exam-tka-ips-03",
+      "question_type": "PG_KOMPLEKS",
+      "complex_options": [
+        {
+          "text": "Ketersediaan lapangan kerja industri dan upah minimum yang lebih tinggi di perkotaan.",
+          "key": "A"
+        },
+        {
+          "key": "B",
+          "text": "Fasilitas pendidikan, kesehatan, dan hiburan yang lebih lengkap di wilayah perkotaan."
+        },
+        {
+          "key": "C",
+          "text": "Banyaknya lahan pertanian subur yang belum tergarap di kawasan pusat kota metropolitan."
+        },
+        {
+          "key": "D",
+          "text": "Biaya hidup di kota metropolitan yang jauh lebih murah daripada di pedesaan."
+        }
+      ],
+      "question_text": "Ditinjau dari konsep interaksi sosial dan dinamika ekonomi masyarakat, manakah DUA faktor utama yang mendorong terjadinya urbanisasi di Indonesia?",
+      "explanation": "Daya tarik kota adalah peluang kerja dan fasilitas modern yang memadai.",
+      "score_weight": 20
+    },
+    {
+      "score_weight": 20,
+      "explanation": "Perjuangan sebelum abad ke-20 masih bersifat kedaerahan (belum bersatu secara nasional).",
+      "exam_id": "exam-tka-ips-03",
+      "category_statements": [
+        {
+          "statement": "Organisasi Budi Utomo (1908) menandai dimulainya era kebangkitan nasional Indonesia.",
+          "id": "cat-ips-1",
+          "correct_value": "BENAR"
+        },
+        {
+          "statement": "Sumpah Pemuda 28 Oktober 1928 menegaskan cita-cita satu tanah air, satu bangsa, dan satu bahasa Indonesia.",
+          "correct_value": "BENAR",
+          "id": "cat-ips-2"
+        },
+        {
+          "correct_value": "SALAH",
+          "statement": "Perjuangan bangsa Indonesia sebelum abad ke-20 sudah terkoordinasi secara terpusat di seluruh nusantara.",
+          "id": "cat-ips-3"
+        }
+      ],
+      "id": "q-smp-ips-3",
+      "question_type": "PG_KATEGORI",
+      "question_text": "Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk pernyataan seputar sejarah pergerakan nasional dan kemerdekaan Indonesia berikut!",
+      "question_number": 3
+    },
+    {
+      "matching_targets": [
+        {
+          "target": "Pabrik tekstil mengolah kapas menjadi kain",
+          "id": "t1"
+        },
+        {
+          "target": "Agen mengantar beras dari petani ke pasar induk",
+          "id": "t2"
+        },
+        {
+          "target": "Siswa membeli dan memakan roti di kantin sekolah",
+          "id": "t3"
+        },
+        {
+          "id": "t4",
+          "target": "Bank sentral mencetak uang rupiah baru"
+        }
+      ],
+      "exam_id": "exam-tka-ips-03",
+      "question_number": 4,
+      "question_type": "PG_MENJODOHKAN",
+      "question_text": "Jodohkan bentuk kegiatan ekonomi pada kolom kiri dengan contoh riilnya pada kolom kanan dengan menarik garis!",
+      "matching_premises": [
+        {
+          "id": "p1",
+          "correct_match_id": "t1",
+          "premise": "Kegiatan Produksi"
+        },
+        {
+          "id": "p2",
+          "premise": "Kegiatan Distribusi",
+          "correct_match_id": "t2"
+        },
+        {
+          "id": "p3",
+          "correct_match_id": "t3",
+          "premise": "Kegiatan Konsumsi"
+        }
+      ],
+      "id": "q-smp-ips-4",
+      "explanation": "Produksi menciptakan barang, distribusi menyalurkan barang, konsumsi menghabiskan nilai guna.",
+      "score_weight": 20
+    },
+    {
+      "question_text": "**Studi Kasus Pemecahan Masalah Sosial & Ekonomi:**\n\nSebuah daerah di pesisir memiliki potensi hasil laut yang melimpah, namun nelayan setempat kerap mengalami kerugian karena harga anjlok drastis saat panen raya dan ikan cepat membusuk karena minimnya fasilitas pendingin (*cold storage*).\n\n**Tugas Penalaran Anda:**\n1. Analisis akar penyebab masalah perekonomian nelayan tersebut dari sudut pandang rantai pasok!\n2. Jelaskan peran Koperasi Nelayan dan hilirisasi produk (industri olahan ikan) untuk menstabilkan pendapatan warga!\n3. Susunlah 2 langkah strategis yang harus diambil pemerintah daerah bersama masyarakat!",
+      "id": "q-smp-ips-5",
+      "explanation": "Uraian harus menghubungkan aspek ketergantungan ekonomi, rantai pasok, dan solusi koperasi/hilirisasi.",
+      "question_type": "URAIAN_ANALISIS",
+      "exam_id": "exam-tka-ips-03",
+      "essay_rubric": {
+        "sample_answer": "1. Akar masalah: keterbatasan fasilitas cold storage dan tingginya biaya logistik, membuat nelayan terpaksa menjual cepat ke tengkulak dengan harga murah.\n2. Solusi hilirisasi: Koperasi mengolah ikan segar menjadi produk olahan (abon ikan, bakso ikan kemasan) sehingga masa simpan panjang dan nilai jual naik.\n3. Langkah strategis: Pemda memfasilitasi pembangunan gudang pendingin komunal dan membuka akses pembiayaan mikro serta pelatihan pemasaran daring.",
+        "guidelines": [
+          "Menganalisis kegagalan rantai pasok: tidak adanya sarana pengawetan dan ketergantungan pada tengkulak.",
+          "Menjelaskan hilirisasi: pengolahan ikan menjadi abon, kerupuk, nuget bernilai tambah tinggi.",
+          "Merumuskan 2 langkah strategis: pembentukan cold storage bertenaga surya dan pelatihan UMKM digital."
+        ]
+      },
+      "question_number": 5,
+      "score_weight": 20
+    },
+    {
+      "image_position": "TOP",
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"240\" viewBox=\"0 0 460 240\"><rect width=\"460\" height=\"240\" rx=\"16\" fill=\"%23064e3b\"/><text x=\"24\" y=\"38\" fill=\"%23a7f3d0\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\">GREEN SCHOOL INITIATIVE: 3R CHALLENGE</text><rect x=\"30\" y=\"65\" width=\"115\" height=\"110\" rx=\"12\" fill=\"%23047857\"/><text x=\"45\" y=\"110\" fill=\"%23ffffff\" font-size=\"15\" font-weight=\"bold\">REDUCE</text><text x=\"40\" y=\"135\" fill=\"%23d1fae5\" font-size=\"10\">Avoid single-use</text><rect x=\"170\" y=\"65\" width=\"115\" height=\"110\" rx=\"12\" fill=\"%23059669\"/><text x=\"188\" y=\"110\" fill=\"%23ffffff\" font-size=\"15\" font-weight=\"bold\">REUSE</text><text x=\"175\" y=\"135\" fill=\"%23d1fae5\" font-size=\"10\">Refill your tumbler</text><rect x=\"310\" y=\"65\" width=\"115\" height=\"110\" rx=\"12\" fill=\"%2310b981\"/><text x=\"323\" y=\"110\" fill=\"%23ffffff\" font-size=\"15\" font-weight=\"bold\">RECYCLE</text><text x=\"322\" y=\"135\" fill=\"%23d1fae5\" font-size=\"10\">Sort paper & can</text><text x=\"24\" y=\"215\" fill=\"%23ecfdf5\" font-size=\"11\">School Motto: Small actions today, sustainable planet tomorrow!</text></svg>",
+      "option_b": "To sell plastic tumblers and reusable containers at school",
+      "question_text": "Look at the infographic banner about the \"Green School Initiative: 3R Challenge\" above. What is the main objective of the campaign?",
+      "option_d": "To organize a cleaning competition among public high schools",
+      "exam_id": "exam-tka-bing-04",
+      "image_size": "md",
+      "explanation": "The campaign focuses on Reduce, Reuse, Recycle for a sustainable environment.",
+      "option_a": "To encourage students to practice reducing, reusing, and recycling in daily life",
+      "question_type": "PG_SEDERHANA",
+      "option_e": "To cut down trees around the school playground",
+      "image_alignment": "center",
+      "score_weight": 20,
+      "question_number": 1,
+      "option_c": "To prohibit students from bringing books and stationary to school",
+      "correct_answer": "A",
+      "id": "q-smp-bing-1"
+    },
+    {
+      "id": "q-smp-bing-2",
+      "exam_id": "exam-tka-bing-04",
+      "question_number": 2,
+      "complex_options": [
+        {
+          "key": "A",
+          "text": "Dimas has completed the temperature chart for the science project."
+        },
+        {
+          "text": "The science project report is already submitted to the teacher.",
+          "key": "B"
+        },
+        {
+          "key": "C",
+          "text": "Rani and Dimas plan to finalize the project in the library this afternoon."
+        },
+        {
+          "text": "Dimas does not want to work together with Rani.",
+          "key": "D"
+        }
+      ],
+      "correct_complex_answers": [
+        "A",
+        "C"
+      ],
+      "question_type": "PG_KOMPLEKS",
+      "score_weight": 20,
+      "question_text": "Read the dialogue below:\n\n**Rani:** \"Hi Dimas, our science project deadline is tomorrow. Have you compiled the solar cooker observation report?\"\n**Dimas:** \"I have finished the temperature chart, but I haven't written the conclusion yet because we need to compare the boiled water temperature data.\"\n**Rani:** \"No problem. Let's meet in the library this afternoon to finish it together.\"\n\nChoose **TWO** statements that are **TRUE** according to the conversation!",
+      "explanation": "Statements A and C directly match Dimas and Rani dialogue."
+    },
+    {
+      "score_weight": 20,
+      "explanation": "Procedure texts describe sequential actions using imperative verbs and temporal connectives.",
+      "exam_id": "exam-tka-bing-04",
+      "question_type": "PG_KATEGORI",
+      "category_statements": [
+        {
+          "correct_value": "BENAR",
+          "statement": "Procedural texts use imperative verbs (command words) such as \"cut\", \"pour\", and \"stir\".",
+          "id": "cat-eng-1"
+        },
+        {
+          "statement": "The goal of a procedure text is to describe fictional characters and their feelings.",
+          "id": "cat-eng-2",
+          "correct_value": "SALAH"
+        },
+        {
+          "correct_value": "BENAR",
+          "statement": "Temporal conjunctions like \"first\", \"next\", \"then\", and \"finally\" are commonly used to show sequential steps.",
+          "id": "cat-eng-3"
+        }
+      ],
+      "id": "q-smp-bing-3",
+      "question_number": 3,
+      "question_text": "Decide whether the following statements regarding procedural texts (Recipe / User Manual) are **TRUE** (Benar) or **FALSE** (Salah)!"
+    },
+    {
+      "score_weight": 20,
+      "question_number": 4,
+      "matching_premises": [
+        {
+          "premise": "Sustainable",
+          "correct_match_id": "t1",
+          "id": "p1"
+        },
+        {
+          "premise": "Preserve",
+          "correct_match_id": "t2",
+          "id": "p2"
+        },
+        {
+          "id": "p3",
+          "correct_match_id": "t3",
+          "premise": "Significant"
+        }
+      ],
+      "matching_targets": [
+        {
+          "id": "t1",
+          "target": "Able to be maintained without depleting resources"
+        },
+        {
+          "target": "To protect and keep safe from decay or harm",
+          "id": "t2"
+        },
+        {
+          "id": "t3",
+          "target": "Important, noticeable, and meaningful"
+        },
+        {
+          "target": "Temporary and useless",
+          "id": "t4"
+        }
+      ],
+      "question_type": "PG_MENJODOHKAN",
+      "question_text": "Match the vocabulary word on the left with its appropriate English synonym or definition on the right by drawing a line!",
+      "explanation": "Sustainable = maintained eco-friendly; Preserve = protect; Significant = important.",
+      "exam_id": "exam-tka-bing-04",
+      "id": "q-smp-bing-4"
+    },
+    {
+      "question_type": "URAIAN_ANALISIS",
+      "explanation": "Demonstrates critical thinking regarding cybersecurity and English functional communication.",
+      "exam_id": "exam-tka-bing-04",
+      "question_number": 5,
+      "score_weight": 20,
+      "id": "q-smp-bing-5",
+      "question_text": "**Analytical Problem Solving (Digital Literacy in English):**\n\nA student received an email claiming: *\"Congratulations! You have won $10,000 from the International Education Foundation. Click this unknown link immediately and provide your mother's bank account number within 2 hours or your prize will be cancelled.\"*\n\n**Your Analytical Task:**\n1. Explain two clear red flags (warning signs) that indicate this email is a phishing scam!\n2. What immediate actions should the student take instead of clicking the link?\n3. Write a brief 2-sentence warning advisory in English for school noticeboards.",
+      "essay_rubric": {
+        "sample_answer": "1. Two red flags: The artificial urgency (\"within 2 hours\") and demanding sensitive bank account information from an unsolicited email.\n2. The student should never click the link, avoid downloading attachments, and immediately report the incident to parents or teachers.\n3. Advisory: \"Beware of suspicious emails asking for urgent personal or banking data. Never click unknown links and report scam attempts immediately!\"",
+        "guidelines": [
+          "Identify 2 red flags: urgency pressure (\"within 2 hours\"), asking sensitive financial credentials, unknown link.",
+          "Recommend correct actions: do not click link, block sender, report to parents/teacher.",
+          "Clear English advisory sentence."
+        ]
+      }
+    },
+    {
+      "explanation": "UUD NRI 1945 merupakan hukum dasar tertinggi dalam tata urutan peraturan perundangan RI.",
+      "option_e": "Ketetapan Menteri Teknis",
+      "correct_answer": "A",
+      "option_c": "Peraturan Presiden (Perpres)",
+      "question_type": "PG_SEDERHANA",
+      "id": "q-smp-ppkn-1",
+      "question_text": "Perhatikan gambar bagan hierarki peraturan perundang-undangan di Indonesia di atas. Berdasarkan UU Nomor 12 Tahun 2011, peraturan hukum yang menempati kedudukan tertinggi sebagai hukum dasar negara Indonesia adalah...",
+      "image_size": "md",
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"240\" viewBox=\"0 0 460 240\"><rect width=\"460\" height=\"240\" rx=\"16\" fill=\"%231e1b4b\"/><text x=\"24\" y=\"36\" fill=\"%23c7d2fe\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\">BAGAN HIERARKI PERATURAN PERUNDANG-UNDANGAN</text><polygon points=\"230,55 100,210 360,210\" fill=\"%23312e81\" stroke=\"%23818cf8\" stroke-width=\"2\"/><text x=\"180\" y=\"100\" fill=\"%23fef08a\" font-size=\"11\" font-weight=\"bold\">UUD NRI 1945</text><text x=\"170\" y=\"135\" fill=\"%23ffffff\" font-size=\"11\">Ketetapan MPR</text><text x=\"155\" y=\"165\" fill=\"%23ffffff\" font-size=\"11\">UU / Perpu</text><text x=\"140\" y=\"195\" fill=\"%23cbd5e1\" font-size=\"10\">PP, Perpres, Perda Prov/Kab</text></svg>",
+      "option_b": "Peraturan Pemerintah Pengganti Undang-Undang (Perpu)",
+      "image_position": "TOP",
+      "image_alignment": "center",
+      "question_number": 1,
+      "option_d": "Peraturan Daerah Provinsi (Perda)",
+      "score_weight": 20,
+      "exam_id": "exam-tka-ppkn-05",
+      "option_a": "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945"
+    },
+    {
+      "correct_complex_answers": [
+        "A",
+        "C"
+      ],
+      "score_weight": 20,
+      "complex_options": [
+        {
+          "key": "A",
+          "text": "Melakukan pemilihan ketua OSIS secara demokratis dan menghargai perbedaan pilihan."
+        },
+        {
+          "text": "Memaksakan kehendak dan pendapat pribadi kepada seluruh anggota regu piket kelas.",
+          "key": "B"
+        },
+        {
+          "key": "C",
+          "text": "Mengutamakan musyawarah mufakat saat menentukan tema pentas seni sekolah."
+        },
+        {
+          "key": "D",
+          "text": "Menolak menerima hasil keputusan bersama karena tidak sesuai usulan pribadi."
+        }
+      ],
+      "question_text": "Sila ke-4 Pancasila berbunyi: *\"Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan\"*. Manakah DUA contoh perilaku di lingkungan sekolah yang mencerminkan pengamalan sila tersebut?",
+      "exam_id": "exam-tka-ppkn-05",
+      "question_number": 2,
+      "id": "q-smp-ppkn-2",
+      "question_type": "PG_KOMPLEKS",
+      "explanation": "Musyawarah mufakat dan pemilihan OSIS demokratis merupakan pengamalan sila ke-4."
+    },
+    {
+      "score_weight": 20,
+      "question_number": 3,
+      "explanation": "Sanksi norma kesusilaan berupa penyesalan hati dan rasa bersalah, bukan penjara.",
+      "id": "q-smp-ppkn-3",
+      "question_type": "PG_KATEGORI",
+      "question_text": "Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk pernyataan seputar norma hukum, kesusilaan, dan kesopanan berikut!",
+      "category_statements": [
+        {
+          "correct_value": "BENAR",
+          "statement": "Norma hukum memiliki sifat memaksa dengan sanksi tegas dan nyata dari aparat penegak hukum.",
+          "id": "cat-ppkn-1"
+        },
+        {
+          "correct_value": "SALAH",
+          "statement": "Sanksi bagi pelanggar norma kesusilaan adalah hukuman penjara kurungan oleh kepolisian.",
+          "id": "cat-ppkn-2"
+        },
+        {
+          "statement": "Menghormati orang yang lebih tua dan bertutur kata santun merupakan pengamalan norma kesopanan.",
+          "correct_value": "BENAR",
+          "id": "cat-ppkn-3"
+        }
+      ],
+      "exam_id": "exam-tka-ppkn-05"
+    },
+    {
+      "question_type": "PG_MENJODOHKAN",
+      "matching_premises": [
+        {
+          "correct_match_id": "t1",
+          "premise": "Bintang Emas (Sila 1)",
+          "id": "p1"
+        },
+        {
+          "correct_match_id": "t2",
+          "id": "p2",
+          "premise": "Rantai Emas (Sila 2)"
+        },
+        {
+          "premise": "Pohon Beringin (Sila 3)",
+          "id": "p3",
+          "correct_match_id": "t3"
+        }
+      ],
+      "id": "q-smp-ppkn-4",
+      "score_weight": 20,
+      "question_text": "Jodohkan lambang sila Pancasila pada kolom kiri dengan makna filosofis intinya pada kolom kanan dengan menarik garis!",
+      "explanation": "Bintang (Sila 1), Rantai (Sila 2), Pohon Beringin (Sila 3).",
+      "matching_targets": [
+        {
+          "target": "Cahaya kerohanian dari Tuhan YME untuk seluruh manusia",
+          "id": "t1"
+        },
+        {
+          "id": "t2",
+          "target": "Hubungan timbal balik antar manusia yang adil dan beradab"
+        },
+        {
+          "id": "t3",
+          "target": "Tempat berteduh dan persatuan seluruh suku bangsa Indonesia"
+        },
+        {
+          "id": "t4",
+          "target": "Kemakmuran pangan dan sandang rakyat"
+        }
+      ],
+      "exam_id": "exam-tka-ppkn-05",
+      "question_number": 4
+    },
+    {
+      "exam_id": "exam-tka-ppkn-05",
+      "question_number": 5,
+      "question_text": "**Studi Kasus Penalaran Kebhinekaan Global:**\n\nDi sebuah sekolah yang memiliki murid dari beragam suku, agama, dan latar belakang budaya, terjadi kesalahpahaman antarkelompok karena ejekan terhadap makanan tradisional daerah tertentu di media sosial.\n\n**Tugas Penalaran Anda:**\n1. Analisis mengapa sikap intoleran dan perundungan berbasis SARA dapat merusak persatuan bangsa!\n2. Jelaskan langkah mediasi yang berkeadilan yang harus diambil pihak sekolah berlandaskan nilai-nilai Pancasila!\n3. Buatlah rancangan program kegiatan sekolah untuk menumbuhkan kerukunan dan saling menghargai keberagaman budaya!",
+      "explanation": "Penalaran mengedepankan solusi damai, kebhinnekaan, dan keadilan restoratif.",
+      "question_type": "URAIAN_ANALISIS",
+      "score_weight": 20,
+      "essay_rubric": {
+        "sample_answer": "1. Perundungan SARA memicu polarisasi antarkelompok dan melukai martabat kemanusiaan yang berpotensi memicu konflik horizontal.\n2. Sekolah perlu menerapkan keadilan restoratif: mempertemukan kedua pihak untuk dialog terbuka, memberikan pendampingan konseling, dan menumbuhkan kesadaran empati.\n3. Program usulan: \"Pekan Gebyar Kebhinekaan\" yang menampilkan kuliner, pakaian adat, dan karya seni Nusantara agar siswa saling mengapresiasi keunikan tradisi.",
+        "guidelines": [
+          "Menganalisis dampak perundungan SARA: disintegrasi sosial, trauma psikologis korban, pelanggaran hak asasi.",
+          "Mediasi berkeadilan: dialog empati, edukasi restoratif tanpa kekerasan balasan.",
+          "Rancangan program: festival budaya nusantara, forum diskusi lintas budaya."
+        ]
+      },
+      "id": "q-smp-ppkn-5"
+    },
+    {
+      "option_c": "Algoritma mengalami perulangan tak hingga (infinite loop)",
+      "image_alignment": "center",
+      "question_text": "Perhatikan gambar diagram alir (*flowchart*) kelulusan siswa di atas. Jika seorang siswa memperoleh nilai 72, bagaimanakah alur keputusan dan output yang dihasilkan oleh algoritma tersebut?",
+      "question_number": 1,
+      "correct_answer": "A",
+      "image_size": "md",
+      "question_type": "PG_SEDERHANA",
+      "option_e": "Program langsung berhenti tanpa menghasilkan luaran apa pun",
+      "exam_id": "exam-tka-infor-06",
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"240\" viewBox=\"0 0 460 240\"><rect width=\"460\" height=\"240\" rx=\"16\" fill=\"%230f172a\"/><text x=\"24\" y=\"34\" fill=\"%2338bdf8\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\">FLOWCHART PENENTUAN KELULUSAN (NILAI &gt;= 75)</text><rect x=\"170\" y=\"50\" width=\"120\" height=\"32\" rx=\"16\" fill=\"%233b82f6\"/><text x=\"205\" y=\"71\" fill=\"%23fff\" font-size=\"12\" font-weight=\"bold\">Mulai</text><line x1=\"230\" y1=\"82\" x2=\"230\" y2=\"105\" stroke=\"%2394a3b8\" stroke-width=\"2\"/><polygon points=\"230,105 310,135 230,165 150,135\" fill=\"%23f59e0b\"/><text x=\"185\" y=\"140\" fill=\"%23000\" font-size=\"11\" font-weight=\"bold\">Nilai &gt;= 75 ?</text><line x1=\"310\" y1=\"135\" x2=\"380\" y2=\"135\" stroke=\"%2310b981\" stroke-width=\"2\"/><text x=\"320\" y=\"125\" fill=\"%2310b981\" font-size=\"11\">Ya</text><rect x=\"350\" y=\"150\" width=\"90\" height=\"30\" rx=\"8\" fill=\"%23059669\"/><text x=\"365\" y=\"170\" fill=\"%23fff\" font-size=\"11\" font-weight=\"bold\">Lulus</text><line x1=\"150\" y1=\"135\" x2=\"80\" y2=\"135\" stroke=\"%23ef4444\" stroke-width=\"2\"/><text x=\"110\" y=\"125\" fill=\"%23ef4444\" font-size=\"11\">Tidak</text><rect x=\"40\" y=\"150\" width=\"90\" height=\"30\" rx=\"8\" fill=\"%23dc2626\"/><text x=\"50\" y=\"170\" fill=\"%23fff\" font-size=\"11\" font-weight=\"bold\">Remedial</text></svg>",
+      "explanation": "Karena 72 < 75, percabangan mengarah ke jalur \"Tidak\" dengan hasil Remedial.",
+      "option_b": "Kondisi bernilai Ya / True, sehingga siswa dinyatakan \"Lulus\"",
+      "id": "q-smp-infor-1",
+      "score_weight": 20,
+      "image_position": "TOP",
+      "option_a": "Kondisi bernilai Tidak / False, sehingga siswa mendapatkan output \"Remedial\"",
+      "option_d": "Nilai 72 otomatis dibulatkan menjadi 80 oleh sistem"
+    },
+    {
+      "correct_complex_answers": [
+        "A",
+        "C"
+      ],
+      "exam_id": "exam-tka-infor-06",
+      "question_type": "PG_KOMPLEKS",
+      "id": "q-smp-infor-2",
+      "question_number": 2,
+      "explanation": "4 pilar CT: Dekomposisi, Pengenalan Pola, Abstraksi, dan Perancangan Algoritma.",
+      "question_text": "Berpikir Komputasional (*Computational Thinking*) memiliki empat pilar fondasi utama. Manakah DUA pilar yang tepat di bawah ini beserta penjelasannya?",
+      "complex_options": [
+        {
+          "key": "A",
+          "text": "Dekomposisi: memecah masalah kompleks menjadi bagian-bagian yang lebih kecil dan mudah dikelola."
+        },
+        {
+          "text": "Abstraksi: menghafal seluruh kode baris pemrograman tanpa memahami logikanya.",
+          "key": "B"
+        },
+        {
+          "text": "Pengenalan Pola: melihat kesamaan karakteristik atau tren pada masalah untuk mempermudah solusi.",
+          "key": "C"
+        },
+        {
+          "text": "Algoritma: menggunakan perangkat keras termahal agar komputer berjalan cepat.",
+          "key": "D"
+        }
+      ],
+      "score_weight": 20
+    },
+    {
+      "question_type": "PG_KATEGORI",
+      "question_number": 3,
+      "category_statements": [
+        {
+          "id": "cat-inf-1",
+          "correct_value": "BENAR",
+          "statement": "Kata sandi (password) yang kuat sebaiknya memadukan huruf kapital, huruf kecil, angka, dan simbol unik minimal 8 karakter."
+        },
+        {
+          "id": "cat-inf-2",
+          "statement": "Melakukan login akun perbankan melalui jaringan Wi-Fi publik tanpa enkripsi sepenuhnya aman dari pencurian data.",
+          "correct_value": "SALAH"
+        },
+        {
+          "statement": "Backup data secara berkala ke penyimpanan awan (cloud) atau drive eksternal melindungi dokumen dari serangan virus ransomware.",
+          "correct_value": "BENAR",
+          "id": "cat-inf-3"
+        }
+      ],
+      "score_weight": 20,
+      "explanation": "Wi-Fi publik terbuka rentan serangan Man-in-the-Middle (MITM) sniffer.",
+      "exam_id": "exam-tka-infor-06",
+      "question_text": "Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk konsep jaringan komputer dan keamanan data digital berikut!",
+      "id": "q-smp-infor-3"
+    },
+    {
+      "matching_premises": [
+        {
+          "correct_match_id": "t1",
+          "premise": "Stack (Tumpukan)",
+          "id": "p1"
+        },
+        {
+          "id": "p2",
+          "correct_match_id": "t2",
+          "premise": "Queue (Antrean)"
+        },
+        {
+          "premise": "Tree (Pohon)",
+          "correct_match_id": "t3",
+          "id": "p3"
+        }
+      ],
+      "matching_targets": [
+        {
+          "target": "Prinsip LIFO (Last In First Out) seperti tumpukan piring",
+          "id": "t1"
+        },
+        {
+          "id": "t2",
+          "target": "Prinsip FIFO (First In First Out) seperti antrean loket tiket"
+        },
+        {
+          "id": "t3",
+          "target": "Struktur data hierarkis dengan simpul akar (root) dan cabang"
+        },
+        {
+          "target": "Penyimpanan acak tanpa keteraturan simpul",
+          "id": "t4"
+        }
+      ],
+      "score_weight": 20,
+      "exam_id": "exam-tka-infor-06",
+      "id": "q-smp-infor-4",
+      "question_text": "Jodohkan istilah struktur data / konsep komputasi di kolom kiri dengan karakteristiknya di kolom kanan dengan menarik garis!",
+      "explanation": "Stack = LIFO, Queue = FIFO, Tree = Hierarki.",
+      "question_type": "PG_MENJODOHKAN",
+      "question_number": 4
+    },
+    {
+      "id": "q-smp-infor-5",
+      "explanation": "Uraian menunjukkan pemahaman komputasional tentang kompleksitas algoritma pencarian.",
+      "question_text": "**Studi Kasus Analisis Masalah (Pencarian & Pengurutan Data):**\n\nSebuah perpustakaan sekolah memiliki 1.000 judul buku yang tersusun secara alfabetis di rak. Seorang siswa ingin mencari buku berjudul *\"Laskar Pelangi\"*.\n\n**Tugas Penalaran Anda:**\n1. Bandingkan efisiensi antara metode Pencarian Linier (*Linear Search*) dan Pencarian Biner (*Binary Search*) untuk kasus ini!\n2. Jelaskan langkah demi langkah bagaimana algoritma Pencarian Biner bekerja menemukan posisi buku tersebut!\n3. Berapakah perkiraan perbandingan jumlah langkah maksimal pencarian antara kedua metode tersebut?",
+      "question_type": "URAIAN_ANALISIS",
+      "question_number": 5,
+      "score_weight": 20,
+      "exam_id": "exam-tka-infor-06",
+      "essay_rubric": {
+        "guidelines": [
+          "Menjelaskan keunggulan Binary Search pada data terurut (O(log n) vs O(n)).",
+          "Memaparkan mekanisme bagi dua (mengecek elemen tengah, lalu mengeliminasi separuh bagian).",
+          "Menyebutkan perbandingan langkah: Linear Search maksimal 1.000 langkah, Binary Search maksimal hanya ~10 langkah (karena 2^10 = 1024)."
+        ],
+        "sample_answer": "1. Karena buku sudah tersusun alfabetis (terurut), Binary Search jauh lebih efisien dibandingkan Linear Search.\n2. Langkah Binary Search: Periksa buku di posisi tengah (buku ke-500). Jika huruf target lebih awal dari abjad tengah, eliminasi separuh kanan dan ulangi pencarian pada paruh kiri. Proses bagi dua diulangi sampai buku ditemukan.\n3. Pada 1.000 buku, Linear Search membutuhkan hingga 1.000 pemeriksaan, sedangkan Binary Search hanya membutuhkan maksimal 10 pemeriksaan (karena 2^10 = 1.024)."
+      }
+    },
+    {
+      "score_weight": 20,
+      "option_b": "Kekerasan Ekstremisme",
+      "question_number": 1,
+      "correct_answer": "A",
+      "image_alignment": "center",
+      "image_size": "md",
+      "option_a": "Toleransi Antarumat Beragama",
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"240\" viewBox=\"0 0 460 240\"><rect width=\"460\" height=\"240\" rx=\"16\" fill=\"%23134e4a\"/><text x=\"24\" y=\"36\" fill=\"%235eead4\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\">EMPAT PILAR MODERASI BERAGAMA SMP</text><circle cx=\"90\" cy=\"120\" r=\"50\" fill=\"%230f766e\"/><text x=\"55\" y=\"120\" fill=\"%23ffffff\" font-size=\"10\" font-weight=\"bold\">Komitmen</text><text x=\"55\" y=\"134\" fill=\"%23ffffff\" font-size=\"10\" font-weight=\"bold\">Kebangsaan</text><circle cx=\"185\" cy=\"120\" r=\"50\" fill=\"%2314b8a6\"/><text x=\"155\" y=\"125\" fill=\"%23042f2e\" font-size=\"11\" font-weight=\"bold\">Toleransi</text><circle cx=\"280\" cy=\"120\" r=\"50\" fill=\"%232dd4bf\"/><text x=\"245\" y=\"120\" fill=\"%23042f2e\" font-size=\"10\" font-weight=\"bold\">Anti-</text><text x=\"245\" y=\"134\" fill=\"%23042f2e\" font-size=\"10\" font-weight=\"bold\">Kekerasan</text><circle cx=\"375\" cy=\"120\" r=\"50\" fill=\"%2399f6e4\"/><text x=\"345\" y=\"120\" fill=\"%23042f2e\" font-size=\"10\" font-weight=\"bold\">Akomodatif</text><text x=\"345\" y=\"134\" fill=\"%23042f2e\" font-size=\"10\" font-weight=\"bold\">Budaya</text><text x=\"24\" y=\"215\" fill=\"%23ccfbf1\" font-size=\"11\">Nilai utama: Menjunjung tinggi persatuan dan keharmonisan bermasyarakat</text></svg>",
+      "option_d": "Fanatisme Sempit",
+      "option_c": "Egoisme Kelompok",
+      "exam_id": "exam-tka-pabp-07",
+      "option_e": "Apatisme Sosial",
+      "question_type": "PG_SEDERHANA",
+      "id": "q-smp-pabp-1",
+      "question_text": "Perhatikan infografis \"Empat Pilar Moderasi Beragama\" di atas. Pilar yang menekankan sikap menghargai perbedaan keyakinan dan tidak memaksakan pendapat keagamaan kepada orang lain adalah pilar...",
+      "explanation": "Toleransi adalah sikap saling menghormati dan memberi ruang bagi pemeluk agama lain.",
+      "image_position": "TOP"
+    },
+    {
+      "id": "q-smp-pabp-2",
+      "complex_options": [
+        {
+          "text": "Mengerjakan seluruh soal secara mandiri tanpa membuka tab browser lain atau menyontek.",
+          "key": "A"
+        },
+        {
+          "text": "Melaporkan kepada pengawas apabila terjadi kesalahan teknis atau kelebihan kunci jawaban.",
+          "key": "B"
+        },
+        {
+          "key": "C",
+          "text": "Mencari jawaban soal dengan membisikkan pertanyaan ke teman sebelah saat proktor lengah."
+        },
+        {
+          "text": "Memfoto layar soal ujian lalu membagikannya ke grup media sosial.",
+          "key": "D"
+        }
+      ],
+      "exam_id": "exam-tka-pabp-07",
+      "correct_complex_answers": [
+        "A",
+        "B"
+      ],
+      "explanation": "Mandiri dan berintegritas tanpa kecurangan merupakan cermin akhlak terpuji.",
+      "question_text": "Kejujuran (*amanah* dan *shiddiq*) merupakan pilar utama budi pekerti luhur. Manakah DUA contoh perilaku jujur seorang siswa saat mengikuti ujian berbasis komputer (CBT)?",
+      "score_weight": 20,
+      "question_number": 2,
+      "question_type": "PG_KOMPLEKS"
+    },
+    {
+      "question_number": 3,
+      "question_text": "Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk nilai-nilai akhlak terhadap lingkungan dan sesama manusia berikut!",
+      "id": "q-smp-pabp-3",
+      "exam_id": "exam-tka-pabp-07",
+      "question_type": "PG_KATEGORI",
+      "explanation": "Menolong sesama manusia yang tertimpa musibah bersifat universal tanpa memandang suku/agama.",
+      "category_statements": [
+        {
+          "id": "cat-rel-1",
+          "statement": "Menjaga kelestarian alam dan tidak membuang sampah sembarangan merupakan wujud rasa syukur kepada Tuhan YME.",
+          "correct_value": "BENAR"
+        },
+        {
+          "correct_value": "SALAH",
+          "statement": "Membantu tetangga yang terkena musibah hanya boleh dilakukan jika tetangga tersebut seagama saja.",
+          "id": "cat-rel-2"
+        },
+        {
+          "id": "cat-rel-3",
+          "correct_value": "BENAR",
+          "statement": "Berbakti kepada orang tua dan menghormati bapak/ibu guru merupakan kewajiban moral setiap peserta didik."
+        }
+      ],
+      "score_weight": 20
+    },
+    {
+      "matching_premises": [
+        {
+          "id": "p1",
+          "correct_match_id": "t1",
+          "premise": "Sikap Tabayyun"
+        },
+        {
+          "id": "p2",
+          "correct_match_id": "t2",
+          "premise": "Sikap Tawadhu"
+        },
+        {
+          "id": "p3",
+          "correct_match_id": "t3",
+          "premise": "Sikap Amanah"
+        }
+      ],
+      "score_weight": 20,
+      "id": "q-smp-pabp-4",
+      "question_text": "Jodohkan istilah akhlak terpuji pada kolom kiri dengan penerapannya pada kolom kanan dengan menarik garis!",
+      "question_number": 4,
+      "matching_targets": [
+        {
+          "id": "t1",
+          "target": "Mengecek kebenaran informasi sebelum mempercayai atau menyebarkannya"
+        },
+        {
+          "id": "t2",
+          "target": "Rendah hati dan tidak bersikap sombong atas prestasi yang diraih"
+        },
+        {
+          "target": "Menjalankan tugas dan titipan tanggung jawab dengan sebaik-baiknya",
+          "id": "t3"
+        },
+        {
+          "id": "t4",
+          "target": "Berputus asa saat menghadapi cobaan hidup"
+        }
+      ],
+      "exam_id": "exam-tka-pabp-07",
+      "explanation": "Tabayyun = cek fakta; Tawadhu = rendah hati; Amanah = bertanggung jawab.",
+      "question_type": "PG_MENJODOHKAN"
+    },
+    {
+      "question_number": 5,
+      "exam_id": "exam-tka-pabp-07",
+      "question_text": "**Studi Kasus Penalaran Etika & Budi Pekerti:**\n\nSeorang siswa menemukan dompet berisi uang tunai dalam jumlah besar beserta kartu identitas penting di toilet sekolah. Siswa tersebut sedang membutuhkan uang untuk memperbaiki sepedanya yang rusak.\n\n**Tugas Penalaran Anda:**\n1. Analisis pergulatan moral yang dihadapi siswa tersebut berdasarkan prinsip kejujuran dan integritas!\n2. Jelaskan tindakan yang paling mulia dan bertanggung jawab yang harus dilakukan sesuai ajaran budi pekerti luhur!\n3. Uraikan dampak jangka panjang dari memilih bersikap jujur terhadap pembentukan karakter kepribadian siswa!",
+      "score_weight": 20,
+      "essay_rubric": {
+        "sample_answer": "1. Pergulatan moral terjadi antara dorongan memenuhi kebutuhan mendesak pribadi dengan nurani kejujuran bahwa barang tersebut bukan hak miliknya.\n2. Tindakan yang berintegritas adalah segera menyerahkan dompet tersebut ke kantor guru atau piket sekolah agar dikembalikan kepada pemilik sahnya tanpa mengambil uang sepeser pun.\n3. Dampak jangka panjang: membentuk jati diri yang tangguh, dipercaya oleh masyarakat (kredibel), dan memiliki ketenteraman jiwa karena selalu bertindak adil.",
+        "guidelines": [
+          "Menganalisis dilema etika: antara kebutuhan pribadi vs hak kepemilikan orang lain.",
+          "Tindakan mulia: menyerahkan dompet ke guru BK/pengurus sekolah utuh tanpa mengambil isinya.",
+          "Dampak jangka panjang: ketenangan batin, kepercayaan dari lingkungan, integritas pribadi."
+        ]
+      },
+      "id": "q-smp-pabp-5",
+      "explanation": "Menguji penalaran etika, kejujuran nurani, dan konsekuensi pembentukan karakter.",
+      "question_type": "URAIAN_ANALISIS"
+    },
+    {
+      "image_position": "TOP",
+      "option_e": "Lebih dari 210 denyut per menit (bpm)",
+      "option_c": "190 hingga 205 denyut per menit (bpm)",
+      "id": "q-smp-pjok-1",
+      "image_size": "md",
+      "explanation": "$0{,}70 \\times 206 \\approx 144\\text{ bpm}$ dan $0{,}85 \\times 206 \\approx 175\\text{ bpm}$.",
+      "question_text": "Perhatikan gambar zona target denyut jantung latihan di atas. Untuk remaja usia 14 tahun dengan denyut nadi maksimal ($MHR = 220 - 14 = 206\\text{ bpm}$), kisaran denyut nadi saat berada di zona latihan aerobik optimal (70% - 85% MHR) adalah sekitar...",
+      "question_type": "PG_SEDERHANA",
+      "option_b": "90 hingga 110 denyut per menit (bpm)",
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"240\" viewBox=\"0 0 460 240\"><rect width=\"460\" height=\"240\" rx=\"16\" fill=\"%2318181b\"/><text x=\"24\" y=\"36\" fill=\"%23fb7185\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\">ZONA TARGET DETAK JANTUNG LATIHAN KEBUGARAN</text><polyline points=\"40,180 120,160 200,90 280,75 360,110 420,170\" fill=\"none\" stroke=\"%23f43f5e\" stroke-width=\"4\"/><circle cx=\"280\" cy=\"75\" r=\"6\" fill=\"%23facc15\"/><text x=\"240\" y=\"60\" fill=\"%23fde047\" font-size=\"11\" font-weight=\"bold\">Puncak Aerobik (70-85% MHR)</text><rect x=\"40\" y=\"85\" width=\"380\" height=\"1\" stroke=\"%233f3f46\" stroke-dasharray=\"4,4\"/><text x=\"24\" y=\"215\" fill=\"%23a1a1aa\" font-size=\"11\">Maksimum Heart Rate (MHR) Remaja Usia 14 Tahun = 220 - 14 = 206 bpm</text></svg>",
+      "image_alignment": "center",
+      "correct_answer": "A",
+      "question_number": 1,
+      "option_d": "60 hingga 75 denyut per menit (bpm)",
+      "score_weight": 20,
+      "option_a": "144 hingga 175 denyut per menit (bpm)",
+      "exam_id": "exam-tka-pjok-08"
+    },
+    {
+      "correct_complex_answers": [
+        "A",
+        "B"
+      ],
+      "exam_id": "exam-tka-pjok-08",
+      "question_number": 2,
+      "question_text": "Aktivitas pemanasan (*warming up*) sebelum berolahraga dan pendinginan (*cooling down*) setelah berolahraga memiliki fungsi fisiologis yang krusial. Manakah DUA manfaat utama dari pemanasan?",
+      "explanation": "Pemanasan melenturkan otot dan menaikkan denyut nadi bertahap mencegah cedera.",
+      "question_type": "PG_KOMPLEKS",
+      "score_weight": 20,
+      "id": "q-smp-pjok-2",
+      "complex_options": [
+        {
+          "text": "Menaikkan suhu tubuh dan elastisitas otot untuk mencegah cedera kram/robek otot.",
+          "key": "A"
+        },
+        {
+          "text": "Mempersiapkan sistem kardiovaskular secara bertahap menghadapi beban kerja fisik.",
+          "key": "B"
+        },
+        {
+          "text": "Menguras seluruh cadangan energi tubuh sehingga atlet langsung kelelahan.",
+          "key": "C"
+        },
+        {
+          "text": "Menurunkan detak jantung hingga di bawah batas istirahat.",
+          "key": "D"
+        }
+      ]
+    },
+    {
+      "question_type": "PG_KATEGORI",
+      "explanation": "Sarapan penting untuk memasok glukosa otak saat belajar.",
+      "category_statements": [
+        {
+          "id": "cat-pjok-1",
+          "statement": "Konsumsi gula, garam, dan lemak (GGL) berlebih sejak usia remaja dapat meningkatkan risiko penyakit kardiovaskular di usia dewasa.",
+          "correct_value": "BENAR"
+        },
+        {
+          "id": "cat-pjok-2",
+          "statement": "Melewatkan sarapan pagi secara konsisten dapat meningkatkan konsentrasi dan stamina belajar di sekolah.",
+          "correct_value": "SALAH"
+        },
+        {
+          "correct_value": "BENAR",
+          "statement": "Tidur cukup selama 7-8 jam per hari esensial bagi perbaikan jaringan tubuh dan keseimbangan hormon pertumbuhan.",
+          "id": "cat-pjok-3"
+        }
+      ],
+      "id": "q-smp-pjok-3",
+      "question_text": "Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk konsep gizi seimbang dan pola hidup sehat remaja berikut!",
+      "score_weight": 20,
+      "exam_id": "exam-tka-pjok-08",
+      "question_number": 3
+    },
+    {
+      "id": "q-smp-pjok-4",
+      "score_weight": 20,
+      "matching_premises": [
+        {
+          "id": "p1",
+          "correct_match_id": "t1",
+          "premise": "Lari Jogging 2,4 km / Lari Multi-tahap (Bleep Test)"
+        },
+        {
+          "correct_match_id": "t2",
+          "premise": "Lari Zig-zag / Shuttle Run",
+          "id": "p2"
+        },
+        {
+          "correct_match_id": "t3",
+          "premise": "Cium Lutut / Sit and Reach",
+          "id": "p3"
+        }
+      ],
+      "matching_targets": [
+        {
+          "target": "Daya Tahan Jantung & Paru (Kardiorespirasi)",
+          "id": "t1"
+        },
+        {
+          "target": "Kelincahan (Agility) mengubah arah gerak",
+          "id": "t2"
+        },
+        {
+          "id": "t3",
+          "target": "Kelenturan (Flexibility) sendi dan otot"
+        },
+        {
+          "id": "t4",
+          "target": "Kecepatan reaksi bunyi peluit"
+        }
+      ],
+      "question_number": 4,
+      "exam_id": "exam-tka-pjok-08",
+      "question_text": "Jodohkan jenis latihan kebugaran jasmani di kolom kiri dengan komponen kebugaran yang dilatih di kolom kanan dengan menarik garis!",
+      "explanation": "Jogging = kardio, Zig-zag = kelincahan, Cium lutut = kelenturan.",
+      "question_type": "PG_MENJODOHKAN"
+    },
+    {
+      "explanation": "Uraian menguji pemahaman penanganan cedera berbasis sains olahraga terapan.",
+      "question_number": 5,
+      "question_text": "**Studi Kasus Penalaran Pertolongan Pertama (Cedera Olahraga):**\n\nSaat pertandingan futsal antarkelas, seorang siswa terkilir (*sprain*) pergelangan kakinya setelah mendarat tidak sempurna. Kaki korban mulai membengkak dan terasa nyeri hebat.\n\n**Tugas Penalaran Anda:**\n1. Jelaskan prosedur pertolongan pertama menggunakan metode **R.I.C.E** (*Rest, Ice, Compression, Elevation*) secara berurutan dan logis!\n2. Jelaskan mengapa tindakan mengurut atau memijat keras kaki yang baru terkilir justru sangat berbahaya dan dilarang secara medis!",
+      "score_weight": 20,
+      "question_type": "URAIAN_ANALISIS",
+      "exam_id": "exam-tka-pjok-08",
+      "essay_rubric": {
+        "guidelines": [
+          "Menjelaskan R.I.C.E: Rest (istirahatkan), Ice (kompres es 15-20 menit), Compression (balut elastis), Elevation (posisi lebih tinggi dari jantung).",
+          "Menjelaskan bahaya pijat: memperparah robekan ligamen, memicu pendarahan internal makin masif, dan memperlambat pemulihan."
+        ],
+        "sample_answer": "1. Prosedur R.I.C.E:\n- Rest: Hentikan aktivitas dan istirahatkan kaki yang cedera.\n- Ice: Kompres es berbalut handuk selama 15-20 menit untuk menyempitkan pembuluh darah dan meredakan nyeri.\n- Compression: Balut pergelangan kaki dengan perban elastis untuk membatasi pembengkakan.\n- Elevation: Posisikan kaki lebih tinggi dari dada agar aliran darah balik lancar.\n2. Memijat saat fase akut sangat berbahaya karena merobek serat ligamen yang cedera, merusak kapiler darah, dan memperluas peradangan jaringan."
+      },
+      "id": "q-smp-pjok-5"
+    },
+    {
+      "option_d": "Pemberontakan terhadap tradisi adat istiadat leluhur",
+      "option_a": "Pengendalian diri, kesucian hati nurani, dan keadilan bagi sesama",
+      "image_position": "TOP",
+      "id": "q-smp-seni-1",
+      "explanation": "Motif Kawung melambangkan kesucian hati, ketenteraman jiwa, dan pengendalian hawa nafsu.",
+      "score_weight": 20,
+      "option_b": "Keberanian berperang dan menaklukkan daerah musuh",
+      "question_number": 1,
+      "image_alignment": "center",
+      "option_e": "Kekayaan material yang dipamerkan kepada masyarakat",
+      "question_text": "Perhatikan gambar ragam hias motif batik Kawung di atas. Motif Kawung memiliki ciri pola geometris berbentuk bulatan lonjong mirip buah kelapa atau kolang-kaling yang tersusun secara teratur. Makna filosofis yang terkandung di dalam motif klasik ini adalah...",
+      "exam_id": "exam-tka-seni-09",
+      "question_type": "PG_SEDERHANA",
+      "option_c": "Kegembiraan pesta panen raya di pedalaman",
+      "image_size": "md",
+      "correct_answer": "A",
+      "image_url": "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"460\" height=\"240\" viewBox=\"0 0 460 240\"><rect width=\"460\" height=\"240\" rx=\"16\" fill=\"%23422006\"/><text x=\"24\" y=\"34\" fill=\"%23fef08a\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\">POLA GEOMETRIS RAGAM HIAS BATIK KAWUNG NUSANTARA</text><g transform=\"translate(100, 70)\"><circle cx=\"60\" cy=\"60\" r=\"40\" fill=\"%23b45309\" stroke=\"%23fde047\" stroke-width=\"2\"/><ellipse cx=\"60\" cy=\"35\" rx=\"12\" ry=\"22\" fill=\"%23fef3c7\"/><ellipse cx=\"60\" cy=\"85\" rx=\"12\" ry=\"22\" fill=\"%23fef3c7\"/><ellipse cx=\"35\" cy=\"60\" rx=\"22\" ry=\"12\" fill=\"%23fef3c7\"/><ellipse cx=\"85\" cy=\"60\" rx=\"22\" ry=\"12\" fill=\"%23fef3c7\"/><circle cx=\"60\" cy=\"60\" r=\"6\" fill=\"%2378350f\"/></g><g transform=\"translate(240, 70)\"><circle cx=\"60\" cy=\"60\" r=\"40\" fill=\"%23b45309\" stroke=\"%23fde047\" stroke-width=\"2\"/><ellipse cx=\"60\" cy=\"35\" rx=\"12\" ry=\"22\" fill=\"%23fef3c7\"/><ellipse cx=\"60\" cy=\"85\" rx=\"12\" ry=\"22\" fill=\"%23fef3c7\"/><ellipse cx=\"35\" cy=\"60\" rx=\"22\" ry=\"12\" fill=\"%23fef3c7\"/><ellipse cx=\"85\" cy=\"60\" rx=\"22\" ry=\"12\" fill=\"%23fef3c7\"/><circle cx=\"60\" cy=\"60\" r=\"6\" fill=\"%2378350f\"/></g><text x=\"24\" y=\"215\" fill=\"%23fed7aa\" font-size=\"11\">Makna Filosofis: Pengendalian diri, kesucian hati, dan keadilan sosial</text></svg>"
+    },
+    {
+      "complex_options": [
+        {
+          "text": "Keseimbangan (Balance): keselarasan bobot visual antar bagian karya seni.",
+          "key": "A"
+        },
+        {
+          "key": "B",
+          "text": "Kesatuan (Unity): keterpaduan hubungan antar unsur visual membentuk satu keutuhan pesan."
+        },
+        {
+          "key": "C",
+          "text": "Monoton: pengulangan bentuk yang sama tanpa variasi warna apa pun."
+        },
+        {
+          "text": "Kekacauan (Chaos): peletakan objek tanpa tujuan estetika sama sekali.",
+          "key": "D"
+        }
+      ],
+      "id": "q-smp-seni-2",
+      "correct_complex_answers": [
+        "A",
+        "B"
+      ],
+      "question_type": "PG_KOMPLEKS",
+      "explanation": "Keseimbangan dan kesatuan merupakan dua pilar utama prinsip komposisi seni rupa.",
+      "question_number": 2,
+      "score_weight": 20,
+      "question_text": "Dalam prinsip dasar seni rupa dan komposisi visual, manakah DUA unsur/prinsip yang mutlak diperlukan untuk menciptakan karya seni yang estetis dan harmonis?",
+      "exam_id": "exam-tka-seni-09"
+    },
+    {
+      "category_statements": [
+        {
+          "id": "cat-seni-1",
+          "statement": "Musik gamelan Jawa dan Bali umumnya menggunakan sistem laras nada pentatonis (Slendro dan Pelog).",
+          "correct_value": "BENAR"
+        },
+        {
+          "statement": "Alat musik Angklung dari Jawa Barat terbuat dari logam tembaga dan dimainkan dengan cara dipukul memakai palu kayu.",
+          "id": "cat-seni-2",
+          "correct_value": "SALAH"
+        },
+        {
+          "correct_value": "BENAR",
+          "statement": "Alat musik Sasando dari Pulau Rote Nusa Tenggara Timur terbuat dari tabung bambu dan wadah daun lontar.",
+          "id": "cat-seni-3"
+        }
+      ],
+      "question_number": 3,
+      "exam_id": "exam-tka-seni-09",
+      "id": "q-smp-seni-3",
+      "question_text": "Tentukan nilai kebenaran (**Benar** atau **Salah**) untuk karakteristik musik tradisional Nusantara berikut!",
+      "explanation": "Angklung terbuat dari bambu dan dimainkan dengan cara digoyangkan.",
+      "question_type": "PG_KATEGORI",
+      "score_weight": 20
+    },
+    {
+      "question_text": "Jodohkan alat musik tradisional pada kolom kiri dengan cara memainkannya pada kolom kanan dengan menarik garis!",
+      "matching_premises": [
+        {
+          "premise": "Kendang / Gendang",
+          "id": "p1",
+          "correct_match_id": "t1"
+        },
+        {
+          "correct_match_id": "t2",
+          "id": "p2",
+          "premise": "Saluang / Suling"
+        },
+        {
+          "premise": "Rebab / Tehyan",
+          "correct_match_id": "t3",
+          "id": "p3"
+        }
+      ],
+      "question_type": "PG_MENJODOHKAN",
+      "id": "q-smp-seni-4",
+      "exam_id": "exam-tka-seni-09",
+      "question_number": 4,
+      "explanation": "Kendang ditepuk, Saluang ditiup, Rebab digesek.",
+      "matching_targets": [
+        {
+          "id": "t1",
+          "target": "Ditepuk / Dipukul membran kulitnya dengan telapak tangan"
+        },
+        {
+          "id": "t2",
+          "target": "Ditiup lubang anginnya (aerofon)"
+        },
+        {
+          "target": "Digesek dawai senarnya (kordofon gesek)",
+          "id": "t3"
+        },
+        {
+          "target": "Dipetik dengan jari tangan",
+          "id": "t4"
+        }
+      ],
+      "score_weight": 20
+    },
+    {
+      "question_number": 5,
+      "question_text": "**Studi Kasus Apresiasi Seni & Desain Kreatif:**\n\nSebuah kelompok siswa SMP ingin merancang kemasan produk kriya ramah lingkungan untuk cinderamata khas daerah mereka. Mereka ingin menggabungkan motif tradisional Nusantara dengan gaya desain visual modern minimalis.\n\n**Tugas Penalaran Anda:**\n1. Jelaskan bagaimana cara menyederhanakan (*stilasi*) motif tradisional tanpa menghilangkan identitas budayanya!\n2. Jelaskan pemilihan material kemasan yang sejalan dengan prinsip kelestarian lingkungan dan estetika!\n3. Rumuskan argumen mengapa kolaborasi antara seni tradisi dan desain modern penting untuk melestarikan warisan budaya generasi muda!",
+      "score_weight": 20,
+      "essay_rubric": {
+        "guidelines": [
+          "Menjelaskan teknik stilasi/deformasi: mengambil intisari bentuk geometris khas tanpa ornamen rumit.",
+          "Material ramah lingkungan: kertas daur ulang kraft, serat alam pelepah pisang, pewarna alami nabati.",
+          "Argumen pelestarian: membuat tradisi relevan dengan tren masa kini sehingga diterima pasar generasi muda."
+        ],
+        "sample_answer": "1. Teknik stilasi dilakukan dengan menyederhanakan lekukan ornamen tradisional menjadi garis-garis tegas geometris yang bersih (clean lines), namun tetap mempertahankan kontur khas motif aslinya.\n2. Material kemasan: Menggunakan kertas kraft daur ulang atau serat pelepah bambu dengan sablon tinta berbahan dasar kedelai (soy ink) yang biodegradable dan elegan.\n3. Kolaborasi ini sangat penting agar warisan budaya tidak terkesan kuno atau kaku, melainkan bertransformasi menjadi produk kontemporer bernilai ekonomi tinggi yang diminati generasi muda."
+      },
+      "explanation": "Menganalisis proses stilasi seni, keberlanjutan material, dan pelestarian budaya kontemporer.",
+      "exam_id": "exam-tka-seni-09",
+      "id": "q-smp-seni-5",
+      "question_type": "URAIAN_ANALISIS"
+    }
+  ],
+  "results": [
+    {
+      "id": "res-part-002-exam-tka-bing-04-1792153082131",
+      "exam_id": "exam-tka-bing-04",
+      "exam_title": "TKA English Literacy & Analytical Reading SMP 2026",
+      "subject_name": "Bahasa Inggris SMP",
+      "participant_id": "part-002",
+      "participant_name": "Siti Aisyah Rahma",
+      "exam_number": "2026-002",
+      "class_name": "IX-A (Kelas 9 Unggulan)",
+      "total_correct": 2,
+      "total_wrong": 1,
+      "total_empty": 2,
+      "total_questions": 5,
+      "final_score": 40,
+      "passing_status": "TIDAK_LULUS",
+      "violations_count": 0,
+      "completed_at": "2026-10-16T12:18:02.131Z",
+      "detail_answers": {
+        "q-smp-bing-1": "A",
+        "q-smp-bing-2": [
+          "A",
+          "B"
+        ],
+        "q-smp-bing-3": {
+          "cat-eng-1": "BENAR",
+          "cat-eng-2": "SALAH",
+          "cat-eng-3": "BENAR"
+        },
+        "q-smp-bing-4": null,
+        "q-smp-bing-5": null
+      }
+    },
+    {
+      "id": "res-part-1792164871649-exam-tka-bing-04-1792164897820",
+      "exam_id": "exam-tka-bing-04",
+      "exam_title": "TKA English Literacy & Analytical Reading SMP 2026",
+      "subject_name": "Bahasa Inggris SMP",
+      "participant_id": "part-1792164871649",
+      "participant_name": "Ahmad Fauzab Pratama",
+      "exam_number": "2026-001",
+      "class_name": "IX (Reguler)",
+      "total_correct": 0,
+      "total_wrong": 0,
+      "total_empty": 5,
+      "total_questions": 5,
+      "final_score": 0,
+      "passing_status": "TIDAK_LULUS",
+      "violations_count": 0,
+      "completed_at": "2026-10-16T15:34:57.820Z",
+      "detail_answers": {
+        "q-smp-bing-1": null,
+        "q-smp-bing-2": null,
+        "q-smp-bing-3": null,
+        "q-smp-bing-4": null,
+        "q-smp-bing-5": null
+      }
+    }
+  ],
+  "sessions": {
+    "part-002_exam-tka-bing-04": {
+      "session_id": "ses-part-002-exam-tka-bing-04-1792152544577",
+      "participant_id": "part-002",
+      "exam_id": "exam-tka-bing-04",
+      "start_time": "2026-10-16T12:09:04.577Z",
+      "end_time": "2026-10-16T12:49:04.577Z",
+      "total_duration_seconds": 2400,
+      "remaining_seconds": 1875,
+      "is_completed": false,
+      "violations_count": 0,
+      "violation_logs": [],
+      "answers": {
+        "q-smp-bing-1": {
+          "question_id": "q-smp-bing-1",
+          "question_type": "PG_SEDERHANA",
+          "selected_option": "A",
+          "is_doubtful": false,
+          "saved_at": "2026-10-16T12:10:19.646Z"
+        },
+        "q-smp-bing-2": {
+          "question_id": "q-smp-bing-2",
+          "question_type": "PG_KOMPLEKS",
+          "selected_option": null,
+          "selected_complex_options": [
+            "A",
+            "B"
+          ],
+          "is_doubtful": false,
+          "saved_at": "2026-10-16T12:12:37.242Z"
+        },
+        "q-smp-bing-3": {
+          "question_id": "q-smp-bing-3",
+          "question_type": "PG_KATEGORI",
+          "selected_option": null,
+          "category_answers": {
+            "cat-eng-1": "BENAR",
+            "cat-eng-2": "SALAH",
+            "cat-eng-3": "BENAR"
+          },
+          "is_doubtful": false,
+          "saved_at": "2026-10-16T12:16:17.474Z"
+        }
+      },
+      "question_order": [
+        "q-smp-bing-1",
+        "q-smp-bing-2",
+        "q-smp-bing-3",
+        "q-smp-bing-4",
+        "q-smp-bing-5"
+      ]
+    },
+    "part-1792164871649_exam-tka-bing-04": {
+      "session_id": "ses-part-1792164871649-exam-tka-bing-04-1792164875713",
+      "participant_id": "part-1792164871649",
+      "exam_id": "exam-tka-bing-04",
+      "start_time": "2026-10-16T15:34:35.713Z",
+      "end_time": "2026-10-16T16:14:35.713Z",
+      "total_duration_seconds": 2400,
+      "remaining_seconds": 2385,
+      "is_completed": false,
+      "violations_count": 0,
+      "violation_logs": [],
+      "answers": {},
+      "question_order": [
+        "q-smp-bing-1",
+        "q-smp-bing-2",
+        "q-smp-bing-3",
+        "q-smp-bing-4",
+        "q-smp-bing-5"
+      ]
+    }
+  },
+  "violations": [],
+  "accounts": null,
+  "scheduleSessions": null
+}
