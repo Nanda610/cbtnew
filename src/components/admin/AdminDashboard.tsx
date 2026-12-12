@@ -105,6 +105,7 @@ import { BloggerEmbedGuideModal } from './BloggerEmbedGuideModal.tsx';
 import { SupabaseSyncModal } from './SupabaseSyncModal.tsx';
 import { AiQuestionStudioColumn, GeneratedAiQuestionData } from './AiQuestionStudioColumn.tsx';
 import { SmartTkaGeneratorModal } from './SmartTkaGeneratorModal.tsx';
+import { ManualScoreModal } from './ManualScoreModal.tsx';
 import { PWAOfflineControl } from '@/src/components/cbt/PWAOfflineControl.tsx';
 import { isOfflineModeEnabled, gradeEssayOfflineClient } from '@/src/lib/offlineEngine.ts';
 import { ALL_SMP_GENERAL_EXAMS } from '@/src/lib/defaultTkaQuestions.ts';
@@ -274,6 +275,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [resultsTabMode, setResultsTabMode] = useState<'REKAP' | 'KOREKSI_OTOMATIS' | 'ITEM_ANALYSIS'>('REKAP');
   const [selectedAnalysisExamId, setSelectedAnalysisExamId] = useState<string>(exams[0]?.id || '');
   const [selectedReviewResult, setSelectedReviewResult] = useState<ExamResult | null>(null);
+  const [manualScoreResult, setManualScoreResult] = useState<ExamResult | null>(null);
   const [selectedReviewResultId, setSelectedReviewResultId] = useState<string>(results[0]?.id || '');
   const [isAiGrading, setIsAiGrading] = useState<boolean>(false);
   const [aiGradingModal, setAiGradingModal] = useState<{
@@ -1127,6 +1129,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         showToast(`${ids.length} rekap nilai berhasil dihapus.`);
       },
     });
+  };
+
+  const handleSaveManualScore = (updated: ExamResult) => {
+    const updatedResults = results.map((item) => (resultKey(item) === resultKey(updated) ? updated : item));
+    onUpdateResults?.(updatedResults);
+    saveExamResults(updatedResults);
+    setManualScoreResult(null);
+    showToast(`Nilai manual ${updated.participant_name} tersimpan: ${updated.final_score}`);
   };
 
   const handleDeleteQuestion = (id: string) => {
@@ -4589,6 +4599,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   </td>
                                   <td className="py-3 px-3 font-mono font-black text-white text-sm">
                                     {r.final_score}
+                                    {r.score_source === 'MANUAL' && (
+                                      <span className="ml-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] text-amber-300">Manual</span>
+                                    )}
                                   </td>
                                   <td className="py-3 px-3">
                                     <span
@@ -4620,6 +4633,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                       >
                                         <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                                         <span>Koreksi &amp; Pembahasan</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setManualScoreResult(r)}
+                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-200 font-semibold text-[10px] transition cursor-pointer"
+                                        title="Koreksi dan beri nilai secara manual"
+                                      >
+                                        <Edit className="w-2.5 h-2.5" />
+                                        <span>Koreksi Manual</span>
                                       </button>
                                       <button
                                         type="button"
@@ -6701,6 +6723,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       />
 
       {/* Modal: Halaman Koreksi Otomatis & Pembahasan Soal Ujian */}
+      {manualScoreResult && (
+        <ManualScoreModal
+          result={manualScoreResult}
+          questions={questions}
+          exam={exams.find((exam) => exam.id === manualScoreResult.exam_id)}
+          onClose={() => setManualScoreResult(null)}
+          onSave={handleSaveManualScore}
+        />
+      )}
+
       {selectedReviewResult && (
         <AutoCorrectionExamReviewModal
           result={selectedReviewResult}

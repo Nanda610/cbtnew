@@ -403,6 +403,10 @@ export interface ExamResult {
   detail_answers: Record<string, any>;
   essay_responses?: Record<string, { question_text: string; student_essay: string; rubric: string }>;
   essay_ai_feedback?: Record<string, EssayAIEvaluation>;
+  score_source?: 'AUTO' | 'MANUAL';
+  manual_note?: string;
+  manual_corrected_at?: string;
+  manual_item_status?: Record<string, 'BENAR' | 'SALAH' | 'KOSONG'>;
 }
 
 export interface DatabaseBackup {
