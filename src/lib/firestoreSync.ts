@@ -634,6 +634,14 @@ export async function syncQuestionsToCloud(questions: Question[]): Promise<void>
   }
 }
 
+export async function syncResultsToCloud(results: ExamResult[]): Promise<void> {
+  try {
+    await writeSharedDoc(SHARED_DOCS.results, results);
+  } catch (e) {
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_results');
+  }
+}
+
 export async function syncResultToCloud(result: ExamResult): Promise<void> {
   try {
     const current = (await readSharedDoc<ExamResult[]>(SHARED_DOCS.results)) || [];

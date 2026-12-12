@@ -311,6 +311,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   );
   const [bankQuestionClassFilter, setBankQuestionClassFilter] = useState<string>('ALL');
   const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>([]);
+  const [selectedResultIds, setSelectedResultIds] = useState<string[]>([]);
   const [includeAllClassQuestionsInTab, setIncludeAllClassQuestionsInTab] = useState<boolean>(false);
   const [examClassFilter, setExamClassFilter] = useState<'ALL' | 'Kelas 7' | 'Kelas 8' | 'Kelas 9' | 'SHARED'>('ALL');
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
@@ -1099,6 +1100,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setSelectedQuestionIds((prev) => prev.filter((id) => !selected.has(id)));
         setQuestionPage(1);
         showToast(`${idsToDelete.length} soal terpilih berhasil dihapus.`);
+      },
+    });
+  };
+
+  const resultKey = (result: ExamResult) => result.id || `${result.participant_id}_${result.exam_id}`;
+
+  const handleDeleteResults = (ids: string[], label: string) => {
+    if (ids.length === 0) {
+      showToast('Pilih rekap nilai yang ingin dihapus.');
+      return;
+    }
+    setConfirmModal({
+      isOpen: true,
+      title: 'Hapus Rekap Nilai',
+      message: `${label} akan dihapus dari rekap nilai dan sinkronisasi. Tindakan ini tidak dapat dibatalkan.`,
+      confirmText: 'Ya, Hapus',
+      confirmStyle: 'danger',
+      onConfirm: () => {
+        const selected = new Set(ids);
+        const updated = results.filter((result) => !selected.has(resultKey(result)));
+        onUpdateResults?.(updated);
+        saveExamResults(updated);
+        setSelectedResultIds((prev) => prev.filter((id) => !selected.has(id)));
+        setResultsPage(1);
+        showToast(`${ids.length} rekap nilai berhasil dihapus.`);
       },
     });
   };
@@ -4446,7 +4472,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteResults(selectedResultIds, `${selectedResultIds.length} rekap nilai terpilih`)}
+                    disabled={selectedResultIds.length === 0}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-semibold cursor-pointer disabled:cursor-not-allowed shadow"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Hapus Terpilih ({selectedResultIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteResults(results.map(resultKey), `Semua ${results.length} rekap nilai`)}
+                    disabled={results.length === 0}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 disabled:text-slate-500 disabled:border-slate-700 text-xs font-semibold cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Hapus Semua
+                  </button>
                   <button
                     onClick={handleExportResultsExcel}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer shadow"
@@ -4475,6 +4519,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <table className="w-full text-left text-xs">
                         <thead className="bg-slate-950 text-slate-400 border-b border-slate-800">
                           <tr>
+                            <th className="py-3 px-3 w-10 text-center">
+                              <input
+                                type="checkbox"
+                                checked={paginatedResults.length > 0 && paginatedResults.every((result) => selectedResultIds.includes(resultKey(result)))}
+                                onChange={(event) => {
+                                  const pageIds = paginatedResults.map(resultKey);
+                                  setSelectedResultIds((prev) =>
+                                    event.target.checked
+                                      ? Array.from(new Set([...prev, ...pageIds]))
+                                      : prev.filter((id) => !pageIds.includes(id))
+                                  );
+                                }}
+                                className="rounded border-slate-600 bg-slate-900 text-rose-500 focus:ring-0"
+                              />
+                            </th>
                             <th className="py-3 px-3 w-12 text-center">No.</th>
                             <th className="py-3 px-3">No. Peserta</th>
                             <th className="py-3 px-3">Nama Siswa</th>
@@ -4483,13 +4542,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <th className="py-3 px-3">Skor Akhir</th>
                             <th className="py-3 px-3">Status</th>
                             <th className="py-3 px-3">Pelanggaran</th>
-                            <th className="py-3 px-3 text-right">Koreksi Otomatis</th>
+                            <th className="py-3 px-3 text-right">Aksi</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-800/60 bg-slate-900/40 text-slate-200">
                           {paginatedResults.length === 0 ? (
                             <tr>
-                              <td colSpan={9} className="py-8 text-center text-slate-500">
+                              <td colSpan={10} className="py-8 text-center text-slate-500">
                                 Belum ada hasil ujian yang diselesaikan.
                               </td>
                             </tr>
@@ -4504,7 +4563,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 'Analisis masalah menggunakan perbandingan kuadrat dan pembuktian logis.';
 
                               return (
-                                <tr key={r.id} className="hover:bg-slate-800/30">
+                                <tr key={resultKey(r)} className="hover:bg-slate-800/30">
+                                  <td className="py-3 px-3 text-center">
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedResultIds.includes(resultKey(r))}
+                                      onChange={() => {
+                                        const id = resultKey(r);
+                                        setSelectedResultIds((prev) =>
+                                          prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+                                        );
+                                      }}
+                                      className="rounded border-slate-600 bg-slate-900 text-rose-500 focus:ring-0"
+                                    />
+                                  </td>
                                   <td className="py-3 px-3 text-center font-mono font-medium text-slate-400">
                                     {resultsStartIndex + index + 1}
                                   </td>
@@ -4548,6 +4620,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                       >
                                         <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                                         <span>Koreksi &amp; Pembahasan</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteResults([resultKey(r)], `Rekap ${r.participant_name}`)}
+                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 font-semibold text-[10px] transition cursor-pointer"
+                                        title="Hapus rekap nilai ini"
+                                      >
+                                        <Trash2 className="w-2.5 h-2.5" />
+                                        <span>Hapus</span>
                                       </button>
                                       {essayQ && (
                                         <button

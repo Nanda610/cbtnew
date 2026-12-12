@@ -45,6 +45,7 @@ import {
   syncParticipantsToCloud,
   syncQuestionsToCloud,
   syncResultToCloud,
+  syncResultsToCloud,
   syncScheduleSessionsToCloud,
   syncAccountsToCloud,
   broadcastProctorActionToCloud,
@@ -1328,6 +1329,10 @@ export async function persistResultToFirestore(result: ExamResult): Promise<void
   await upsertSupabaseDocument('results', cleanFirestoreData(getExamResults())).catch(() => {});
 }
 
+export async function persistResultsToFirestore(results: ExamResult[]): Promise<void> {
+  await syncResultsToCloud(results);
+}
+
 export async function persistSessionToFirestore(session: ExamSession): Promise<void> {
   await syncSessionToCloud(session);
 }
@@ -2060,7 +2065,9 @@ export function getExamResults(): ExamResult[] {
 export function saveExamResults(results: ExamResult[]): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
+  markAdminRevision('results');
   notifyDataChanged('results');
+  persistResultsToFirestore(results).catch(() => {});
 }
 
 export function addExamResult(result: ExamResult): void {
