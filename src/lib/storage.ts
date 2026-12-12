@@ -72,6 +72,8 @@ const LEGACY_PARTICIPANTS_KEYS = [
   'cbt_smp_tka_participants_vault_backup_v1',
 ];
 const QUESTIONS_KEY = 'cbt_smp_tka_questions_v3';
+const QUESTION_BACKUP_KEY = 'cbt_questions_permanent_backup_v1';
+const QUESTION_TOMBSTONES_KEY = 'cbt_question_tombstones_v1';
 const DELETED_QUESTIONS_KEY = 'cbt_smp_tka_deleted_questions_v1';
 const SESSIONS_KEY = 'cbt_smp_tka_sessions_v3';
 const RESULTS_KEY = 'cbt_smp_tka_exam_results_v3';
@@ -984,8 +986,10 @@ export function initOnlineRealtimeSync(): void {
           saveParticipantsLocalOnly(data.participants);
           hasChanges = true;
         }
-        if (Array.isArray(data.questions) && shouldApplyRemoteUpdate('questions', data.revisions?.questions || 0, QUESTIONS_KEY)) {
-          localStorage.setItem(QUESTIONS_KEY, JSON.stringify(dedupeQuestions(data.questions)));
+        if (Array.isArray(data.questions)) {
+          const mergedQuestions = mergeQuestionBanks(getQuestions(), data.questions);
+          localStorage.setItem(QUESTIONS_KEY, JSON.stringify(mergedQuestions));
+          localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(mergedQuestions));
           hasChanges = true;
         }
         if (Array.isArray(data.accounts) && shouldApplyRemoteUpdate('accounts', data.revisions?.accounts || 0, ACCOUNTS_KEY)) {
@@ -1129,7 +1133,9 @@ export function initOnlineRealtimeSync(): void {
             break;
           case 'questions':
             if (Array.isArray(data)) {
-              localStorage.setItem(QUESTIONS_KEY, JSON.stringify(data));
+              const mergedQuestions = mergeQuestionBanks(getQuestions(), data);
+              localStorage.setItem(QUESTIONS_KEY, JSON.stringify(mergedQuestions));
+              localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(mergedQuestions));
               notifyDataChanged('questions');
             }
             break;
@@ -1958,12 +1964,18 @@ export async function recoverAllMissingParticipants(): Promise<Participant[]> {
 
 export function getQuestions(): Question[] {
   if (typeof window === 'undefined') return INITIAL_QUESTIONS;
-  const saved = localStorage.getItem(QUESTIONS_KEY);
-  if (!saved) {
+  const saved = readQuestionArray(QUESTIONS_KEY);
+  const backup = readQuestionArray(QUESTION_BACKUP_KEY);
+  if (saved.length === 0 && backup.length === 0) {
     return INITIAL_QUESTIONS;
   }
   try {
-    return dedupeQuestions(JSON.parse(saved) as Question[]);
+    const merged = mergeQuestionBanks(saved, backup);
+    if (JSON.stringify(merged) !== JSON.stringify(saved)) {
+      localStorage.setItem(QUESTIONS_KEY, JSON.stringify(merged));
+      localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(merged));
+    }
+    return merged;
   } catch {
     return INITIAL_QUESTIONS;
   }
@@ -1976,6 +1988,52 @@ export function questionFingerprint(question: Pick<Question, 'exam_id' | 'questi
     .trim()
     .toLowerCase();
   return `${question.exam_id || ''}::${text}`;
+}
+
+function readQuestionArray(key: string): Question[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function getQuestionTombstones(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(QUESTION_TOMBSTONES_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function tombstoneQuestionIds(ids: string[]): void {
+  if (typeof window === 'undefined' || ids.length === 0) return;
+  const next = Array.from(new Set([...getQuestionTombstones(), ...ids.filter(Boolean)]));
+  localStorage.setItem(QUESTION_TOMBSTONES_KEY, JSON.stringify(next));
+}
+
+export function clearQuestionTombstones(ids: string[]): void {
+  if (typeof window === 'undefined' || ids.length === 0) return;
+  const selected = new Set(ids);
+  localStorage.setItem(
+    QUESTION_TOMBSTONES_KEY,
+    JSON.stringify(getQuestionTombstones().filter((id) => !selected.has(id)))
+  );
+}
+
+export function mergeQuestionBanks(...groups: Question[][]): Question[] {
+  const deleted = new Set(getQuestionTombstones());
+  const byId = new Map<string, Question>();
+  groups.flat().forEach((question, index) => {
+    if (!question) return;
+    const id = question.id || `q_saved_${index}_${question.exam_id || 'bank'}`;
+    if (deleted.has(id)) return;
+    byId.set(id, { ...byId.get(id), ...question, id });
+  });
+  return Array.from(byId.values());
 }
 
 export function dedupeQuestions(questions: Question[]): Question[] {
@@ -2016,6 +2074,7 @@ function saveDeletedQuestions(items: DeletedQuestionArchiveItem[]): void {
 
 export function archiveDeletedQuestions(items: Question[]): void {
   if (typeof window === 'undefined' || items.length === 0) return;
+  tombstoneQuestionIds(items.map((question) => question.id));
   const archived = items.map((question) => ({
     archive_id: `del_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     deleted_at: new Date().toISOString(),
@@ -2028,14 +2087,16 @@ export function removeDeletedQuestions(archiveIds: string[]): Question[] {
   const selected = new Set(archiveIds);
   const current = getDeletedQuestions();
   const removed = current.filter((item) => selected.has(item.archive_id)).map((item) => item.question);
+  clearQuestionTombstones(removed.map((question) => question.id));
   saveDeletedQuestions(current.filter((item) => !selected.has(item.archive_id)));
   return removed;
 }
 
 export function saveQuestions(questions: Question[]): void {
   if (typeof window === 'undefined') return;
-  const uniqueQuestions = dedupeQuestions(questions);
+  const uniqueQuestions = mergeQuestionBanks(questions);
   localStorage.setItem(QUESTIONS_KEY, JSON.stringify(uniqueQuestions));
+  localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(uniqueQuestions));
   markAdminRevision('questions');
   notifyDataChanged('questions');
 

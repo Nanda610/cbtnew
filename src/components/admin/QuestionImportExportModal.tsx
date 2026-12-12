@@ -127,6 +127,7 @@ export const QuestionImportExportModal: React.FC<QuestionImportExportModalProps>
     const normalizedDefaultClasses = normalizeTargetClasses(targetClasses);
     const finalQuestions = parseResult.validQuestions.map((q, idx) => ({
       ...q,
+      id: q.id || `import_${targetExam}_${Date.now()}_${idx}`,
       exam_id: targetExam,
       target_classes: q.target_classes ? normalizeTargetClasses(q.target_classes) : normalizedDefaultClasses,
       question_number: importMode === 'append' ? examQuestionsCount + idx + 1 : idx + 1,

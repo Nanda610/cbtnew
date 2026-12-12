@@ -312,28 +312,6 @@ export function startFirestoreRealtimeSync(): () => void {
     );
     activeUnsubscribers.push(unsubActions);
 
-    // 7. QUESTIONS LISTENER (collection: questions)
-    const unsubQuestions = onSnapshot(
-      collection(db, 'questions'),
-      (colSnap) => {
-        isCloudOnline = true;
-        if (!colSnap.empty) {
-          const remoteQuestions: Question[] = [];
-          colSnap.forEach((doc) => {
-            remoteQuestions.push(doc.data() as Question);
-          });
-          if (remoteQuestions.length > 0) {
-            localStorage.setItem(QUESTIONS_KEY, JSON.stringify(remoteQuestions));
-            notifyLocalChange('firestore_questions');
-          }
-        }
-      },
-      (error) => {
-        handleFirestoreError(error, OperationType.LIST, 'questions');
-      }
-    );
-    activeUnsubscribers.push(unsubQuestions);
-
     // 8. USER ACCOUNTS LISTENER (collection: user_accounts)
     const unsubAccounts = onSnapshot(
       collection(db, 'user_accounts'),
@@ -515,9 +493,32 @@ function startSharedDocumentSync(): Unsubscribe[] {
       isCloudOnline = true;
       if (Array.isArray(payload)) applyJson(PARTICIPANTS_KEY, payload, 'firestore_participants', 'participants', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.questions, (payload, updatedAt) => {
+    listenSharedDoc(SHARED_DOCS.questions, (payload) => {
       isCloudOnline = true;
-      if (Array.isArray(payload)) applyJson(QUESTIONS_KEY, payload, 'firestore_questions', 'questions', updatedAt);
+      if (!Array.isArray(payload)) return;
+      let localQuestions: Question[] = [];
+      let tombstones = new Set<string>();
+      try {
+        localQuestions = JSON.parse(localStorage.getItem(QUESTIONS_KEY) || '[]');
+        tombstones = new Set(JSON.parse(localStorage.getItem('cbt_question_tombstones_v1') || '[]'));
+      } catch {}
+      const byId = new Map<string, Question>();
+      [...localQuestions, ...payload].forEach((question, index) => {
+        if (!question) return;
+        const id = question.id || `q_cloud_${index}`;
+        if (tombstones.has(id)) return;
+        byId.set(id, { ...byId.get(id), ...question, id });
+      });
+      const merged = Array.from(byId.values());
+      if (JSON.stringify(merged) !== JSON.stringify(localQuestions)) {
+        localStorage.setItem(QUESTIONS_KEY, JSON.stringify(merged));
+        localStorage.setItem('cbt_questions_permanent_backup_v1', JSON.stringify(merged));
+        notifyLocalChange('firestore_questions');
+      }
+      const remoteIds = new Set(payload.map((question) => question?.id));
+      if (merged.some((question) => question.id && !remoteIds.has(question.id))) {
+        void syncQuestionsToCloud(merged);
+      }
     }),
     listenSharedDoc(SHARED_DOCS.deletedQuestions, (payload, updatedAt) => {
       isCloudOnline = true;

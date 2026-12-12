@@ -1445,6 +1445,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   ) => {
     let updatedQuestions: Question[];
     if (mode === 'replace') {
+      const removedQuestions = questions.filter(
+        (question) => question.exam_id === targetExamId && !newQuestions.some((item) => item.id === question.id)
+      );
+      archiveDeletedQuestions(removedQuestions);
       const otherQuestions = questions.filter((q) => q.exam_id !== targetExamId);
       updatedQuestions = [...otherQuestions, ...newQuestions];
     } else {
