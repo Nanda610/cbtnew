@@ -489,6 +489,16 @@ function startSharedDocumentSync(): Unsubscribe[] {
     listenSharedDoc(SHARED_DOCS.questions, (payload, updatedAt, meta) => {
       isCloudOnline = true;
       const savedAt = Number(localStorage.getItem('cbt_questions_saved_at') || 0);
+      const resetAt = 1797116400000;
+      if (Number(updatedAt || 0) <= resetAt) {
+        if (savedAt <= resetAt) {
+          localStorage.setItem(QUESTIONS_KEY, '[]');
+          localStorage.setItem('cbt_questions_permanent_backup_v1', '[]');
+          localStorage.setItem('cbt_questions_cleared_at', String(resetAt));
+          notifyLocalChange('firestore_questions');
+        }
+        return;
+      }
       if (meta?.cleared && Number(updatedAt || 0) >= savedAt) {
         localStorage.setItem(QUESTIONS_KEY, '[]');
         localStorage.setItem('cbt_questions_permanent_backup_v1', '[]');

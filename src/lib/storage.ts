@@ -74,6 +74,7 @@ const LEGACY_PARTICIPANTS_KEYS = [
 const QUESTIONS_KEY = 'cbt_smp_tka_questions_v3';
 const QUESTION_BACKUP_KEY = 'cbt_questions_permanent_backup_v1';
 const QUESTION_TOMBSTONES_KEY = 'cbt_question_tombstones_v1';
+const QUESTION_BANK_RESET_AT = 1797116400000;
 const DELETED_QUESTIONS_KEY = 'cbt_smp_tka_deleted_questions_v1';
 const SESSIONS_KEY = 'cbt_smp_tka_sessions_v3';
 const RESULTS_KEY = 'cbt_smp_tka_exam_results_v3';
@@ -1966,6 +1967,13 @@ export function getQuestions(): Question[] {
   if (typeof window === 'undefined') return [];
   const clearedAt = Number(localStorage.getItem('cbt_questions_cleared_at') || 0);
   const savedAt = Number(localStorage.getItem('cbt_questions_saved_at') || 0);
+  if (!savedAt || savedAt <= QUESTION_BANK_RESET_AT) {
+    localStorage.setItem(QUESTIONS_KEY, '[]');
+    localStorage.setItem(QUESTION_BACKUP_KEY, '[]');
+    localStorage.setItem(DELETED_QUESTIONS_KEY, '[]');
+    localStorage.setItem('cbt_questions_cleared_at', String(QUESTION_BANK_RESET_AT));
+    return [];
+  }
   if (clearedAt && clearedAt >= savedAt) return [];
   const saved = readQuestionArray(QUESTIONS_KEY);
   const backup = readQuestionArray(QUESTION_BACKUP_KEY);
