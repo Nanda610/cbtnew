@@ -13,6 +13,7 @@ const DOC = {
   feeds: 'cbt_feeds',
   violations: 'cbt_violations',
   actions: 'cbt_actions',
+  deletedQuestions: 'cbt_deleted_questions',
 } as const;
 
 function ref(id: string) {

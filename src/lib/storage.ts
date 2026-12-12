@@ -44,6 +44,7 @@ import {
   syncExamsToCloud,
   syncParticipantsToCloud,
   syncQuestionsToCloud,
+  syncDeletedQuestionsToCloud,
   syncResultToCloud,
   syncResultsToCloud,
   syncScheduleSessionsToCloud,
@@ -71,6 +72,7 @@ const LEGACY_PARTICIPANTS_KEYS = [
   'cbt_smp_tka_participants_vault_backup_v1',
 ];
 const QUESTIONS_KEY = 'cbt_smp_tka_questions_v3';
+const DELETED_QUESTIONS_KEY = 'cbt_smp_tka_deleted_questions_v1';
 const SESSIONS_KEY = 'cbt_smp_tka_sessions_v3';
 const RESULTS_KEY = 'cbt_smp_tka_exam_results_v3';
 const MONITORING_FEEDS_KEY = 'cbt_smp_tka_monitoring_feeds_v1';
@@ -1987,6 +1989,47 @@ export function dedupeQuestions(questions: Question[]): Question[] {
     unique.push(question);
   }
   return unique;
+}
+
+export interface DeletedQuestionArchiveItem {
+  archive_id: string;
+  deleted_at: string;
+  question: Question;
+}
+
+export function getDeletedQuestions(): DeletedQuestionArchiveItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(DELETED_QUESTIONS_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDeletedQuestions(items: DeletedQuestionArchiveItem[]): void {
+  localStorage.setItem(DELETED_QUESTIONS_KEY, JSON.stringify(items.slice(0, 300)));
+  markAdminRevision('deleted_questions');
+  notifyDataChanged('deleted_questions');
+  syncDeletedQuestionsToCloud(items.slice(0, 300)).catch(() => {});
+}
+
+export function archiveDeletedQuestions(items: Question[]): void {
+  if (typeof window === 'undefined' || items.length === 0) return;
+  const archived = items.map((question) => ({
+    archive_id: `del_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    deleted_at: new Date().toISOString(),
+    question,
+  }));
+  saveDeletedQuestions([...archived, ...getDeletedQuestions()]);
+}
+
+export function removeDeletedQuestions(archiveIds: string[]): Question[] {
+  const selected = new Set(archiveIds);
+  const current = getDeletedQuestions();
+  const removed = current.filter((item) => selected.has(item.archive_id)).map((item) => item.question);
+  saveDeletedQuestions(current.filter((item) => !selected.has(item.archive_id)));
+  return removed;
 }
 
 export function saveQuestions(questions: Question[]): void {

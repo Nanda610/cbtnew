@@ -117,6 +117,9 @@ import {
   markParticipantDeleted,
   recoverAllMissingParticipants,
   saveQuestions,
+  getDeletedQuestions,
+  archiveDeletedQuestions,
+  removeDeletedQuestions,
   dedupeQuestions,
   questionFingerprint,
   persistQuestionsToFirestore,
@@ -313,6 +316,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   );
   const [bankQuestionClassFilter, setBankQuestionClassFilter] = useState<string>('ALL');
   const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>([]);
+  const [deletedQuestionArchive, setDeletedQuestionArchive] = useState(getDeletedQuestions());
+  const [showDeletedQuestionHistory, setShowDeletedQuestionHistory] = useState(false);
+  const [selectedArchiveIds, setSelectedArchiveIds] = useState<string[]>([]);
   const [selectedResultIds, setSelectedResultIds] = useState<string[]>([]);
   const [includeAllClassQuestionsInTab, setIncludeAllClassQuestionsInTab] = useState<boolean>(false);
   const [examClassFilter, setExamClassFilter] = useState<'ALL' | 'Kelas 7' | 'Kelas 8' | 'Kelas 9' | 'SHARED'>('ALL');
@@ -1076,6 +1082,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setIsQuestionModalOpen(false);
   };
 
+  React.useEffect(() => {
+    const refreshArchive = () => setDeletedQuestionArchive(getDeletedQuestions());
+    window.addEventListener('cbt:datachanged', refreshArchive);
+    return () => window.removeEventListener('cbt:datachanged', refreshArchive);
+  }, []);
+
+  const moveQuestionsToHistory = (ids: string[]) => {
+    const selected = new Set(ids);
+    const removed = questions.filter((question) => selected.has(question.id));
+    archiveDeletedQuestions(removed);
+    const updated = questions.filter((question) => !selected.has(question.id));
+    onUpdateQuestions(updated);
+    saveQuestions(updated);
+    setDeletedQuestionArchive(getDeletedQuestions());
+    setSelectedQuestionIds((prev) => prev.filter((id) => !selected.has(id)));
+    setQuestionPage(1);
+  };
+
+  const restoreArchivedQuestions = (archiveIds: string[]) => {
+    const restored = removeDeletedQuestions(archiveIds);
+    if (restored.length === 0) return;
+    const updated = dedupeQuestions([...questions, ...restored]);
+    onUpdateQuestions(updated);
+    saveQuestions(updated);
+    setDeletedQuestionArchive(getDeletedQuestions());
+    setSelectedArchiveIds((prev) => prev.filter((id) => !archiveIds.includes(id)));
+    showToast(`${restored.length} soal dikembalikan ke bank soal.`);
+  };
+
+  const purgeArchivedQuestions = (archiveIds: string[]) => {
+    removeDeletedQuestions(archiveIds);
+    setDeletedQuestionArchive(getDeletedQuestions());
+    setSelectedArchiveIds((prev) => prev.filter((id) => !archiveIds.includes(id)));
+    showToast(`${archiveIds.length} riwayat soal dihapus permanen.`);
+  };
+
   const toggleQuestionSelection = (id: string) => {
     setSelectedQuestionIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -1091,17 +1133,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setConfirmModal({
       isOpen: true,
       title: 'Hapus Soal Terpilih',
-      message: `${idsToDelete.length} soal yang dicentang akan dihapus dari bank soal dan sinkronisasi. Tindakan ini tidak dapat dibatalkan.`,
+      message: `${idsToDelete.length} soal yang dicentang akan dipindahkan ke riwayat soal terhapus. Soal masih dapat dikembalikan dari riwayat.`,
       confirmText: 'Ya, Hapus Terpilih',
       confirmStyle: 'danger',
       onConfirm: () => {
-        const selected = new Set(idsToDelete);
-        const updated = questions.filter((question) => !selected.has(question.id));
-        onUpdateQuestions(updated);
-        saveQuestions(updated);
-        setSelectedQuestionIds((prev) => prev.filter((id) => !selected.has(id)));
-        setQuestionPage(1);
-        showToast(`${idsToDelete.length} soal terpilih berhasil dihapus.`);
+        moveQuestionsToHistory(idsToDelete);
+        showToast(`${idsToDelete.length} soal dipindahkan ke riwayat terhapus.`);
       },
     });
   };
@@ -1143,14 +1180,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setConfirmModal({
       isOpen: true,
       title: 'Hapus Soal',
-      message: 'Apakah Anda yakin ingin menghapus soal ini dari bank soal?',
+      message: 'Soal ini akan dipindahkan ke riwayat soal terhapus dan masih dapat dikembalikan.',
       confirmText: 'Ya, Hapus',
       confirmStyle: 'danger',
       onConfirm: () => {
-        const updated = questions.filter((q) => q.id !== id);
-        onUpdateQuestions(updated);
-        saveQuestions(updated);
-        showToast('Soal berhasil dihapus.');
+        moveQuestionsToHistory([id]);
+        showToast('Soal dipindahkan ke riwayat terhapus.');
       },
     });
   };
@@ -3850,6 +3885,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                     <button
                       type="button"
+                      onClick={() => setShowDeletedQuestionHistory((open) => !open)}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Riwayat Terhapus ({deletedQuestionArchive.length})</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => handleDeleteSelectedQuestions(filteredBankQuestions.map((question) => question.id))}
                       className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold cursor-pointer shadow transition"
                       title="Hapus soal yang sudah dicentang. Jika belum ada centang, semua soal yang sedang tampil akan dipilih untuk dihapus."
@@ -4076,6 +4119,70 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </button>
                   </div>
                 </div>
+
+                {showDeletedQuestionHistory && (
+                  <div className="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h4 className="text-sm font-bold text-white">Riwayat Penginputan Soal Terhapus</h4>
+                        <p className="text-[11px] text-slate-400">Soal yang dihapus tetap tersimpan di sini sampai dikembalikan atau dihapus permanen.</p>
+                      </div>
+                      <div className="flex gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          disabled={selectedArchiveIds.length === 0}
+                          onClick={() => restoreArchivedQuestions(selectedArchiveIds)}
+                          className="px-3 py-1.5 rounded-xl bg-emerald-600 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold"
+                        >
+                          Kembalikan terpilih
+                        </button>
+                        <button
+                          type="button"
+                          disabled={selectedArchiveIds.length === 0}
+                          onClick={() => purgeArchivedQuestions(selectedArchiveIds)}
+                          className="px-3 py-1.5 rounded-xl bg-rose-600 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold"
+                        >
+                          Hapus permanen terpilih
+                        </button>
+                      </div>
+                    </div>
+                    {deletedQuestionArchive.length === 0 ? (
+                      <p className="text-xs text-slate-500">Belum ada soal terhapus.</p>
+                    ) : (
+                      <div className="max-h-80 overflow-y-auto space-y-2">
+                        {deletedQuestionArchive.map((item) => {
+                          const examName = exams.find((exam) => exam.id === item.question.exam_id)?.subject_name || item.question.exam_id;
+                          return (
+                            <div key={item.archive_id} className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                              <input
+                                type="checkbox"
+                                checked={selectedArchiveIds.includes(item.archive_id)}
+                                onChange={() =>
+                                  setSelectedArchiveIds((prev) =>
+                                    prev.includes(item.archive_id)
+                                      ? prev.filter((id) => id !== item.archive_id)
+                                      : [...prev, item.archive_id]
+                                  )
+                                }
+                                className="mt-1 rounded border-slate-600 bg-slate-900 text-amber-500"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs font-semibold text-slate-200 line-clamp-2">{item.question.question_text.replace(/<[^>]*>/g, ' ')}</p>
+                                <p className="mt-1 text-[10px] text-slate-500">
+                                  {examName} • dihapus {new Date(item.deleted_at).toLocaleString('id-ID')}
+                                </p>
+                              </div>
+                              <div className="flex gap-1">
+                                <button type="button" onClick={() => restoreArchivedQuestions([item.archive_id])} className="rounded-lg bg-emerald-600/20 px-2 py-1 text-[10px] font-bold text-emerald-300">Kembalikan</button>
+                                <button type="button" onClick={() => purgeArchivedQuestions([item.archive_id])} className="rounded-lg bg-rose-600/20 px-2 py-1 text-[10px] font-bold text-rose-300">Hapus</button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Questions List */}
                 <div className="space-y-3">

@@ -43,6 +43,7 @@ const SETTINGS_KEY = 'cbt_smp_tka_institution_settings_v3';
 const EXAMS_KEY = 'cbt_smp_tka_exams_v3';
 const PARTICIPANTS_KEY = 'cbt_smp_tka_participants_v3';
 const QUESTIONS_KEY = 'cbt_smp_tka_questions_v3';
+const DELETED_QUESTIONS_KEY = 'cbt_smp_tka_deleted_questions_v1';
 const RESULTS_KEY = 'cbt_smp_tka_exam_results_v3';
 const SCHEDULE_SESSIONS_KEY = 'cbt_smp_tka_schedule_sessions_v1';
 const ACCOUNTS_KEY = 'cbt_smp_tka_user_accounts_v1';
@@ -518,6 +519,10 @@ function startSharedDocumentSync(): Unsubscribe[] {
       isCloudOnline = true;
       if (Array.isArray(payload)) applyJson(QUESTIONS_KEY, payload, 'firestore_questions', 'questions', updatedAt);
     }),
+    listenSharedDoc(SHARED_DOCS.deletedQuestions, (payload, updatedAt) => {
+      isCloudOnline = true;
+      if (Array.isArray(payload)) applyJson(DELETED_QUESTIONS_KEY, payload, 'firestore_deleted_questions', 'deleted_questions', updatedAt);
+    }),
     listenSharedDoc(SHARED_DOCS.results, (payload, updatedAt) => {
       isCloudOnline = true;
       if (Array.isArray(payload)) applyJson(RESULTS_KEY, payload, 'firestore_results', 'results', updatedAt);
@@ -623,6 +628,14 @@ export async function syncQuestionToCloud(question: Question): Promise<void> {
     await setDoc(doc(db, 'questions', question.id), sanitizePayload(question));
   } catch (e) {
     handleFirestoreError(e, OperationType.WRITE, `questions/${question.id}`);
+  }
+}
+
+export async function syncDeletedQuestionsToCloud(items: unknown[]): Promise<void> {
+  try {
+    await writeSharedDoc(SHARED_DOCS.deletedQuestions, items);
+  } catch (e) {
+    handleFirestoreError(e, OperationType.WRITE, 'test/cbt_deleted_questions');
   }
 }
 
