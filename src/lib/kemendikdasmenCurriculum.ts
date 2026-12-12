@@ -2091,7 +2091,7 @@ export function buildTkaTypeSchedule(
   count: number,
   allowedTypes?: TkaMultipleChoiceType[]
 ): TkaMultipleChoiceType[] {
-  const safeCount = Math.max(1, Math.min(40, Math.round(Number(count) || 1)));
+  const safeCount = Math.max(1, Math.round(Number(count) || 1));
   const uniqueTypes = (allowedTypes && allowedTypes.length > 0 ? allowedTypes : DEFAULT_TKA_TYPES).filter(
     (t, idx, arr) => DEFAULT_TKA_TYPES.includes(t) && arr.indexOf(t) === idx
   );

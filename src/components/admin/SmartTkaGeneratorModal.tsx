@@ -237,7 +237,7 @@ export const SmartTkaGeneratorModal: React.FC<SmartTkaGeneratorModalProps> = ({
       topic: topic.trim() || undefined,
       targetClasses: normalizedClasses,
       gradeLevel: toAiGradeLevelLabel(normalizedClasses),
-      questionCount: Math.max(1, Math.min(40, Math.round(questionCount) || 5)),
+      questionCount: Math.max(1, Math.round(questionCount) || 5),
       tkaTypes: selectedTkaTypes,
       cognitiveLevel: cognitiveMode,
       includeImage: imagePreference === 'required' ? true : imagePreference === 'none' ? false : 'auto',
@@ -261,7 +261,7 @@ export const SmartTkaGeneratorModal: React.FC<SmartTkaGeneratorModalProps> = ({
     if (e) e.preventDefault();
     if (!activeExam && !examId) return;
 
-    const safeCount = Math.max(1, Math.min(40, Math.round(Number(questionCount) || 5)));
+    const safeCount = Math.max(1, Math.round(Number(questionCount) || 5));
     setQuestionCount(safeCount);
     setIsGenerating(true);
     setErrorMessage('');
@@ -467,7 +467,7 @@ export const SmartTkaGeneratorModal: React.FC<SmartTkaGeneratorModalProps> = ({
                       max={40}
                       value={questionCount}
                       onChange={(e) =>
-                        setQuestionCount(Math.max(1, Math.min(40, Number(e.target.value) || 1)))
+                        setQuestionCount(Math.max(1, Number(e.target.value) || 1))
                       }
                       className="w-16 bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1 text-center text-xs font-extrabold text-white outline-none font-mono"
                     />

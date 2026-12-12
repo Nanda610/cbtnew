@@ -91,7 +91,7 @@ async function readChunkedPayload(id: string, count: number): Promise<unknown[]>
 
 export function listenSharedDoc(
   id: string,
-  onPayload: (payload: any, updatedAt?: number) => void
+  onPayload: (payload: any, updatedAt?: number, meta?: { cleared?: boolean }) => void
 ): Unsubscribe {
   return onSnapshot(
     ref(id),
@@ -100,10 +100,12 @@ export function listenSharedDoc(
       const data = snap.data();
       const updatedAt = Number(data.updatedAt || 0);
       if (data.chunked && Number(data.chunkCount) > 0) {
-        void readChunkedPayload(id, Number(data.chunkCount)).then((payload) => onPayload(payload, updatedAt));
+        void readChunkedPayload(id, Number(data.chunkCount)).then((payload) =>
+          onPayload(payload, updatedAt, { cleared: Boolean(data.cleared) })
+        );
         return;
       }
-      onPayload(data.payload, updatedAt);
+      onPayload(data.payload, updatedAt, { cleared: Boolean(data.cleared) });
     },
     (error) => {
       console.warn(`[CloudSync] ${id}:`, error);

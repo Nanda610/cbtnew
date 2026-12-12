@@ -565,7 +565,7 @@ export async function generateBatchAiQuestions(
     throw new Error('Nama mata pelajaran wajib disertakan.');
   }
 
-  const safeCount = Math.max(1, Math.min(40, Math.round(Number(questionCount) || 5)));
+  const safeCount = Math.max(1, Math.round(Number(questionCount) || 5));
   const normalizedClasses = normalizeTargetClasses(targetClasses);
 
   const relevanceCheck = checkTopicRelevance(subjectName, topic);

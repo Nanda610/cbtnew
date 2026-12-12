@@ -1963,11 +1963,14 @@ export async function recoverAllMissingParticipants(): Promise<Participant[]> {
 }
 
 export function getQuestions(): Question[] {
-  if (typeof window === 'undefined') return INITIAL_QUESTIONS;
+  if (typeof window === 'undefined') return [];
+  const clearedAt = Number(localStorage.getItem('cbt_questions_cleared_at') || 0);
+  const savedAt = Number(localStorage.getItem('cbt_questions_saved_at') || 0);
+  if (clearedAt && clearedAt >= savedAt) return [];
   const saved = readQuestionArray(QUESTIONS_KEY);
   const backup = readQuestionArray(QUESTION_BACKUP_KEY);
   if (saved.length === 0 && backup.length === 0) {
-    return INITIAL_QUESTIONS;
+    return [];
   }
   try {
     const merged = mergeQuestionBanks(saved, backup);
@@ -1977,7 +1980,7 @@ export function getQuestions(): Question[] {
     }
     return merged;
   } catch {
-    return INITIAL_QUESTIONS;
+    return [];
   }
 }
 
@@ -2066,10 +2069,10 @@ export function getDeletedQuestions(): DeletedQuestionArchiveItem[] {
 }
 
 function saveDeletedQuestions(items: DeletedQuestionArchiveItem[]): void {
-  localStorage.setItem(DELETED_QUESTIONS_KEY, JSON.stringify(items.slice(0, 300)));
+  localStorage.setItem(DELETED_QUESTIONS_KEY, JSON.stringify(items));
   markAdminRevision('deleted_questions');
   notifyDataChanged('deleted_questions');
-  syncDeletedQuestionsToCloud(items.slice(0, 300)).catch(() => {});
+  syncDeletedQuestionsToCloud(items).catch(() => {});
 }
 
 export function archiveDeletedQuestions(items: Question[]): void {
@@ -2097,6 +2100,7 @@ export function saveQuestions(questions: Question[]): void {
   const uniqueQuestions = mergeQuestionBanks(questions);
   localStorage.setItem(QUESTIONS_KEY, JSON.stringify(uniqueQuestions));
   localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(uniqueQuestions));
+  localStorage.setItem('cbt_questions_saved_at', String(Date.now()));
   markAdminRevision('questions');
   notifyDataChanged('questions');
 
@@ -2137,11 +2141,6 @@ export function syncAllSmpGeneralSubjects(): { exams: Exam[]; questions: Questio
     }
   }
 
-  for (const defQ of ALL_SMP_TKA_QUESTIONS) {
-    if (!currentQuestions.some((q) => q.id === defQ.id)) {
-      currentQuestions.push(defQ);
-    }
-  }
   saveQuestions(currentQuestions);
 
   return { exams: currentExams, questions: currentQuestions };
@@ -2387,7 +2386,9 @@ export function resetAllDataToDefaults(): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(INITIAL_SETTINGS));
   localStorage.setItem(EXAMS_KEY, JSON.stringify(INITIAL_EXAMS));
   localStorage.setItem(PARTICIPANTS_KEY, JSON.stringify(INITIAL_PARTICIPANTS));
-  localStorage.setItem(QUESTIONS_KEY, JSON.stringify(INITIAL_QUESTIONS));
+  localStorage.setItem(QUESTIONS_KEY, '[]');
+  localStorage.setItem(QUESTION_BACKUP_KEY, '[]');
+  localStorage.setItem('cbt_questions_cleared_at', String(Date.now()));
   localStorage.setItem(RESULTS_KEY, JSON.stringify(INITIAL_RESULTS));
   notifyDataChanged('all');
 }

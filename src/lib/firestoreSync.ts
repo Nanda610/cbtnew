@@ -116,13 +116,6 @@ export async function seedFirestoreIfEmpty(): Promise<boolean> {
       batch.set(examRef, sanitizePayload(exam));
     }
 
-    // 3. Initial Default Questions (sample subset for instant readiness)
-    const seedQuestions = ALL_SMP_TKA_QUESTIONS.slice(0, 30);
-    for (const q of seedQuestions) {
-      const qRef = doc(db, 'questions', q.id);
-      batch.set(qRef, sanitizePayload(q));
-    }
-
     await batch.commit();
     console.log('[Firestore Sync] Seed complete!');
     return true;
@@ -493,8 +486,16 @@ function startSharedDocumentSync(): Unsubscribe[] {
       isCloudOnline = true;
       if (Array.isArray(payload)) applyJson(PARTICIPANTS_KEY, payload, 'firestore_participants', 'participants', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.questions, (payload) => {
+    listenSharedDoc(SHARED_DOCS.questions, (payload, updatedAt, meta) => {
       isCloudOnline = true;
+      const savedAt = Number(localStorage.getItem('cbt_questions_saved_at') || 0);
+      if (meta?.cleared && Number(updatedAt || 0) >= savedAt) {
+        localStorage.setItem(QUESTIONS_KEY, '[]');
+        localStorage.setItem('cbt_questions_permanent_backup_v1', '[]');
+        localStorage.setItem('cbt_questions_cleared_at', String(updatedAt || Date.now()));
+        notifyLocalChange('firestore_questions');
+        return;
+      }
       if (!Array.isArray(payload)) return;
       let localQuestions: Question[] = [];
       let tombstones = new Set<string>();
