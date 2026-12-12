@@ -315,6 +315,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     exams[0]?.id || ''
   );
   const [bankQuestionClassFilter, setBankQuestionClassFilter] = useState<string>('ALL');
+  const [questionPageSize, setQuestionPageSize] = useState(20);
   const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>([]);
   const [deletedQuestionArchive, setDeletedQuestionArchive] = useState(getDeletedQuestions());
   const [showDeletedQuestionHistory, setShowDeletedQuestionHistory] = useState(false);
@@ -1087,6 +1088,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     window.addEventListener('cbt:datachanged', refreshArchive);
     return () => window.removeEventListener('cbt:datachanged', refreshArchive);
   }, []);
+
+  const revealQuestionExam = (examId: string) => {
+    const knownExam = exams.find((exam) => exam.id === examId) || ALL_SMP_GENERAL_EXAMS.find((exam) => exam.id === examId);
+    if (knownExam && !exams.some((exam) => exam.id === knownExam.id)) {
+      const nextExams = [...exams, knownExam];
+      onUpdateExams(nextExams);
+      saveExams(nextExams);
+    }
+    setSelectedExamForQuestions(examId);
+    setBankQuestionClassFilter('ALL');
+    setQuestionPage(1);
+    setQuestionPageSize(50);
+    showToast('Soal tersembunyi ditampilkan pada mapel terkait.');
+  };
 
   const moveQuestionsToHistory = (ids: string[]) => {
     const selected = new Set(ids);
@@ -3774,7 +3789,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {/* TAB 4: BANK SOAL */}
           {activeTab === 'QUESTIONS' && (() => {
-            const ITEMS_PER_PAGE = 10;
+            const ITEMS_PER_PAGE = questionPageSize;
             const totalQuestions = filteredBankQuestions.length;
             const totalQuestionPages = Math.max(1, Math.ceil(totalQuestions / ITEMS_PER_PAGE));
             const safeQuestionPage = Math.min(questionPage, totalQuestionPages);
@@ -3784,8 +3799,64 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               questionStartIndex + ITEMS_PER_PAGE
             );
 
+            const hiddenQuestions = questions.filter((question) => question.exam_id !== selectedExamForQuestions);
+            const hiddenGroups = Array.from(
+              hiddenQuestions.reduce((groups, question) => {
+                const list = groups.get(question.exam_id) || [];
+                list.push(question);
+                groups.set(question.exam_id, list);
+                return groups;
+              }, new Map<string, Question[]>())
+            );
+
             return (
               <div className="space-y-4">
+                {hiddenQuestions.length > 0 && (
+                  <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 space-y-3">
+                    <div>
+                      <h4 className="text-sm font-bold text-amber-100">{hiddenQuestions.length} soal tersimpan tidak tampil di mapel ini</h4>
+                      <p className="text-xs text-amber-200/80">Soal itu ada di bank, tetapi terhubung ke ujian lain sehingga tabel saat ini kosong atau tidak menampilkannya.</p>
+                    </div>
+                    {hiddenGroups.map(([examId, grouped]) => {
+                      const examName = exams.find((exam) => exam.id === examId)?.subject_name
+                        || ALL_SMP_GENERAL_EXAMS.find((exam) => exam.id === examId)?.subject_name
+                        || examId;
+                      return (
+                        <div key={examId} className="flex flex-col gap-2 rounded-xl border border-amber-500/20 bg-slate-950/50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                          <span className="text-xs font-semibold text-white">{examName}: {grouped.length} soal</span>
+                          <div className="flex flex-wrap gap-2">
+                            <button type="button" onClick={() => revealQuestionExam(examId)} className="rounded-lg bg-amber-500 px-3 py-1.5 text-[11px] font-bold text-slate-950">Tampilkan</button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const moved = grouped.map((question) => ({ ...question, exam_id: selectedExamForQuestions }));
+                                const remaining = questions.filter((question) => question.exam_id !== examId);
+                                const updated = dedupeQuestions([...remaining, ...moved]);
+                                onUpdateQuestions(updated);
+                                saveQuestions(updated);
+                                setBankQuestionClassFilter('ALL');
+                                showToast(`${moved.length} soal dipindahkan ke mapel yang sedang dibuka.`);
+                              }}
+                              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white"
+                            >
+                              Pindahkan ke mapel ini
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                moveQuestionsToHistory(grouped.map((question) => question.id));
+                                showToast(`${grouped.length} soal tersembunyi dihapus ke riwayat.`);
+                              }}
+                              className="rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-lg">
                   {/* Left: Dropdown Pilihan Ujian Mapel Umum & Non-Umum & Tombol Tambah MAPEL */}
                   <div className="flex items-center gap-2.5 flex-wrap">
@@ -3883,6 +3954,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <span>Pembuatan Soal dengan AI</span>
                     </button>
 
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuestionPageSize((size) => (size >= 100 ? 20 : 100));
+                        setQuestionPage(1);
+                      }}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+                    >
+                      <span>{questionPageSize >= 100 ? 'Tampilan 20' : 'Tampilkan semua'}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => setShowDeletedQuestionHistory((open) => !open)}
@@ -4620,7 +4701,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Subtab 1: Rekap Nilai Siswa */}
               {resultsTabMode === 'REKAP' && (() => {
-                const ITEMS_PER_PAGE = 10;
+            const ITEMS_PER_PAGE = 10;
                 const totalResults = results.length;
                 const totalResultsPages = Math.max(1, Math.ceil(totalResults / ITEMS_PER_PAGE));
                 const safeResultsPage = Math.min(resultsPage, totalResultsPages);
