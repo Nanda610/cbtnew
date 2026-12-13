@@ -12,25 +12,29 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function saveQuestionBankPermanent(questions: Question[]): Promise<void> {
+export async function saveQuestionBankPermanent(questions: Question[], savedAt = Date.now()): Promise<void> {
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put(questions, 'questions');
+    tx.objectStore(STORE).put({ questions, savedAt }, 'questions');
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
   db.close();
 }
 
-export async function loadQuestionBankPermanent(): Promise<Question[]> {
+export async function loadQuestionBankPermanent(): Promise<{ questions: Question[]; savedAt: number }> {
   const db = await openDb();
-  const questions = await new Promise<Question[]>((resolve, reject) => {
+  const stored = await new Promise<{ questions: Question[]; savedAt: number }>((resolve, reject) => {
     const tx = db.transaction(STORE, 'readonly');
     const request = tx.objectStore(STORE).get('questions');
-    request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
+    request.onsuccess = () => {
+      const value = request.result;
+      if (Array.isArray(value)) resolve({ questions: value, savedAt: 0 });
+      else resolve({ questions: Array.isArray(value?.questions) ? value.questions : [], savedAt: Number(value?.savedAt || 0) });
+    };
     request.onerror = () => reject(request.error);
   });
   db.close();
-  return questions;
+  return stored;
 }

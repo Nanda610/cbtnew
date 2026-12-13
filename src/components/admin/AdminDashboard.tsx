@@ -1088,21 +1088,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   React.useEffect(() => {
-    if (localStorage.getItem('cbt_purge_orphan_questions_v2')) return;
-    const knownExamIds = new Set(exams.map((exam) => exam.id));
-    if (knownExamIds.size === 0) return;
-    const current = getQuestions();
-    const hidden = current.filter((question) => !knownExamIds.has(question.exam_id));
-    if (hidden.length > 0) {
-      tombstoneQuestionIds(hidden.map((question) => question.id));
-      const kept = current.filter((question) => knownExamIds.has(question.exam_id));
-      saveQuestions(kept);
-      onUpdateQuestions(kept);
-    }
-    localStorage.setItem('cbt_purge_orphan_questions_v2', '1');
-  }, [exams]);
-
-  React.useEffect(() => {
     const refreshArchive = () => setDeletedQuestionArchive(getDeletedQuestions());
     window.addEventListener('cbt:datachanged', refreshArchive);
     return () => window.removeEventListener('cbt:datachanged', refreshArchive);

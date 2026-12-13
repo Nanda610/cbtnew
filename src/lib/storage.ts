@@ -989,10 +989,7 @@ export function initOnlineRealtimeSync(): void {
           hasChanges = true;
         }
         if (Array.isArray(data.questions)) {
-          const mergedQuestions = mergeQuestionBanks(getQuestions(), data.questions);
-          localStorage.setItem(QUESTIONS_KEY, JSON.stringify(mergedQuestions));
-          localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(mergedQuestions));
-          hasChanges = true;
+          // Question bank is locally authoritative. Remote snapshots must not delete or restore it.
         }
         if (Array.isArray(data.accounts) && shouldApplyRemoteUpdate('accounts', data.revisions?.accounts || 0, ACCOUNTS_KEY)) {
           localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(data.accounts));
@@ -1134,12 +1131,6 @@ export function initOnlineRealtimeSync(): void {
             }
             break;
           case 'questions':
-            if (Array.isArray(data)) {
-              const mergedQuestions = mergeQuestionBanks(getQuestions(), data);
-              localStorage.setItem(QUESTIONS_KEY, JSON.stringify(mergedQuestions));
-              localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(mergedQuestions));
-              notifyDataChanged('questions');
-            }
             break;
           case 'results':
             if (Array.isArray(data)) {
@@ -1411,8 +1402,7 @@ export async function pullAllDataFromSupabase(): Promise<{
     updatedKeys.push('participants');
   }
   if (Array.isArray(remoteMap.questions) && remoteMap.questions.length > 0) {
-    localStorage.setItem(QUESTIONS_KEY, JSON.stringify(remoteMap.questions));
-    updatedKeys.push('questions');
+    updatedKeys.push('questions-ignored');
   }
   if (Array.isArray(remoteMap.results) && remoteMap.results.length > 0) {
     const localRes = getExamResults();
@@ -1966,31 +1956,7 @@ export async function recoverAllMissingParticipants(): Promise<Participant[]> {
 
 export function getQuestions(): Question[] {
   if (typeof window === 'undefined') return [];
-  const clearedAt = Number(localStorage.getItem('cbt_questions_cleared_at') || 0);
-  const savedAt = Number(localStorage.getItem('cbt_questions_saved_at') || 0);
-  if (!savedAt || savedAt <= QUESTION_BANK_RESET_AT) {
-    localStorage.setItem(QUESTIONS_KEY, '[]');
-    localStorage.setItem(QUESTION_BACKUP_KEY, '[]');
-    localStorage.setItem(DELETED_QUESTIONS_KEY, '[]');
-    localStorage.setItem('cbt_questions_cleared_at', String(QUESTION_BANK_RESET_AT));
-    return [];
-  }
-  if (clearedAt && clearedAt >= savedAt) return [];
-  const saved = readQuestionArray(QUESTIONS_KEY);
-  const backup = readQuestionArray(QUESTION_BACKUP_KEY);
-  if (saved.length === 0 && backup.length === 0) {
-    return [];
-  }
-  try {
-    const merged = mergeQuestionBanks(saved, backup);
-    if (JSON.stringify(merged) !== JSON.stringify(saved)) {
-      localStorage.setItem(QUESTIONS_KEY, JSON.stringify(merged));
-      localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(merged));
-    }
-    return merged;
-  } catch {
-    return [];
-  }
+  return readQuestionArray(QUESTIONS_KEY);
 }
 
 export function questionFingerprint(question: Pick<Question, 'exam_id' | 'question_text'>): string {
@@ -2108,13 +2074,18 @@ export function removeDeletedQuestions(archiveIds: string[]): Question[] {
 
 export async function hydratePermanentQuestionBank(): Promise<void> {
   if (typeof window === 'undefined') return;
-  const stored = await loadQuestionBankPermanent().catch(() => []);
-  if (stored.length === 0) return;
-  const merged = mergeQuestionBanks(getQuestions(), stored);
-  localStorage.setItem(QUESTIONS_KEY, JSON.stringify(merged));
-  localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(merged));
-  localStorage.setItem('cbt_questions_saved_at', String(Date.now()));
-  notifyDataChanged('questions');
+  const stored = await loadQuestionBankPermanent().catch(() => ({ questions: [], savedAt: 0 }));
+  if (stored.questions.length === 0) return;
+  const localSavedAt = Number(localStorage.getItem('cbt_questions_saved_at') || 0);
+  if (stored.savedAt && localSavedAt > stored.savedAt) return;
+  try {
+    localStorage.setItem(QUESTIONS_KEY, JSON.stringify(stored.questions));
+    localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(stored.questions));
+    localStorage.setItem('cbt_questions_saved_at', String(stored.savedAt || Date.now()));
+    notifyDataChanged('questions');
+  } catch {
+    notifyDataChanged('questions');
+  }
 }
 
 export function saveQuestions(questions: Question[]): void {
@@ -2128,7 +2099,7 @@ export function saveQuestions(questions: Question[]): void {
   } catch (error) {
     console.warn('[QuestionBank] local save skipped, IndexedDB remains the permanent copy:', error);
   }
-  saveQuestionBankPermanent(uniqueQuestions).catch(() => {});
+  saveQuestionBankPermanent(uniqueQuestions, Number(savedAt)).catch(() => {});
   markAdminRevision('questions');
   notifyDataChanged('questions');
 

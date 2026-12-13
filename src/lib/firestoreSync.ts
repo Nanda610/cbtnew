@@ -424,7 +424,7 @@ async function seedSharedDocsIfMissing() {
     [SHARED_DOCS.settings, SETTINGS_KEY, 'settings'],
     [SHARED_DOCS.exams, EXAMS_KEY, 'exams'],
     [SHARED_DOCS.participants, PARTICIPANTS_KEY, 'participants'],
-    [SHARED_DOCS.questions, QUESTIONS_KEY, 'questions'],
+
     [SHARED_DOCS.results, RESULTS_KEY, 'results'],
     [SHARED_DOCS.accounts, ACCOUNTS_KEY, 'accounts'],
     [SHARED_DOCS.schedules, SCHEDULE_SESSIONS_KEY, 'schedules'],
@@ -486,51 +486,8 @@ function startSharedDocumentSync(): Unsubscribe[] {
       isCloudOnline = true;
       if (Array.isArray(payload)) applyJson(PARTICIPANTS_KEY, payload, 'firestore_participants', 'participants', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.questions, (payload, updatedAt, meta) => {
+    listenSharedDoc(SHARED_DOCS.questions, () => {
       isCloudOnline = true;
-      const savedAt = Number(localStorage.getItem('cbt_questions_saved_at') || 0);
-      const resetAt = 1797116400000;
-      if (Number(updatedAt || 0) <= resetAt) {
-        if (savedAt <= resetAt) {
-          localStorage.setItem(QUESTIONS_KEY, '[]');
-          localStorage.setItem('cbt_questions_permanent_backup_v1', '[]');
-          localStorage.setItem('cbt_questions_cleared_at', String(resetAt));
-          notifyLocalChange('firestore_questions');
-        }
-        return;
-      }
-      if (meta?.cleared && Number(updatedAt || 0) >= savedAt) {
-        localStorage.setItem(QUESTIONS_KEY, '[]');
-        localStorage.setItem('cbt_questions_permanent_backup_v1', '[]');
-        localStorage.setItem('cbt_questions_cleared_at', String(updatedAt || Date.now()));
-        notifyLocalChange('firestore_questions');
-        return;
-      }
-      if (!Array.isArray(payload)) return;
-      if (savedAt > Number(updatedAt || 0)) return;
-      let localQuestions: Question[] = [];
-      let tombstones = new Set<string>();
-      try {
-        localQuestions = JSON.parse(localStorage.getItem(QUESTIONS_KEY) || '[]');
-        tombstones = new Set(JSON.parse(localStorage.getItem('cbt_question_tombstones_v1') || '[]'));
-      } catch {}
-      const byId = new Map<string, Question>();
-      [...localQuestions, ...payload].forEach((question, index) => {
-        if (!question) return;
-        const id = question.id || `q_cloud_${index}`;
-        if (tombstones.has(id)) return;
-        byId.set(id, { ...byId.get(id), ...question, id });
-      });
-      const merged = Array.from(byId.values());
-      if (JSON.stringify(merged) !== JSON.stringify(localQuestions)) {
-        localStorage.setItem(QUESTIONS_KEY, JSON.stringify(merged));
-        localStorage.setItem('cbt_questions_permanent_backup_v1', JSON.stringify(merged));
-        notifyLocalChange('firestore_questions');
-      }
-      const remoteIds = new Set(payload.map((question) => question?.id));
-      if (merged.some((question) => question.id && !remoteIds.has(question.id))) {
-        void syncQuestionsToCloud(merged);
-      }
     }),
     listenSharedDoc(SHARED_DOCS.deletedQuestions, (payload, updatedAt) => {
       isCloudOnline = true;
