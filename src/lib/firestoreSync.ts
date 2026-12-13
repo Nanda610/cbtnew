@@ -507,6 +507,7 @@ function startSharedDocumentSync(): Unsubscribe[] {
         return;
       }
       if (!Array.isArray(payload)) return;
+      if (savedAt > Number(updatedAt || 0)) return;
       let localQuestions: Question[] = [];
       let tombstones = new Set<string>();
       try {

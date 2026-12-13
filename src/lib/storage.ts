@@ -2120,9 +2120,14 @@ export async function hydratePermanentQuestionBank(): Promise<void> {
 export function saveQuestions(questions: Question[]): void {
   if (typeof window === 'undefined') return;
   const uniqueQuestions = mergeQuestionBanks(questions);
-  localStorage.setItem(QUESTIONS_KEY, JSON.stringify(uniqueQuestions));
-  localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(uniqueQuestions));
-  localStorage.setItem('cbt_questions_saved_at', String(Date.now()));
+  const savedAt = String(Date.now());
+  try {
+    localStorage.setItem(QUESTIONS_KEY, JSON.stringify(uniqueQuestions));
+    localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(uniqueQuestions));
+    localStorage.setItem('cbt_questions_saved_at', savedAt);
+  } catch (error) {
+    console.warn('[QuestionBank] local save skipped, IndexedDB remains the permanent copy:', error);
+  }
   saveQuestionBankPermanent(uniqueQuestions).catch(() => {});
   markAdminRevision('questions');
   notifyDataChanged('questions');

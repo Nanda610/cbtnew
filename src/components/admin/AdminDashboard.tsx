@@ -1088,16 +1088,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   React.useEffect(() => {
-    if (!selectedExamForQuestions || localStorage.getItem('cbt_purge_hidden_questions_v1')) return;
+    if (localStorage.getItem('cbt_purge_orphan_questions_v2')) return;
+    const knownExamIds = new Set(exams.map((exam) => exam.id));
+    if (knownExamIds.size === 0) return;
     const current = getQuestions();
-    const hidden = current.filter((question) => question.exam_id !== selectedExamForQuestions);
-    tombstoneQuestionIds(hidden.map((question) => question.id));
-    const kept = current.filter((question) => question.exam_id === selectedExamForQuestions);
-    localStorage.removeItem('cbt_smp_tka_deleted_questions_v1');
-    saveQuestions(kept);
-    onUpdateQuestions(kept);
-    localStorage.setItem('cbt_purge_hidden_questions_v1', '1');
-  }, [selectedExamForQuestions]);
+    const hidden = current.filter((question) => !knownExamIds.has(question.exam_id));
+    if (hidden.length > 0) {
+      tombstoneQuestionIds(hidden.map((question) => question.id));
+      const kept = current.filter((question) => knownExamIds.has(question.exam_id));
+      saveQuestions(kept);
+      onUpdateQuestions(kept);
+    }
+    localStorage.setItem('cbt_purge_orphan_questions_v2', '1');
+  }, [exams]);
 
   React.useEffect(() => {
     const refreshArchive = () => setDeletedQuestionArchive(getDeletedQuestions());
@@ -1421,10 +1424,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     onUpdateQuestions(updatedQuestions);
     saveQuestions(updatedQuestions);
     const lockedClass = newQuestions[0]?.target_classes?.[0];
-    if (lockedClass === '7' || lockedClass === '8' || lockedClass === '9') {
-      setBankQuestionClassFilter(lockedClass);
-    }
+    setBankQuestionClassFilter('ALL');
     setSelectedExamForQuestions(targetExamId);
+    setQuestionPage(1);
     }
 
     // Direct user right into the newly created MAPEL in Bank Soal
