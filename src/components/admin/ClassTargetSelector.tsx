@@ -43,7 +43,7 @@ export const ClassTargetSelector: React.FC<ClassTargetSelectorProps> = ({
       ? normalized.filter((c) => c !== targetClass)
       : [...normalized, targetClass];
 
-    onChange(next.length > 0 ? next : ['ALL']);
+      onChange(next.length > 0 ? next : ['7']);
   };
 
   const grades = ['7', '8', '9'] as const;
@@ -64,24 +64,11 @@ export const ClassTargetSelector: React.FC<ClassTargetSelectorProps> = ({
           <span>{label}</span>
         </label>
         <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-          {isAll ? 'Semua Kelas (VII–IX)' : normalized.join(', ')}
+          {(isAll ? ['7', '8', '9'] : normalized).join(', ')}
         </span>
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => toggleClass('ALL')}
-          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${
-            isAll
-              ? 'bg-cyan-600 text-white border-cyan-400 shadow-sm shadow-cyan-600/30'
-              : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700'
-          }`}
-        >
-          {isAll && <Check className="w-3 h-3" />}
-          <span>Semua Kelas</span>
-        </button>
-
         {grades.map((grade) => {
           const active = !isAll && (normalized.includes(grade) || normalized.includes(`Kelas ${grade}`));
           return (

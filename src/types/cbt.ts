@@ -182,7 +182,7 @@ export interface Question {
 export const STANDARD_SMP_CLASS_LEVELS = ['Kelas 7', 'Kelas 8', 'Kelas 9'] as const;
 
 export function normalizeTargetClasses(targetClasses?: string[]): string[] {
-  if (!targetClasses || targetClasses.length === 0) return ['ALL'];
+  if (!targetClasses || targetClasses.length === 0) return ['7', '8', '9'];
   const cleaned = Array.from(
     new Set(
       targetClasses
@@ -197,12 +197,12 @@ export function normalizeTargetClasses(targetClasses?: string[]): string[] {
       return upper === 'ALL' || upper === 'SEMUA' || upper === 'SEMUA KELAS';
     })
   ) {
-    return ['ALL'];
+    return ['7', '8', '9'];
   }
   const grades = cleaned
     .map((item) => getGradeNumberFromClassString(item))
     .filter((item): item is '7' | '8' | '9' => Boolean(item));
-  return grades.length > 0 ? Array.from(new Set(grades)) : ['ALL'];
+  return grades.length > 0 ? Array.from(new Set(grades)) : ['7', '8', '9'];
 }
 
 export function isAllClassesTarget(targetClasses?: string[]): boolean {
@@ -274,7 +274,7 @@ export function doesClassMatchTarget(studentClassName: string, targetClasses?: s
 
 export function formatTargetClassesLabel(targetClasses?: string[]): string {
   const normalized = normalizeTargetClasses(targetClasses);
-  if (normalized[0] === 'ALL') return 'Semua Kelas';
+  if (normalized[0] === 'ALL') return '7, 8, 9';
   return normalized.join(', ');
 }
 

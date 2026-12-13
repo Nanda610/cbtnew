@@ -1736,7 +1736,7 @@ export const StudentLoginCardModal: React.FC<StudentLoginCardModalProps> = ({
               onChange={(e) => setSelectedClass(e.target.value)}
               className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-semibold outline-none cursor-pointer"
             >
-              <option value="ALL">Semua Kelas ({localParticipants.length})</option>
+              <option value="ALL">Semua peserta ({localParticipants.length})</option>
               {classList.map((cls) => (
                 <option key={cls} value={cls}>
                   Kelas {cls}

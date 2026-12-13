@@ -599,13 +599,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {
         'Nomor Peserta': '2026-101',
         'Nama Lengkap': 'Fauzi Rahman',
-        'Kelas': 'IX-A (Kelas 9)',
+        'Kelas': '9',
         'NISN': '0091112233',
       },
       {
         'Nomor Peserta': '2026-102',
         'Nama Lengkap': 'Dewi Sartika',
-        'Kelas': 'VIII-A (Kelas 8)',
+        'Kelas': '8',
         'NISN': '0101112234',
       },
     ];
@@ -723,9 +723,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             Ujian <strong className="text-white">{sourceExam.subject_name} — {sourceExam.title}</strong> akan dipisahkan menjadi 3 paket ujian tersendiri:
           </p>
           <ul className="list-disc pl-4 space-y-1 text-slate-300">
-            <li><strong className="text-emerald-300">Kelas 7 (VII)</strong>: {k7Count} soal</li>
-            <li><strong className="text-sky-300">Kelas 8 (VIII)</strong>: {k8Count} soal</li>
-            <li><strong className="text-purple-300">Kelas 9 (IX)</strong>: {k9Count} soal</li>
+            <li><strong className="text-emerald-300">7</strong>: {k7Count} soal</li>
+            <li><strong className="text-sky-300">8</strong>: {k8Count} soal</li>
+            <li><strong className="text-purple-300">9</strong>: {k9Count} soal</li>
           </ul>
           <p className="text-[11px] text-slate-400">
             {hasHistory
@@ -3554,10 +3554,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {(
                     [
                       { id: 'ALL', label: 'Semua Paket', count: examCountsByClass.ALL },
-                      { id: 'Kelas 7', label: 'Khusus Kelas 7 (VII)', count: examCountsByClass['Kelas 7'] },
-                      { id: 'Kelas 8', label: 'Khusus Kelas 8 (VIII)', count: examCountsByClass['Kelas 8'] },
-                      { id: 'Kelas 9', label: 'Khusus Kelas 9 (IX)', count: examCountsByClass['Kelas 9'] },
-                      { id: 'SHARED', label: 'Gabungan / Semua Kelas', count: examCountsByClass.SHARED },
+                      { id: '7', label: '7', count: examCountsByClass['7'] || examCountsByClass['Kelas 7'] },
+                      { id: '8', label: '8', count: examCountsByClass['8'] || examCountsByClass['Kelas 8'] },
+                      { id: '9', label: '9', count: examCountsByClass['9'] || examCountsByClass['Kelas 9'] },
                     ] as const
                   ).map((tab) => {
                     const active = examClassFilter === tab.id;
@@ -3997,7 +3996,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         }}
                         className="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white font-semibold outline-none cursor-pointer"
                       >
-                        <option value="ALL">Semua Kelas ({gradeQuestionCounts.all} soal)</option>
                         <option value="7">7</option>
                         <option value="8">8</option>
                         <option value="9">9</option>
@@ -4014,10 +4012,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </span>
                       {(
                         [
-                          { id: 'ALL', label: 'Semua Kelas', count: gradeQuestionCounts.all, accent: 'indigo' },
-                          { id: 'Kelas 7', label: 'Kelas 7 (VII)', count: gradeQuestionCounts.kelas7, accent: 'emerald' },
-                          { id: 'Kelas 8', label: 'Kelas 8 (VIII)', count: gradeQuestionCounts.kelas8, accent: 'sky' },
-                          { id: 'Kelas 9', label: 'Kelas 9 (IX)', count: gradeQuestionCounts.kelas9, accent: 'purple' },
+                          { id: '7', label: '7', count: gradeQuestionCounts.kelas7, accent: 'emerald' },
+                          { id: '8', label: '8', count: gradeQuestionCounts.kelas8, accent: 'sky' },
+                          { id: '9', label: '9', count: gradeQuestionCounts.kelas9, accent: 'purple' },
                         ] as const
                       ).map((tab) => {
                         const isActive = bankQuestionClassFilter === tab.id;
@@ -4056,20 +4053,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       })}
                     </div>
 
-                    {bankQuestionClassFilter !== 'ALL' && gradeQuestionCounts.sharedAll > 0 && (
-                      <label className="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none bg-slate-950/70 border border-slate-800 px-2.5 py-1.5 rounded-xl">
-                        <input
-                          type="checkbox"
-                          checked={includeAllClassQuestionsInTab}
-                          onChange={(e) => {
-                            setIncludeAllClassQuestionsInTab(e.target.checked);
-                            setQuestionPage(1);
-                          }}
-                          className="rounded border-slate-600 bg-slate-900 text-indigo-500 focus:ring-0"
-                        />
-                        <span>Sertakan soal Umum / Semua Kelas ({gradeQuestionCounts.sharedAll})</span>
-                      </label>
-                    )}
+
                   </div>
                 </div>
 
@@ -4248,7 +4232,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                       key={opt.value}
                                       type="button"
                                       onClick={() => handleQuickChangeQuestionClass(q.id, [opt.value])}
-                                      title={`Pindahkan soal ini khusus untuk ${opt.value === 'ALL' ? 'Semua Kelas' : opt.value}`}
+                                      title={`Pindahkan soal ini ke kelas ${opt.value}`}
                                       className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition cursor-pointer ${
                                         isMatch
                                           ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50'
@@ -5846,7 +5830,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onChange={setQTargetClasses}
                 availableClasses={availableClassOptions}
                 label="Pemilihan Kelas yang Diberikan Ujian Sekolah"
-                helperText="Pilih Semua Kelas atau pilih satu/lebih jenjang kelas atau rombel spesifik untuk butir soal ini."
+                helperText="Pilih kelas 7, 8, atau 9. Soal hanya tampil untuk kelas yang dipilih."
                 compact
               />
 

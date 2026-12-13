@@ -15,6 +15,7 @@ import {
   RoomProctor,
   ExamReportMetadata,
   UserAccount,
+  getGradeNumberFromClassString,
 } from '@/src/types/cbt.ts';
 import {
   ALL_SMP_GENERAL_EXAMS,
@@ -224,7 +225,7 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     id: 'part-001',
     exam_number: '2026-001',
     full_name: 'Ahmad Fauzan Pratama',
-    class_name: 'IX-A (Kelas 9 Unggulan)',
+    class_name: '9 (Kelas 9 Unggulan)',
     nisn: '0091234561',
     is_active: true,
     status: 'BELUM_UJIAN',
@@ -233,7 +234,7 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     id: 'part-002',
     exam_number: '2026-002',
     full_name: 'Siti Aisyah Rahma',
-    class_name: 'IX-A (Kelas 9 Unggulan)',
+    class_name: '9 (Kelas 9 Unggulan)',
     nisn: '0091234562',
     is_active: true,
     status: 'BELUM_UJIAN',
@@ -242,7 +243,7 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     id: 'part-003',
     exam_number: '2026-003',
     full_name: 'Muhammad Rizky Aditya',
-    class_name: 'IX-B (Kelas 9 Reguler)',
+    class_name: '9',
     nisn: '0091234563',
     is_active: true,
     status: 'TERKUNCI_CURANG',
@@ -251,7 +252,7 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     id: 'part-004',
     exam_number: '2026-004',
     full_name: 'Nurul Hidayah Putri',
-    class_name: 'IX-B (Kelas 9 Reguler)',
+    class_name: '9',
     nisn: '0091234564',
     is_active: true,
     status: 'SELESAI',
@@ -260,7 +261,7 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     id: 'part-005',
     exam_number: '2026-005',
     full_name: 'Budi Santoso Wibowo',
-    class_name: 'VIII-A (Kelas 8)',
+    class_name: '8',
     nisn: '0101234565',
     is_active: true,
     status: 'BELUM_UJIAN',
@@ -269,7 +270,7 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     id: 'part-006',
     exam_number: '2026-006',
     full_name: 'Zahra Anindya Safitri',
-    class_name: 'VIII-B (Kelas 8)',
+    class_name: '8',
     nisn: '0101234566',
     is_active: true,
     status: 'BELUM_UJIAN',
@@ -278,7 +279,7 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     id: 'part-1792065143418',
     exam_number: '2026-007',
     full_name: 'Hans',
-    class_name: 'IX-A',
+    class_name: '9',
     nisn: '008232122',
     is_active: true,
     status: 'BELUM_UJIAN',
@@ -287,7 +288,7 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     id: 'part-008',
     exam_number: '2026-008',
     full_name: 'Nabila Putri Kartika',
-    class_name: 'VII-A (Kelas 7)',
+    class_name: '7',
     nisn: '0111234568',
     is_active: true,
     status: 'BELUM_UJIAN',
@@ -296,7 +297,7 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     id: 'part-009',
     exam_number: '2026-009',
     full_name: 'Rafi Pratama Ramadhan',
-    class_name: 'VII-B (Kelas 7)',
+    class_name: '7',
     nisn: '0111234569',
     is_active: true,
     status: 'BELUM_UJIAN',
@@ -772,7 +773,7 @@ export const INITIAL_RESULTS: ExamResult[] = [
     participant_id: 'part-004',
     participant_name: 'Nurul Hidayah Putri',
     exam_number: '2026-004',
-    class_name: 'IX-B (Kelas 9 Reguler)',
+    class_name: '9',
     total_correct: 9,
     total_wrong: 1,
     total_empty: 0,
@@ -1708,7 +1709,7 @@ export function mergeParticipantsNonDestructive(
         id: targetId,
         exam_number: examNum,
         full_name: normalizedName,
-        class_name: String(rawP.class_name || 'IX-A').trim(),
+        class_name: String(rawP.class_name || '9').trim(),
         nisn: String(rawP.nisn || '0090000000').trim(),
         is_active: rawP.is_active !== undefined ? Boolean(rawP.is_active) : true,
         status:
@@ -1732,9 +1733,9 @@ export function mergeParticipantsNonDestructive(
         exam_number: examNum || existing.exam_number,
         full_name: normalizedName || existing.full_name,
         class_name:
-          rawP.class_name && rawP.class_name !== 'IX-A'
+          rawP.class_name && rawP.class_name !== '9'
             ? rawP.class_name
-            : existing.class_name || rawP.class_name || 'IX-A',
+            : existing.class_name || rawP.class_name || '9',
         nisn:
           rawP.nisn && rawP.nisn !== '0000000000' && rawP.nisn !== '0090000000'
             ? rawP.nisn
@@ -1792,7 +1793,7 @@ export function mergeParticipantsNonDestructive(
                 id: r.participant_id,
                 exam_number: r.exam_number,
                 full_name: r.participant_name,
-                class_name: r.class_name || 'IX-A',
+                class_name: r.class_name || '9',
                 nisn: '0090000000',
                 is_active: true,
                 status: 'SELESAI',
@@ -1818,7 +1819,7 @@ export function mergeParticipantsNonDestructive(
                 id: f.participant_id,
                 exam_number: f.participant_number,
                 full_name: f.participant_name,
-                class_name: 'IX-A',
+                class_name: '9',
                 nisn: '0090000000',
                 is_active: true,
                 status: 'BELUM_UJIAN',
@@ -1882,12 +1883,19 @@ function saveParticipantsLocalOnly(participants: Participant[]): void {
   }
 }
 
+function withNumericClass(participants: Participant[]): Participant[] {
+  return participants.map((participant) => ({
+    ...participant,
+    class_name: getGradeNumberFromClassString(participant.class_name) || participant.class_name,
+  }));
+}
+
 export function getParticipants(): Participant[] {
-  if (typeof window === 'undefined') return INITIAL_PARTICIPANTS;
+  if (typeof window === 'undefined') return withNumericClass(INITIAL_PARTICIPANTS);
   if (localStorage.getItem(PARTICIPANTS_KEY)) {
-    return getRawLocalParticipants();
+    return withNumericClass(getRawLocalParticipants());
   }
-  return mergeParticipantsNonDestructive([], true);
+  return withNumericClass(mergeParticipantsNonDestructive([], true));
 }
 
 export function saveParticipants(participants: Participant[]): void {
@@ -1937,7 +1945,7 @@ export async function recoverAllMissingParticipants(): Promise<Participant[]> {
                 id: r.participant_id,
                 exam_number: r.exam_number,
                 full_name: r.participant_name,
-                class_name: r.class_name || 'IX-A',
+                class_name: r.class_name || '9',
                 nisn: '0090000000',
                 is_active: true,
                 status: 'SELESAI',

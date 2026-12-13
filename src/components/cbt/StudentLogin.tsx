@@ -299,7 +299,7 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
           id: 'part-001',
           exam_number: '2026-001',
           full_name: 'Ahmad Fauzan Pratama',
-          class_name: 'IX-A',
+          class_name: '9',
           is_active: true,
           status: 'BELUM_UJIAN',
         };
@@ -329,8 +329,8 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
 
     if (!matchedParticipant) {
       const defaultClassForGuest = !isAllClassesTarget(targetExam.target_classes)
-        ? targetExam.target_classes?.[0] || 'IX (Reguler)'
-        : 'IX (Reguler)';
+        ? targetExam.target_classes?.[0] || '9'
+        : '9';
       // Create new participant dynamically so ANY custom input functions smoothly
       matchedParticipant = {
         id: `part-${Date.now()}`,
