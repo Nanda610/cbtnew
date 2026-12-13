@@ -58,6 +58,7 @@ import {
 export const ExamSessionManagement: React.FC = () => {
   const [sessionCount, setSessionCount] = useState<number>(3);
   const [activeTabSession, setActiveTabSession] = useState<number>(1);
+  const [selectedScheduleId, setSelectedScheduleId] = useState<string>('');
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [proctors, setProctors] = useState<RoomProctor[]>([]);
   const [reportMeta, setReportMeta] = useState<ExamReportMetadata>(getExamReportMetadata());
@@ -441,7 +442,13 @@ export const ExamSessionManagement: React.FC = () => {
             return (
               <div
                 key={session.id}
-                className={`rounded-2xl p-5 border transition-all flex flex-col justify-between space-y-4 shadow-lg relative ${
+                onClick={() => {
+                  setSelectedScheduleId(session.id);
+                  setActiveTabSession(idx + 1);
+                }}
+                className={`cursor-pointer rounded-2xl p-5 border transition-all flex flex-col justify-between space-y-4 shadow-lg relative ${
+                  selectedScheduleId === session.id ? 'ring-2 ring-amber-400 ' : ''
+                }${
                   isRunning
                     ? 'bg-cyan-950/40 border-cyan-500/80 ring-2 ring-cyan-500/30'
                     : isReady
@@ -637,7 +644,7 @@ export const ExamSessionManagement: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
             <Printer className="w-4 h-4 text-emerald-400" />
-            <span>Cetak Dokumen Resmi Kemendikbudristek (Sesi {activeTabSession})</span>
+            <span>Cetak Dokumen Resmi — {scheduleSessions.find((session) => session.id === selectedScheduleId)?.session_name || `Sesi ${activeTabSession}`}</span>
           </div>
 
           {/* Quick Upload KOP Sekolah Buttons */}
@@ -1296,6 +1303,7 @@ export const ExamSessionManagement: React.FC = () => {
         <KemendikbudOfficialDocs
           documentType={activeDocModal}
           selectedSessionNumber={activeTabSession}
+          schedule={scheduleSessions.find((session) => session.id === selectedScheduleId) || scheduleSessions[activeTabSession - 1] || null}
           participants={participants}
           proctors={proctors}
           reportMeta={reportMeta}

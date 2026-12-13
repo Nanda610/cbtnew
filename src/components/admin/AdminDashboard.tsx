@@ -117,6 +117,8 @@ import {
   markParticipantDeleted,
   recoverAllMissingParticipants,
   saveQuestions,
+  getQuestions,
+  tombstoneQuestionIds,
   mergeQuestionBanks,
   getDeletedQuestions,
   archiveDeletedQuestions,
@@ -1083,6 +1085,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     setIsQuestionModalOpen(false);
   };
+
+  React.useEffect(() => {
+    if (!selectedExamForQuestions || localStorage.getItem('cbt_purge_hidden_questions_v1')) return;
+    const current = getQuestions();
+    const hidden = current.filter((question) => question.exam_id !== selectedExamForQuestions);
+    tombstoneQuestionIds(hidden.map((question) => question.id));
+    const kept = current.filter((question) => question.exam_id === selectedExamForQuestions);
+    localStorage.removeItem('cbt_smp_tka_deleted_questions_v1');
+    saveQuestions(kept);
+    onUpdateQuestions(kept);
+    localStorage.setItem('cbt_purge_hidden_questions_v1', '1');
+  }, [selectedExamForQuestions]);
 
   React.useEffect(() => {
     const refreshArchive = () => setDeletedQuestionArchive(getDeletedQuestions());
@@ -3811,52 +3825,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             return (
               <div className="space-y-4">
-                {hiddenQuestions.length > 0 && (
-                  <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 space-y-3">
-                    <div>
-                      <h4 className="text-sm font-bold text-amber-100">{hiddenQuestions.length} soal tersimpan tidak tampil di mapel ini</h4>
-                      <p className="text-xs text-amber-200/80">Soal itu ada di bank, tetapi terhubung ke ujian lain sehingga tabel saat ini kosong atau tidak menampilkannya.</p>
-                    </div>
-                    {hiddenGroups.map(([examId, grouped]) => {
-                      const examName = exams.find((exam) => exam.id === examId)?.subject_name
-                        || ALL_SMP_GENERAL_EXAMS.find((exam) => exam.id === examId)?.subject_name
-                        || examId;
-                      return (
-                        <div key={examId} className="flex flex-col gap-2 rounded-xl border border-amber-500/20 bg-slate-950/50 p-3 sm:flex-row sm:items-center sm:justify-between">
-                          <span className="text-xs font-semibold text-white">{examName}: {grouped.length} soal</span>
-                          <div className="flex flex-wrap gap-2">
-                            <button type="button" onClick={() => revealQuestionExam(examId)} className="rounded-lg bg-amber-500 px-3 py-1.5 text-[11px] font-bold text-slate-950">Tampilkan</button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const moved = grouped.map((question) => ({ ...question, exam_id: selectedExamForQuestions }));
-                                const remaining = questions.filter((question) => question.exam_id !== examId);
-                                const updated = dedupeQuestions([...remaining, ...moved]);
-                                onUpdateQuestions(updated);
-                                saveQuestions(updated);
-                                setBankQuestionClassFilter('ALL');
-                                showToast(`${moved.length} soal dipindahkan ke mapel yang sedang dibuka.`);
-                              }}
-                              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white"
-                            >
-                              Pindahkan ke mapel ini
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                moveQuestionsToHistory(grouped.map((question) => question.id));
-                                showToast(`${grouped.length} soal tersembunyi dihapus ke riwayat.`);
-                              }}
-                              className="rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white"
-                            >
-                              Hapus
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-lg">
                   {/* Left: Dropdown Pilihan Ujian Mapel Umum & Non-Umum & Tombol Tambah MAPEL */}
                   <div className="flex items-center gap-2.5 flex-wrap">
@@ -3963,14 +3931,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
                     >
                       <span>{questionPageSize >= 100 ? 'Tampilan 20' : 'Tampilkan semua'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowDeletedQuestionHistory((open) => !open)}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Riwayat Terhapus ({deletedQuestionArchive.length})</span>
                     </button>
                     <button
                       type="button"
@@ -4201,70 +4161,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </button>
                   </div>
                 </div>
-
-                {showDeletedQuestionHistory && (
-                  <div className="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div>
-                        <h4 className="text-sm font-bold text-white">Riwayat Penginputan Soal Terhapus</h4>
-                        <p className="text-[11px] text-slate-400">Soal yang dihapus tetap tersimpan di sini sampai dikembalikan atau dihapus permanen.</p>
-                      </div>
-                      <div className="flex gap-2 flex-wrap">
-                        <button
-                          type="button"
-                          disabled={selectedArchiveIds.length === 0}
-                          onClick={() => restoreArchivedQuestions(selectedArchiveIds)}
-                          className="px-3 py-1.5 rounded-xl bg-emerald-600 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold"
-                        >
-                          Kembalikan terpilih
-                        </button>
-                        <button
-                          type="button"
-                          disabled={selectedArchiveIds.length === 0}
-                          onClick={() => purgeArchivedQuestions(selectedArchiveIds)}
-                          className="px-3 py-1.5 rounded-xl bg-rose-600 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold"
-                        >
-                          Hapus permanen terpilih
-                        </button>
-                      </div>
-                    </div>
-                    {deletedQuestionArchive.length === 0 ? (
-                      <p className="text-xs text-slate-500">Belum ada soal terhapus.</p>
-                    ) : (
-                      <div className="max-h-80 overflow-y-auto space-y-2">
-                        {deletedQuestionArchive.map((item) => {
-                          const examName = exams.find((exam) => exam.id === item.question.exam_id)?.subject_name || item.question.exam_id;
-                          return (
-                            <div key={item.archive_id} className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-                              <input
-                                type="checkbox"
-                                checked={selectedArchiveIds.includes(item.archive_id)}
-                                onChange={() =>
-                                  setSelectedArchiveIds((prev) =>
-                                    prev.includes(item.archive_id)
-                                      ? prev.filter((id) => id !== item.archive_id)
-                                      : [...prev, item.archive_id]
-                                  )
-                                }
-                                className="mt-1 rounded border-slate-600 bg-slate-900 text-amber-500"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <p className="text-xs font-semibold text-slate-200 line-clamp-2">{item.question.question_text.replace(/<[^>]*>/g, ' ')}</p>
-                                <p className="mt-1 text-[10px] text-slate-500">
-                                  {examName} • dihapus {new Date(item.deleted_at).toLocaleString('id-ID')}
-                                </p>
-                              </div>
-                              <div className="flex gap-1">
-                                <button type="button" onClick={() => restoreArchivedQuestions([item.archive_id])} className="rounded-lg bg-emerald-600/20 px-2 py-1 text-[10px] font-bold text-emerald-300">Kembalikan</button>
-                                <button type="button" onClick={() => purgeArchivedQuestions([item.archive_id])} className="rounded-lg bg-rose-600/20 px-2 py-1 text-[10px] font-bold text-rose-300">Hapus</button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
 
                 {/* Questions List */}
                 <div className="space-y-3">

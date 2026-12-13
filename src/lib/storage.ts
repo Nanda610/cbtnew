@@ -2086,6 +2086,8 @@ function saveDeletedQuestions(items: DeletedQuestionArchiveItem[]): void {
 export function archiveDeletedQuestions(items: Question[]): void {
   if (typeof window === 'undefined' || items.length === 0) return;
   tombstoneQuestionIds(items.map((question) => question.id));
+  localStorage.removeItem(DELETED_QUESTIONS_KEY);
+  return;
   const archived = items.map((question) => ({
     archive_id: `del_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     deleted_at: new Date().toISOString(),

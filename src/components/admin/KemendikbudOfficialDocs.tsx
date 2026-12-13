@@ -9,6 +9,7 @@ const DEFAULT_KEMENDIKBUD_LOGO =
 interface KemendikbudOfficialDocsProps {
   documentType: 'STUDENT_ATTENDANCE' | 'PROCTOR_ATTENDANCE' | 'EXAM_REPORT';
   selectedSessionNumber: number;
+  schedule?: { session_name?: string; start_time?: string; end_time?: string; room_name?: string; active_subject_name?: string; session_code?: string } | null;
   participants: Participant[];
   proctors: RoomProctor[];
   reportMeta: ExamReportMetadata;
@@ -20,6 +21,7 @@ interface KemendikbudOfficialDocsProps {
 export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = ({
   documentType,
   selectedSessionNumber,
+  schedule,
   participants,
   proctors,
   reportMeta,
@@ -81,7 +83,9 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
   const formattedDateString = `${examDateObj.getDate()} ${monthNames[examDateObj.getMonth()]} ${examDateObj.getFullYear()}`;
 
   const sessionLabelText =
-    activeSessionFilter === 0 ? 'Semua Sesi (Seluruh Peserta)' : `Sesi ${activeSessionFilter}`;
+    activeSessionFilter === 0
+      ? 'Semua Sesi (Seluruh Peserta)'
+      : schedule?.session_name || `Sesi ${activeSessionFilter}`;
 
   const schoolName = settings.school_name || reportMeta.schoolName || 'Satuan Pendidikan';
   const eventName = settings.exam_event_name || reportMeta.examEventName || 'Ujian Berbasis Komputer';
@@ -118,7 +122,9 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
   );
 
   const sessionTimeLabel =
-    activeSessionFilter === 0 ? '07:30 - 15:00 WIB (Semua Shift)' :
+    schedule?.start_time && schedule?.end_time
+      ? `${schedule.start_time} - ${schedule.end_time} WIB`
+      : activeSessionFilter === 0 ? '07:30 - 15:00 WIB (Semua Shift)' :
     activeSessionFilter === 1 ? '07:30 - 09:30 WIB' :
     activeSessionFilter === 2 ? '10:00 - 12:00 WIB' :
     activeSessionFilter === 3 ? '13:00 - 15:00 WIB' :
@@ -460,7 +466,7 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
                 </div>
                 <div className="space-y-1">
                   <div className="flex"><span className="w-32 font-bold">Sesi Ujian</span><span>: {sessionLabelText} ({sessionTimeLabel})</span></div>
-                  <div className="flex"><span className="w-32 font-bold">Ruang / Laboratorium</span><span>: {activeSessionFilter === 0 ? 'Seluruh Ruang Lab Komputer' : `Ruang 0${activeSessionFilter} / Lab Komputer`}</span></div>
+                  <div className="flex"><span className="w-32 font-bold">Ruang / Laboratorium</span><span>: {schedule?.room_name || (activeSessionFilter === 0 ? 'Seluruh Ruang Lab Komputer' : `Ruang 0${activeSessionFilter} / Lab Komputer`)}</span></div>
                   <div className="flex"><span className="w-32 font-bold">Jumlah Peserta</span><span>: {sessionParticipants.length} Siswa Terdaftar</span></div>
                 </div>
               </div>
