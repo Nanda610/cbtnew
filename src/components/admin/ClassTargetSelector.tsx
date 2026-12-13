@@ -27,9 +27,6 @@ export const ClassTargetSelector: React.FC<ClassTargetSelectorProps> = ({
   const normalized = normalizeTargetClasses(value);
   const isAll = normalized[0] === 'ALL';
 
-  const standardSet = new Set<string>(STANDARD_SMP_CLASS_LEVELS);
-  const rombels = availableClasses.filter((c) => !standardSet.has(c));
-
   const toggleClass = (targetClass: string) => {
     if (targetClass === 'ALL') {
       onChange(['ALL']);
@@ -49,12 +46,7 @@ export const ClassTargetSelector: React.FC<ClassTargetSelectorProps> = ({
     onChange(next.length > 0 ? next : ['ALL']);
   };
 
-  const getDisplayGradeLabel = (grade: string) => {
-    if (grade === 'Kelas 7') return 'Kelas 7 (VII)';
-    if (grade === 'Kelas 8') return 'Kelas 8 (VIII)';
-    if (grade === 'Kelas 9') return 'Kelas 9 (IX)';
-    return grade;
-  };
+  const grades = ['7', '8', '9'] as const;
 
   return (
     <div
@@ -90,8 +82,8 @@ export const ClassTargetSelector: React.FC<ClassTargetSelectorProps> = ({
           <span>Semua Kelas</span>
         </button>
 
-        {STANDARD_SMP_CLASS_LEVELS.map((grade) => {
-          const active = !isAll && normalized.includes(grade);
+        {grades.map((grade) => {
+          const active = !isAll && (normalized.includes(grade) || normalized.includes(`Kelas ${grade}`));
           return (
             <button
               key={grade}
@@ -104,39 +96,11 @@ export const ClassTargetSelector: React.FC<ClassTargetSelectorProps> = ({
               }`}
             >
               {active && <Check className="w-3 h-3" />}
-              <span>{getDisplayGradeLabel(grade)}</span>
+              <span>{grade}</span>
             </button>
           );
         })}
       </div>
-
-      {rombels.length > 0 && (
-        <div className="pt-1.5 border-t border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-slate-400 font-medium block">
-            Atau pilih kelas / rombel spesifik peserta:
-          </span>
-          <div className="flex flex-wrap items-center gap-1.5 max-h-20 overflow-y-auto">
-            {rombels.map((rombel) => {
-              const active = !isAll && normalized.includes(rombel);
-              return (
-                <button
-                  key={rombel}
-                  type="button"
-                  onClick={() => toggleClass(rombel)}
-                  className={`px-2 py-1 rounded-md text-[10px] font-semibold border transition cursor-pointer flex items-center gap-1 ${
-                    active
-                      ? 'bg-emerald-600 text-white border-emerald-400'
-                      : 'bg-slate-900/90 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border-slate-800'
-                  }`}
-                >
-                  {active && <Check className="w-2.5 h-2.5" />}
-                  <span>{rombel}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {helperText && (
         <p className="text-[10px] text-slate-400 leading-snug">{helperText}</p>

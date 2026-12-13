@@ -26,7 +26,7 @@ import {
   Image as ImageIcon,
   Eye,
 } from 'lucide-react';
-import { Participant, InstitutionSettings } from '@/src/types/cbt.ts';
+import { Participant, InstitutionSettings, getGradeNumberFromClassString } from '@/src/types/cbt.ts';
 import { saveInstitutionSettings, saveParticipants } from '@/src/lib/storage.ts';
 import { GarudaPancasilaSvg, getGarudaSvgHtmlString } from './GarudaPancasila';
 import { PrintPreviewModal } from './PrintPreviewModal.tsx';
@@ -274,11 +274,7 @@ export const StudentLoginCardModal: React.FC<StudentLoginCardModalProps> = ({
 
   // Unique classes for filtering
   const classList = useMemo(() => {
-    const set = new Set<string>();
-    localParticipants.forEach((p) => {
-      if (p.class_name) set.add(p.class_name);
-    });
-    return Array.from(set).sort();
+    return ['7', '8', '9'];
   }, [localParticipants]);
 
   // Filtered participants
@@ -288,7 +284,7 @@ export const StudentLoginCardModal: React.FC<StudentLoginCardModalProps> = ({
         p.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         p.exam_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
         p.nisn.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchClass = selectedClass === 'ALL' || p.class_name === selectedClass;
+      const matchClass = selectedClass === 'ALL' || getGradeNumberFromClassString(p.class_name) === selectedClass || p.class_name === selectedClass;
       const matchActive =
         activeParticipantId === 'ALL' || p.id === activeParticipantId;
       return matchSearch && matchClass && matchActive;

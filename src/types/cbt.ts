@@ -199,7 +199,10 @@ export function normalizeTargetClasses(targetClasses?: string[]): string[] {
   ) {
     return ['ALL'];
   }
-  return cleaned;
+  const grades = cleaned
+    .map((item) => getGradeNumberFromClassString(item))
+    .filter((item): item is '7' | '8' | '9' => Boolean(item));
+  return grades.length > 0 ? Array.from(new Set(grades)) : ['ALL'];
 }
 
 export function isAllClassesTarget(targetClasses?: string[]): boolean {
@@ -275,17 +278,8 @@ export function formatTargetClassesLabel(targetClasses?: string[]): string {
   return normalized.join(', ');
 }
 
-export function extractAvailableClassOptions(participants: Array<{ class_name?: string }>): string[] {
-  const standard: string[] = [...STANDARD_SMP_CLASS_LEVELS];
-  const standardSet = new Set(standard.map((s) => s.toLowerCase()));
-  const rombels = Array.from(
-    new Set(
-      participants
-        .map((p) => (p.class_name || '').trim())
-        .filter((c) => c.length > 0 && !standardSet.has(c.toLowerCase()))
-    )
-  ).sort((a, b) => a.localeCompare(b, 'id'));
-  return [...standard, ...rombels];
+export function extractAvailableClassOptions(_participants?: Array<{ class_name?: string }>): string[] {
+  return ['7', '8', '9'];
 }
 
 export function parseTargetClassesInput(raw?: unknown): string[] | undefined {

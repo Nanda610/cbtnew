@@ -79,6 +79,7 @@ import {
   normalizeTargetClasses,
   formatTargetClassesLabel,
   doesClassMatchTarget,
+  getGradeNumberFromClassString,
   isAllClassesTarget,
 } from '@/src/types/cbt.ts';
 import { ClassTargetSelector } from './ClassTargetSelector.tsx';
@@ -301,7 +302,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [selectedLoginCardParticipantId, setSelectedLoginCardParticipantId] = useState<string | undefined>(undefined);
   const [newPartNumber, setNewPartNumber] = useState('');
   const [newPartName, setNewPartName] = useState('');
-  const [newPartClass, setNewPartClass] = useState('IX-A');
+  const [newPartClass, setNewPartClass] = useState('9');
   const [newPartNisn, setNewPartNisn] = useState('');
 
   // Exam Form Modal
@@ -442,7 +443,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: `part-${Date.now()}`,
       exam_number: newPartNumber.trim(),
       full_name: newPartName.trim(),
-      class_name: newPartClass.trim(),
+      class_name: getGradeNumberFromClassString(newPartClass) || '7',
       nisn: newPartNisn.trim() || '0000000000',
       is_active: true,
       status: 'BELUM_UJIAN',
@@ -540,7 +541,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               ]);
 
               const className =
-                findCol(row, ['Kelas', 'Kelas / Rombel', 'Rombel', 'Tingkat', 'Class']) || 'IX-A';
+                getGradeNumberFromClassString(findCol(row, ['Kelas', 'Kelas / Rombel', 'Rombel', 'Tingkat', 'Class']) || '') || '7';
 
               const nisn =
                 findCol(row, ['NISN', 'NIS', 'Nomor Induk', 'NISN / NIS']) || '0090000000';
@@ -3967,8 +3968,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <ClassTargetSelector
                         value={currentExamObj?.target_classes}
                         onChange={handleUpdateCurrentExamTargetClasses}
-        preferredClasses={bankQuestionClassFilter !== 'ALL' ? [bankQuestionClassFilter] : currentExamObj?.target_classes}
-        availableClasses={availableClassOptions}
+                        availableClasses={['7', '8', '9']}
                         label={`Pemilihan Kelas Ujian Sekolah (${currentExamObj?.subject_name || 'Mapel Aktif'})`}
                         helperText="Menentukan kelas mana saja yang berhak mengikuti ujian sekolah untuk mata pelajaran ini."
                         compact
@@ -3994,11 +3994,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white font-semibold outline-none cursor-pointer"
                       >
                         <option value="ALL">Semua Kelas ({gradeQuestionCounts.all} soal)</option>
-                        {availableClassOptions.map((cls) => (
-                          <option key={cls} value={cls}>
-                            {cls}
-                          </option>
-                        ))}
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
                       </select>
                     </div>
                   </div>
@@ -5580,12 +5578,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Kelas</label>
-                <input
-                  type="text"
+                <select
                   value={newPartClass}
                   onChange={(e) => setNewPartClass(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 outline-none"
-                />
+                >
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                </select>
               </div>
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">NISN</label>
