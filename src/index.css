@@ -69,7 +69,13 @@
   button:not(.printable-element),
   nav,
   .sticky,
-  .fixed:not(.print-visible):not(#printable-pembahasan-modal) {
+  .fixed:not(.print-visible):not(#printable-pembahasan-modal):not(#printable-official-doc) {
     display: none !important;
+  }
+
+  #printable-official-doc,
+  #printable-official-doc .printable-sheet,
+  #printable-official-doc .printable-sheet * {
+    visibility: visible !important;
   }
 }

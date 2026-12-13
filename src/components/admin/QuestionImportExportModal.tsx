@@ -40,6 +40,7 @@ interface QuestionImportExportModalProps {
   onClose: () => void;
   exams: Exam[];
   selectedExamId: string;
+  preferredClasses?: string[];
   availableClasses?: string[];
   onQuestionsImported: (newQuestions: Question[], targetExamId: string, mode: 'append' | 'replace') => void;
   allQuestions: Question[];
@@ -50,6 +51,7 @@ export const QuestionImportExportModal: React.FC<QuestionImportExportModalProps>
   onClose,
   exams,
   selectedExamId,
+  preferredClasses,
   availableClasses = [...STANDARD_SMP_CLASS_LEVELS],
   onQuestionsImported,
   allQuestions,
@@ -73,9 +75,11 @@ export const QuestionImportExportModal: React.FC<QuestionImportExportModalProps>
     if (selectedExamId) {
       setTargetExam(selectedExamId);
       const ex = exams.find((e) => e.id === selectedExamId);
-      setTargetClasses(normalizeTargetClasses(ex?.target_classes));
+      setTargetClasses(
+        normalizeTargetClasses(preferredClasses && preferredClasses.length > 0 ? preferredClasses : ex?.target_classes)
+      );
     }
-  }, [selectedExamId, exams, isOpen]);
+  }, [selectedExamId, exams, isOpen, preferredClasses]);
 
   if (!isOpen) return null;
 

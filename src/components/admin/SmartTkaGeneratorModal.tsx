@@ -332,11 +332,16 @@ export const SmartTkaGeneratorModal: React.FC<SmartTkaGeneratorModalProps> = ({
         data.source_mode || 'gemini-ai'
       );
     } catch (err: any) {
-      setErrorMessage(
-        err?.message ||
-          'Gagal menghubungi layanan Generator TKA AI di server. Anda dapat mencoba ulang atau memakai Generator LKS Offline.'
-      );
-      setCanOfferOfflineFallback(true);
+      try {
+        runOfflineBatch();
+        return;
+      } catch {
+        setErrorMessage(
+          err?.message ||
+            'Gagal menghubungi layanan Generator TKA AI di server. Anda dapat mencoba ulang atau memakai Generator LKS Offline.'
+        );
+        setCanOfferOfflineFallback(true);
+      }
     } finally {
       setIsGenerating(false);
     }

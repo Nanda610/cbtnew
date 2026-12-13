@@ -83,6 +83,40 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
   const sessionLabelText =
     activeSessionFilter === 0 ? 'Semua Sesi (Seluruh Peserta)' : `Sesi ${activeSessionFilter}`;
 
+  const schoolName = settings.school_name || reportMeta.schoolName || 'Satuan Pendidikan';
+  const eventName = settings.exam_event_name || reportMeta.examEventName || 'Ujian Berbasis Komputer';
+  const academicYear = settings.academic_year || reportMeta.academicYear || '';
+  const cityName = settings.school_city || reportMeta.locationCity || 'Pasuruan';
+  const headName = settings.headmaster_name || 'Kepala Sekolah';
+  const headNip = settings.headmaster_nip || '';
+  const proctorName = settings.proctor_name || reportMeta.chiefProctorName || 'Proktor Ujian';
+  const proctorNip = settings.proctor_nip || reportMeta.chiefProctorNip || '';
+  const supervisorName = settings.supervisor_name || sessionProctors[0]?.fullName || 'Pengawas Ruang';
+  const supervisorNip = settings.supervisor_nip || sessionProctors[0]?.nip || '';
+  const uploadSignature = (field: 'signature_url' | 'proctor_signature_url' | 'supervisor_signature_url', file?: File) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => handleUpdateKopField({ [field]: String(reader.result || '') });
+    reader.readAsDataURL(file);
+  };
+  const signatureBlock = (
+    title: string,
+    name: string,
+    nip: string,
+    signatureUrl?: string,
+    showStamp = false
+  ) => (
+    <div className="text-center text-xs min-w-[180px]">
+      <p className="font-bold">{title}</p>
+      <div className="relative mx-auto mt-2 flex h-20 w-36 items-center justify-center">
+        {showStamp && settings.stamp_url && <img src={settings.stamp_url} alt="Stempel" className="absolute h-16 opacity-80" />}
+        {signatureUrl && <img src={signatureUrl} alt={`TTD ${title}`} className="relative z-10 max-h-16 object-contain" />}
+      </div>
+      <p className="font-bold uppercase underline">{name}</p>
+      <p className="font-mono text-[11px]">NIP. {nip || '............................'}</p>
+    </div>
+  );
+
   const sessionTimeLabel =
     activeSessionFilter === 0 ? '07:30 - 15:00 WIB (Semua Shift)' :
     activeSessionFilter === 1 ? '07:30 - 09:30 WIB' :
@@ -92,7 +126,7 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
     activeSessionFilter === 5 ? '18:30 - 20:30 WIB' : '21:00 - 23:00 WIB';
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div id="printable-official-doc" className="print-visible fixed inset-0 z-[80] bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-start p-2 sm:p-4 overflow-y-auto">
       {/* Action Header Bar (Hidden during window.print()) */}
       <div className="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-t-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-white print:hidden shrink-0 shadow-2xl">
         <div className="flex items-center gap-2 flex-wrap">
@@ -134,6 +168,18 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
             <Upload className="w-3.5 h-3.5" />
             <span>{showKopUploader ? 'Tutup Pengaturan KOP' : 'Upload / Atur KOP Sekolah'}</span>
           </button>
+          <label className="cursor-pointer rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-bold text-slate-200">
+            TTD Kepala
+            <input type="file" accept="image/*" className="hidden" onChange={(event) => uploadSignature('signature_url', event.target.files?.[0])} />
+          </label>
+          <label className="cursor-pointer rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-bold text-slate-200">
+            TTD Pengawas
+            <input type="file" accept="image/*" className="hidden" onChange={(event) => uploadSignature('supervisor_signature_url', event.target.files?.[0])} />
+          </label>
+          <label className="cursor-pointer rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-bold text-slate-200">
+            TTD Proktor
+            <input type="file" accept="image/*" className="hidden" onChange={(event) => uploadSignature('proctor_signature_url', event.target.files?.[0])} />
+          </label>
           <button
             type="button"
             onClick={handlePrint}
@@ -401,14 +447,14 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
                   DAFTAR HADIR PESERTA UJIAN BERBASIS KOMPUTER (CBT)
                 </h2>
                 <p className="text-xs font-bold mt-1 uppercase text-gray-800">
-                  {reportMeta.examEventName || 'TES KEMAMPUAN AKADEMIK (TKA)'}
+                  {eventName}
                 </p>
               </div>
 
               {/* Metadata Table Header */}
               <div className="grid grid-cols-2 gap-x-8 text-xs font-serif mb-5 leading-snug">
                 <div className="space-y-1">
-                  <div className="flex"><span className="w-32 font-bold">Satuan Pendidikan</span><span>: {reportMeta.schoolName || settings.school_name}</span></div>
+                  <div className="flex"><span className="w-32 font-bold">Satuan Pendidikan</span><span>: {schoolName}</span></div>
                   <div className="flex"><span className="w-32 font-bold">Mata Pelajaran</span><span>: {reportMeta.subjectName || 'Bahasa Indonesia & Matematika'}</span></div>
                   <div className="flex"><span className="w-32 font-bold">Hari, Tanggal</span><span>: {formattedDayName}, {formattedDateString}</span></div>
                 </div>
@@ -470,32 +516,10 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
               </table>
 
               {/* Signatures Footer */}
-              <div className="flex justify-between items-end text-xs pt-4 font-serif">
-                <div className="text-center space-y-12">
-                  <div>
-                    <p>Proktor Ujian,</p>
-                    <p className="mt-1 font-bold">Sesi {selectedSessionNumber}</p>
-                  </div>
-                  <div className="pt-6">
-                    <p className="font-bold underline uppercase">{reportMeta.chiefProctorName}</p>
-                    <p className="font-mono text-[11px]">NIP. {reportMeta.chiefProctorNip}</p>
-                  </div>
-                </div>
-
-                <div className="text-center space-y-12">
-                  <div>
-                    <p>{reportMeta.locationCity}, {formattedDateString}</p>
-                    <p className="mt-1 font-bold">Pengawas Ruang Ujian,</p>
-                  </div>
-                  <div className="pt-6">
-                    <p className="font-bold underline uppercase">
-                      {sessionProctors[0]?.fullName || '( ................................................ )'}
-                    </p>
-                    <p className="font-mono text-[11px]">
-                      NIP. {sessionProctors[0]?.nip || '................................................'}
-                    </p>
-                  </div>
-                </div>
+              <div className="grid grid-cols-3 gap-4 pt-4 font-serif">
+                {signatureBlock('Kepala Sekolah', headName, headNip, settings.signature_url, true)}
+                {signatureBlock('Pengawas Ruang', supervisorName, supervisorNip, settings.supervisor_signature_url)}
+                {signatureBlock(`Proktor, ${cityName}`, proctorName, proctorNip, settings.proctor_signature_url)}
               </div>
             </div>
           )}
@@ -508,21 +532,21 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
                   DAFTAR HADIR PENGAWAS RUANG UJIAN
                 </h2>
                 <p className="text-xs font-bold mt-1 uppercase text-gray-800">
-                  {reportMeta.examEventName || 'TES KEMAMPUAN AKADEMIK (TKA)'}
+                  {eventName}
                 </p>
               </div>
 
               {/* Metadata Table Header */}
               <div className="grid grid-cols-2 gap-x-8 text-xs font-serif mb-5 leading-snug">
                 <div className="space-y-1">
-                  <div className="flex"><span className="w-32 font-bold">Satuan Pendidikan</span><span>: {reportMeta.schoolName || settings.school_name}</span></div>
+                  <div className="flex"><span className="w-32 font-bold">Satuan Pendidikan</span><span>: {schoolName}</span></div>
                   <div className="flex"><span className="w-32 font-bold">Mata Pelajaran</span><span>: {reportMeta.subjectName || 'Bahasa Indonesia & Matematika'}</span></div>
                   <div className="flex"><span className="w-32 font-bold">Hari, Tanggal</span><span>: {formattedDayName}, {formattedDateString}</span></div>
                 </div>
                 <div className="space-y-1">
                   <div className="flex"><span className="w-32 font-bold">Sesi Ujian</span><span>: Sesi {selectedSessionNumber} ({sessionTimeLabel})</span></div>
                   <div className="flex"><span className="w-32 font-bold">Ruang / Lab</span><span>: Ruang 0{selectedSessionNumber} / Lab Komputer</span></div>
-                  <div className="flex"><span className="w-32 font-bold">Kota / Kabupaten</span><span>: {reportMeta.locationCity}</span></div>
+                  <div className="flex"><span className="w-32 font-bold">Kota / Kabupaten</span><span>: {cityName}</span></div>
                 </div>
               </div>
 
@@ -563,28 +587,10 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
               </table>
 
               {/* Signatures Footer */}
-              <div className="flex justify-between items-end text-xs pt-6 font-serif">
-                <div className="text-center space-y-12">
-                  <div>
-                    <p className="font-semibold">Kepala Sekolah</p>
-                    <p className="font-bold">{settings.school_name || reportMeta.schoolName}</p>
-                  </div>
-                  <div className="pt-6">
-                    <p className="font-bold underline uppercase">{settings.headmaster_name || reportMeta.chiefProctorName}</p>
-                    <p className="font-mono text-[11px]">NIP. {settings.headmaster_nip || reportMeta.chiefProctorNip}</p>
-                  </div>
-                </div>
-
-                <div className="text-center space-y-12">
-                  <div>
-                    <p>{reportMeta.locationCity}, {formattedDateString}</p>
-                    <p className="font-bold">Proktor Utama Ujian,</p>
-                  </div>
-                  <div className="pt-6">
-                    <p className="font-bold underline uppercase">{reportMeta.chiefProctorName}</p>
-                    <p className="font-mono text-[11px]">NIP. {reportMeta.chiefProctorNip}</p>
-                  </div>
-                </div>
+              <div className="grid grid-cols-3 gap-4 pt-6 font-serif">
+                {signatureBlock('Kepala Sekolah', headName, headNip, settings.signature_url, true)}
+                {signatureBlock('Pengawas Ruang', supervisorName, supervisorNip, settings.supervisor_signature_url)}
+                {signatureBlock(`Proktor, ${cityName}`, proctorName, proctorNip, settings.proctor_signature_url)}
               </div>
             </div>
           )}
@@ -603,7 +609,7 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
 
               {/* Formal Preamble Statement */}
               <p className="text-xs text-justify leading-relaxed mb-4">
-                Pada hari ini <span className="font-bold">{formattedDayName}</span> tanggal <span className="font-bold">{formattedDateString}</span>, telah dilaksanakan <span className="font-bold">{reportMeta.examEventName}</span> mata pelajaran <span className="font-bold">{reportMeta.subjectName}</span> untuk <span className="font-bold">Sesi {selectedSessionNumber}</span> di <span className="font-bold">{reportMeta.schoolName}</span>.
+                Pada hari ini <span className="font-bold">{formattedDayName}</span> tanggal <span className="font-bold">{formattedDateString}</span>, telah dilaksanakan <span className="font-bold">{eventName}</span> untuk <span className="font-bold">{sessionLabelText}</span> di <span className="font-bold">{schoolName}</span>, tahun pelajaran <span className="font-bold">{academicYear}</span>.
               </p>
 
               {/* Formal Audit Section I: Execution Details */}
@@ -611,7 +617,7 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
                 <div className="font-bold border-b border-black/40 pb-1 uppercase mb-2">I. DATA PELAKSANAAN UJIAN</div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <div className="flex"><span className="w-36 font-semibold">1. Satuan Pendidikan</span><span>: {reportMeta.schoolName}</span></div>
+                    <div className="flex"><span className="w-36 font-semibold">1. Satuan Pendidikan</span><span>: {schoolName}</span></div>
                     <div className="flex"><span className="w-36 font-semibold">2. Ruang / Laboratorium</span><span>: Ruang 0{selectedSessionNumber} / Lab Komputer</span></div>
                     <div className="flex"><span className="w-36 font-semibold">3. Sesi Ujian</span><span>: Sesi {selectedSessionNumber} ({sessionTimeLabel})</span></div>
                   </div>
@@ -661,32 +667,10 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
               <div className="pt-2 text-xs font-serif">
                 <p className="mb-4">Demikian Berita Acara ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.</p>
                 
-                <div className="grid grid-cols-2 gap-8 text-center pt-2">
-                  <div className="space-y-12">
-                    <div>
-                      <p>Pengawas Ruang Ujian,</p>
-                      <p className="font-bold">Sesi {selectedSessionNumber}</p>
-                    </div>
-                    <div>
-                      <p className="font-bold underline uppercase">
-                        {sessionProctors[0]?.fullName || 'Drs. Supriyanto, M.Pd.'}
-                      </p>
-                      <p className="font-mono text-[11px]">
-                        NIP. {sessionProctors[0]?.nip || '19750812 199903 1 004'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-12">
-                    <div>
-                      <p>{reportMeta.locationCity}, {formattedDateString}</p>
-                      <p className="font-bold">Proktor Utama Ujian,</p>
-                    </div>
-                    <div>
-                      <p className="font-bold underline uppercase">{reportMeta.chiefProctorName}</p>
-                      <p className="font-mono text-[11px]">NIP. {reportMeta.chiefProctorNip}</p>
-                    </div>
-                  </div>
+                <div className="grid grid-cols-3 gap-4 pt-2">
+                  {signatureBlock('Kepala Sekolah', headName, headNip, settings.signature_url, true)}
+                  {signatureBlock('Pengawas Ruang', supervisorName, supervisorNip, settings.supervisor_signature_url)}
+                  {signatureBlock(`Proktor, ${cityName}, ${formattedDateString}`, proctorName, proctorNip, settings.proctor_signature_url)}
                 </div>
               </div>
 

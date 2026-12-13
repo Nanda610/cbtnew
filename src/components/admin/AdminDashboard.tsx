@@ -117,6 +117,7 @@ import {
   markParticipantDeleted,
   recoverAllMissingParticipants,
   saveQuestions,
+  mergeQuestionBanks,
   getDeletedQuestions,
   archiveDeletedQuestions,
   removeDeletedQuestions,
@@ -1334,7 +1335,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         question_number: qNum,
         question_type: data.question_type,
         cognitive_level: data.cognitive_level,
-        target_classes: normalizeTargetClasses(data.target_classes || activeExam?.target_classes),
+        target_classes: normalizeTargetClasses(
+          bankQuestionClassFilter !== 'ALL' ? [bankQuestionClassFilter] : data.target_classes || activeExam?.target_classes
+        ),
         score_weight: data.score_weight || 10,
         question_text: data.question_text,
         image_url: data.image_url || undefined,
@@ -1362,22 +1365,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       };
     });
 
-    const existingFingerprints = new Set(
-      questions.filter((question) => question.exam_id === targetExamId).map((question) => questionFingerprint(question))
-    );
-    const uniqueCreated = createdQuestions.filter((question) => {
-      const fingerprint = questionFingerprint(question);
-      if (existingFingerprints.has(fingerprint)) return false;
-      existingFingerprints.add(fingerprint);
-      return true;
-    });
+    const existingIds = new Set(questions.map((question) => question.id));
+    const uniqueCreated = createdQuestions.filter((question) => !existingIds.has(question.id));
     if (uniqueCreated.length === 0) {
       setResetToast('Semua soal hasil generator sudah ada di bank soal.');
       setTimeout(() => setResetToast(''), 3500);
       return;
     }
 
-    const updated = dedupeQuestions([...questions, ...uniqueCreated]);
+    const updated = mergeQuestionBanks(questions, uniqueCreated);
     onUpdateQuestions(updated);
     saveQuestions(updated);
     if (selectedExamForQuestions !== targetExamId) {
@@ -4011,7 +4007,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <ClassTargetSelector
                         value={currentExamObj?.target_classes}
                         onChange={handleUpdateCurrentExamTargetClasses}
-                        availableClasses={availableClassOptions}
+        preferredClasses={bankQuestionClassFilter !== 'ALL' ? [bankQuestionClassFilter] : currentExamObj?.target_classes}
+        availableClasses={availableClassOptions}
                         label={`Pemilihan Kelas Ujian Sekolah (${currentExamObj?.subject_name || 'Mapel Aktif'})`}
                         helperText="Menentukan kelas mana saja yang berhak mengikuti ujian sekolah untuk mata pelajaran ini."
                         compact

@@ -106,6 +106,12 @@ export interface InstitutionSettings {
   headmaster_city_date?: string;
   signature_url?: string; // Tanda Tangan Kepala Sekolah (Data URL/Image)
   stamp_url?: string; // Stempel Resmi Sekolah (Data URL/Image)
+  proctor_name?: string;
+  proctor_nip?: string;
+  proctor_signature_url?: string;
+  supervisor_name?: string;
+  supervisor_nip?: string;
+  supervisor_signature_url?: string;
   custom_watermark_url?: string; // Foto Watermark Kustom (Data URL/Image)
   kop_logo_url?: string; // Logo KOP Pertama / Kiri (Kemendikbudristek / Pemda) (Data URL/Image)
   kop_secondary_logo_url?: string; // Logo KOP Kedua / Kanan (Logo Sekolah / Tut Wuri / Kustom) (Data URL/Image)
