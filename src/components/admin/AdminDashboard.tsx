@@ -315,9 +315,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [examFormTargetClasses, setExamFormTargetClasses] = useState<string[]>(['ALL']);
 
   // Question Form
-  const [selectedExamForQuestions, setSelectedExamForQuestions] = useState<string>(
-    exams[0]?.id || ''
-  );
+  const [selectedExamForQuestions, setSelectedExamForQuestions] = useState<string>('ALL');
   const [bankQuestionClassFilter, setBankQuestionClassFilter] = useState<string>('ALL');
   const [questionPageSize, setQuestionPageSize] = useState(20);
   const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>([]);
@@ -325,7 +323,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [showDeletedQuestionHistory, setShowDeletedQuestionHistory] = useState(false);
   const [selectedArchiveIds, setSelectedArchiveIds] = useState<string[]>([]);
   const [selectedResultIds, setSelectedResultIds] = useState<string[]>([]);
-  const [includeAllClassQuestionsInTab, setIncludeAllClassQuestionsInTab] = useState<boolean>(false);
+  const [includeAllClassQuestionsInTab, setIncludeAllClassQuestionsInTab] = useState<boolean>(true);
   const [examClassFilter, setExamClassFilter] = useState<'ALL' | 'Kelas 7' | 'Kelas 8' | 'Kelas 9' | 'SHARED'>('ALL');
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
   const [isSmartGeneratorOpen, setIsSmartGeneratorOpen] = useState(false);
@@ -999,7 +997,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleSaveQuestion = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!qText || !selectedExamForQuestions) return;
+    const targetExamId = selectedExamForQuestions === 'ALL' ? exams[0]?.id || '' : selectedExamForQuestions;
+    if (!qText || !targetExamId) return;
 
     const baseQuestionData = {
       question_type: qType,
@@ -1074,9 +1073,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       // Create
       const newQuestion: Question = {
         id: `q-${Date.now()}`,
-        exam_id: selectedExamForQuestions,
+        exam_id: targetExamId,
         question_number:
-          questions.filter((q) => q.exam_id === selectedExamForQuestions).length + 1,
+          questions.filter((q) => q.exam_id === targetExamId).length + 1,
         ...baseQuestionData,
       };
       const updated = [...questions, newQuestion];
@@ -1086,6 +1085,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     setIsQuestionModalOpen(false);
   };
+
+  React.useEffect(() => {
+    if (localStorage.getItem('cbt_remove_invisible_questions_v1')) return;
+    const knownExamIds = new Set(exams.map((exam) => exam.id));
+    if (knownExamIds.size === 0) return;
+    const current = getQuestions();
+    const hidden = current.filter(
+      (question) => !question.question_text?.trim() || !knownExamIds.has(question.exam_id)
+    );
+    if (hidden.length > 0) {
+      tombstoneQuestionIds(hidden.map((question) => question.id));
+      const kept = current.filter((question) => !hidden.some((item) => item.id === question.id));
+      saveQuestions(kept);
+      onUpdateQuestions(kept);
+    }
+    localStorage.setItem('cbt_remove_invisible_questions_v1', '1');
+  }, [exams]);
 
   React.useEffect(() => {
     const refreshArchive = () => setDeletedQuestionArchive(getDeletedQuestions());
@@ -1697,7 +1713,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     () => extractAvailableClassOptions(participants),
     [participants]
   );
-  const currentExamQuestions = questions.filter((q) => q.exam_id === selectedExamForQuestions);
+  const currentExamQuestions = selectedExamForQuestions === 'ALL'
+    ? questions
+    : questions.filter((q) => q.exam_id === selectedExamForQuestions);
   const gradeQuestionCounts = React.useMemo(() => {
     const all = currentExamQuestions.length;
     const kelas7 = currentExamQuestions.filter(
@@ -1713,14 +1731,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return { all, kelas7, kelas8, kelas9, sharedAll };
   }, [currentExamQuestions]);
 
-  const filteredBankQuestions =
-    bankQuestionClassFilter === 'ALL'
-      ? currentExamQuestions
-      : currentExamQuestions.filter((q) =>
-          isAllClassesTarget(q.target_classes)
-            ? includeAllClassQuestionsInTab
-            : doesClassMatchTarget(bankQuestionClassFilter, q.target_classes)
-        );
+  const filteredBankQuestions = currentExamQuestions;
   const currentExamObj = exams.find((e) => e.id === selectedExamForQuestions);
 
   return (
@@ -3833,6 +3844,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       }}
                       className="bg-slate-950 border border-slate-700 hover:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none cursor-pointer max-w-full sm:max-w-md"
                     >
+                      <option value="ALL">Semua mapel — tampilkan seluruh soal</option>
                       <optgroup label="── 10 MAPEL UMUM SMP (DIKDASMEN TKA 2026) ──">
                         {exams
                           .filter((ex) => generalSubjectNames.includes(ex.subject_name))
