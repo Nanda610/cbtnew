@@ -24,6 +24,7 @@ import {
   STANDARD_SMP_CLASS_LEVELS,
   normalizeTargetClasses,
   formatTargetClassesLabel,
+  getGradeNumberFromClassString,
 } from '@/src/types/cbt.ts';
 import {
   downloadQuestionTemplateExcel,
@@ -58,9 +59,7 @@ export const QuestionImportExportModal: React.FC<QuestionImportExportModalProps>
 }) => {
   const [activeTab, setActiveTab] = useState<'IMPORT' | 'TEMPLATE' | 'EXPORT'>('IMPORT');
   const [targetExam, setTargetExam] = useState<string>(selectedExamId || exams[0]?.id || '');
-  const [targetClasses, setTargetClasses] = useState<string[]>(() =>
-    normalizeTargetClasses(exams.find((e) => e.id === (selectedExamId || exams[0]?.id))?.target_classes)
-  );
+  const [lockedClass, setLockedClass] = useState<'7' | '8' | '9'>('7');
   const [importMode, setImportMode] = useState<'append' | 'replace'>('append');
 
   // File upload & parsing state
@@ -75,9 +74,8 @@ export const QuestionImportExportModal: React.FC<QuestionImportExportModalProps>
     if (selectedExamId) {
       setTargetExam(selectedExamId);
       const ex = exams.find((e) => e.id === selectedExamId);
-      setTargetClasses(
-        normalizeTargetClasses(preferredClasses && preferredClasses.length > 0 ? preferredClasses : ex?.target_classes)
-      );
+      const preferred = (preferredClasses || []).map((item) => getGradeNumberFromClassString(item)).find(Boolean);
+      if (preferred) setLockedClass(preferred);
     }
   }, [selectedExamId, exams, isOpen, preferredClasses]);
 
@@ -111,7 +109,7 @@ export const QuestionImportExportModal: React.FC<QuestionImportExportModalProps>
 
     try {
       const startNum = importMode === 'append' ? examQuestionsCount + 1 : 1;
-      const result = await parseUploadedQuestionFile(file, targetExam, startNum, targetClasses);
+      const result = await parseUploadedQuestionFile(file, targetExam, startNum, [lockedClass]);
       if (result.validQuestions.length === 0) {
         setParseError('Tidak ada soal valid yang berhasil diekstrak dari file ini. Periksa kembali struktur file.');
       } else {
@@ -128,12 +126,11 @@ export const QuestionImportExportModal: React.FC<QuestionImportExportModalProps>
     if (!parseResult || parseResult.validQuestions.length === 0) return;
 
     // Attach targetExam & target_classes correctly to all questions
-    const normalizedDefaultClasses = normalizeTargetClasses(targetClasses);
     const finalQuestions = parseResult.validQuestions.map((q, idx) => ({
       ...q,
-      id: q.id || `import_${targetExam}_${Date.now()}_${idx}`,
+      id: q.id || `import_${targetExam}_${lockedClass}_${Date.now()}_${idx}`,
       exam_id: targetExam,
-      target_classes: normalizedDefaultClasses,
+      target_classes: [lockedClass],
       question_number: importMode === 'append' ? examQuestionsCount + idx + 1 : idx + 1,
     }));
 
@@ -308,14 +305,22 @@ export const QuestionImportExportModal: React.FC<QuestionImportExportModalProps>
               </div>
 
               {/* Target Class Selection for Imported Questions */}
-              <ClassTargetSelector
-                value={targetClasses}
-                onChange={setTargetClasses}
-                availableClasses={availableClasses}
-                label="Pilih Kelas Target Soal yang Diimpor"
-                helperText="Otomatis diterapkan ke semua soal yang diimpor jika kolom 'Kelas Target' di dalam file tidak diisi."
-                compact
-              />
+              <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3">
+                <p className="text-xs font-bold text-amber-100">Kelas terkunci untuk seluruh soal dalam file</p>
+                <div className="mt-2 flex gap-2">
+                  {(['7', '8', '9'] as const).map((grade) => (
+                    <button
+                      key={grade}
+                      type="button"
+                      onClick={() => setLockedClass(grade)}
+                      className={`rounded-lg px-4 py-2 text-sm font-black ${lockedClass === grade ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-200'}`}
+                    >
+                      {grade}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] text-amber-200/80">Kelas di dalam file diabaikan. Semua soal yang diimpor dikunci ke kelas {lockedClass} dan tidak berubah sendiri.</p>
+              </div>
 
               {/* Upload Dropzone */}
               <div

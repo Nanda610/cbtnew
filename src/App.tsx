@@ -25,6 +25,7 @@ import {
   getActiveSession,
   saveActiveSession,
   initOnlineRealtimeSync,
+  hydratePermanentQuestionBank,
   rotateExamTokenIfExpired,
 } from '@/src/lib/storage.ts';
 import { StudentLogin } from '@/src/components/cbt/StudentLogin.tsx';
@@ -72,6 +73,7 @@ export default function App() {
 
     // Initialize Cloud Firestore real-time listeners and multi-client sync
     initOnlineRealtimeSync();
+    void hydratePermanentQuestionBank();
     const handleSync = (e?: Event) => {
       // Ignore high-frequency monitoring feed/camera frame broadcasts to prevent full app re-renders
       if (e && 'detail' in e) {

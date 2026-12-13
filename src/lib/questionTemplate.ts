@@ -297,6 +297,39 @@ export interface ParseResult {
 /**
  * Parses uploaded JSON or Excel/CSV file content into CBT Question array
  */
+function cell(row: Record<string, unknown>, names: string[]): unknown {
+  const entries = Object.entries(row);
+  for (const name of names) {
+    const found = entries.find(([key]) => key.trim().toLowerCase() === name.toLowerCase());
+    if (found && String(found[1] ?? '').trim()) return found[1];
+  }
+  return '';
+}
+
+function readQuestionRows(workbook: XLSX.WorkBook): Array<Record<string, unknown>> {
+  for (const name of workbook.SheetNames) {
+    const sheet = workbook.Sheets[name];
+    const direct = XLSX.utils.sheet_to_json(sheet, { defval: '' }) as Array<Record<string, unknown>>;
+    if (direct.some((row) => String(cell(row, ['Teks Soal', 'Soal', 'question_text', 'Pertanyaan', 'Isi Soal'])).trim())) {
+      return direct;
+    }
+    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' }) as unknown[][];
+    const headerIndex = matrix.findIndex((line) =>
+      line.some((value) => /soal|pertanyaan|question/i.test(String(value || '')))
+    );
+    if (headerIndex < 0) continue;
+    const headers = matrix[headerIndex].map((value) => String(value || '').trim());
+    return matrix.slice(headerIndex + 1).map((line) => {
+      const row: Record<string, unknown> = {};
+      headers.forEach((header, index) => {
+        if (header) row[header] = line[index];
+      });
+      return row;
+    }).filter((row) => Object.values(row).some((value) => String(value || '').trim()));
+  }
+  return [];
+}
+
 export async function parseUploadedQuestionFile(
   file: File,
   targetExamId: string,
@@ -358,9 +391,7 @@ export async function parseUploadedQuestionFile(
       if (imageUrl) withImages++;
       byType[qType] = (byType[qType] || 0) + 1;
 
-      const parsedClasses =
-        parseTargetClassesInput(q.target_classes || q.kelas_target || q.kelas) ||
-        (defaultTargetClasses ? normalizeTargetClasses(defaultTargetClasses) : undefined);
+      const parsedClasses = normalizeTargetClasses(defaultTargetClasses);
 
       const newQ: Question = {
         id: `q-imp-${Date.now()}-${idx}`,
@@ -430,9 +461,7 @@ export async function parseUploadedQuestionFile(
     // Excel or CSV parsing
     const buffer = await file.arrayBuffer();
     const wb = XLSX.read(buffer, { type: 'array' });
-    const wsName = wb.SheetNames[0];
-    const ws = wb.Sheets[wsName];
-    const rows = XLSX.utils.sheet_to_json(ws) as Array<Record<string, unknown>>;
+    const rows = readQuestionRows(wb);
 
     if (rows.length === 0) {
       throw new Error('Sheet data kosong atau tidak ada baris soal yang terdeteksi.');
@@ -441,7 +470,7 @@ export async function parseUploadedQuestionFile(
     rows.forEach((row, idx) => {
       const rowNum = idx + 2; // considering 1st row as header
       const questionText = String(
-        row['Teks Soal'] || row['Soal'] || row['question_text'] || row['Pertanyaan'] || ''
+        cell(row, ['Teks Soal', 'Soal', 'question_text', 'Pertanyaan', 'Isi Soal', 'Uraian Soal'])
       ).trim();
 
       if (!questionText) {
@@ -466,10 +495,7 @@ export async function parseUploadedQuestionFile(
       if (imageUrl) withImages++;
       byType[qType] = (byType[qType] || 0) + 1;
 
-      const parsedClasses =
-        parseTargetClassesInput(
-          row['Kelas Target'] || row['Target Kelas'] || row['Kelas'] || row['target_classes']
-        ) || (defaultTargetClasses ? normalizeTargetClasses(defaultTargetClasses) : undefined);
+      const parsedClasses = normalizeTargetClasses(defaultTargetClasses);
 
       const q: Question = {
         id: `q-imp-${Date.now()}-${idx}`,
@@ -487,12 +513,12 @@ export async function parseUploadedQuestionFile(
       };
 
       if (qType === 'PG_SEDERHANA') {
-        q.option_a = String(row['Pilihan A'] || row['Opsi A'] || row['A'] || 'A');
-        q.option_b = String(row['Pilihan B'] || row['Opsi B'] || row['B'] || 'B');
-        q.option_c = String(row['Pilihan C'] || row['Opsi C'] || row['C'] || 'C');
-        q.option_d = String(row['Pilihan D'] || row['Opsi D'] || row['D'] || 'D');
+        q.option_a = String(cell(row, ['Pilihan A', 'Opsi A', 'A', 'option_a']) || 'A');
+        q.option_b = String(cell(row, ['Pilihan B', 'Opsi B', 'B', 'option_b']) || 'B');
+        q.option_c = String(cell(row, ['Pilihan C', 'Opsi C', 'C', 'option_c']) || 'C');
+        q.option_d = String(cell(row, ['Pilihan D', 'Opsi D', 'D', 'option_d']) || 'D');
         if (row['Pilihan E'] || row['E']) q.option_e = String(row['Pilihan E'] || row['E']);
-        const rawAns = String(row['Kunci Jawaban'] || row['Kunci'] || 'A').trim().toUpperCase();
+        const rawAns = String(cell(row, ['Kunci Jawaban', 'Kunci', 'Jawaban', 'correct_answer']) || 'A').trim().toUpperCase();
         q.correct_answer = (['A', 'B', 'C', 'D'].includes(rawAns) ? rawAns : 'A') as any;
       } else if (qType === 'PG_KOMPLEKS') {
         q.complex_options = [

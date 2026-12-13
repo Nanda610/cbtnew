@@ -1418,8 +1418,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     if (initialQuestion) {
       const updatedQuestions = [...questions, initialQuestion];
-      onUpdateQuestions(updatedQuestions);
-      saveQuestions(updatedQuestions);
+    onUpdateQuestions(updatedQuestions);
+    saveQuestions(updatedQuestions);
+    const lockedClass = newQuestions[0]?.target_classes?.[0];
+    if (lockedClass === '7' || lockedClass === '8' || lockedClass === '9') {
+      setBankQuestionClassFilter(lockedClass);
+    }
+    setSelectedExamForQuestions(targetExamId);
     }
 
     // Direct user right into the newly created MAPEL in Bank Soal

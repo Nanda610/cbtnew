@@ -37,6 +37,7 @@ import {
   upsertSupabaseDocument,
   fetchAllSupabaseDocuments,
 } from './supabase.ts';
+import { saveQuestionBankPermanent, loadQuestionBankPermanent } from './questionBankStore.ts';
 import {
   startFirestoreRealtimeSync,
   stopFirestoreRealtimeSync,
@@ -2105,12 +2106,24 @@ export function removeDeletedQuestions(archiveIds: string[]): Question[] {
   return removed;
 }
 
+export async function hydratePermanentQuestionBank(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const stored = await loadQuestionBankPermanent().catch(() => []);
+  if (stored.length === 0) return;
+  const merged = mergeQuestionBanks(getQuestions(), stored);
+  localStorage.setItem(QUESTIONS_KEY, JSON.stringify(merged));
+  localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(merged));
+  localStorage.setItem('cbt_questions_saved_at', String(Date.now()));
+  notifyDataChanged('questions');
+}
+
 export function saveQuestions(questions: Question[]): void {
   if (typeof window === 'undefined') return;
   const uniqueQuestions = mergeQuestionBanks(questions);
   localStorage.setItem(QUESTIONS_KEY, JSON.stringify(uniqueQuestions));
   localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(uniqueQuestions));
   localStorage.setItem('cbt_questions_saved_at', String(Date.now()));
+  saveQuestionBankPermanent(uniqueQuestions).catch(() => {});
   markAdminRevision('questions');
   notifyDataChanged('questions');
 
