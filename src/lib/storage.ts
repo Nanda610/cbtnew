@@ -950,6 +950,53 @@ export function purgeLegacyLocalDataOnce(): boolean {
 
 let sseReconnectTimer: NodeJS.Timeout | null = null;
 
+export async function syncSnapshotFromServer(isVercelHost: boolean): Promise<void> {
+  try {
+    const response = await fetch('/api/sync/all', { cache: 'no-store' });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!data) return;
+    const applyRemote = (kind: string, revision: number, key: string) =>
+      !isVercelHost || shouldApplyRemoteUpdate(kind, revision, key);
+    let hasChanges = false;
+    if (data.settings && applyRemote('settings', data.revisions?.settings || 0, SETTINGS_KEY)) {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(data.settings));
+      hasChanges = true;
+    }
+    if (Array.isArray(data.exams) && applyRemote('exams', data.revisions?.exams || 0, EXAMS_KEY)) {
+      localStorage.setItem(EXAMS_KEY, JSON.stringify(data.exams));
+      hasChanges = true;
+    }
+    if (Array.isArray(data.participants) && applyRemote('participants', data.revisions?.participants || 0, PARTICIPANTS_KEY)) {
+      saveParticipantsLocalOnly(data.participants);
+      hasChanges = true;
+    }
+    if (Array.isArray(data.questions) && data.questions.length > 0 && applyRemote('questions', data.revisions?.questions || 0, QUESTIONS_KEY)) {
+      localStorage.setItem(QUESTIONS_KEY, JSON.stringify(data.questions));
+      localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(data.questions));
+      hasChanges = true;
+    }
+    if (Array.isArray(data.accounts) && applyRemote('accounts', data.revisions?.accounts || 0, ACCOUNTS_KEY)) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(data.accounts));
+      hasChanges = true;
+    }
+    if (Array.isArray(data.scheduleSessions) && applyRemote('schedules', data.revisions?.schedules || 0, SCHEDULE_SESSIONS_KEY)) {
+      localStorage.setItem(SCHEDULE_SESSIONS_KEY, JSON.stringify(data.scheduleSessions));
+      hasChanges = true;
+    }
+    if (Array.isArray(data.results)) {
+      const byId = new Map<string, ExamResult>();
+      getExamResults().forEach((r) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+      data.results.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+      localStorage.setItem(RESULTS_KEY, JSON.stringify(Array.from(byId.values())));
+      hasChanges = true;
+    }
+    if (hasChanges) notifyDataChanged('sse_resync');
+  } catch (error) {
+    console.warn('[Sync] snapshot refresh failed:', error);
+  }
+}
+
 export function initOnlineRealtimeSync(): void {
   if (typeof window === 'undefined' || !('EventSource' in window)) return;
   if (isOfflineModeEnabled()) {
@@ -1101,7 +1148,7 @@ export function initOnlineRealtimeSync(): void {
 
         switch (type) {
           case 'settings':
-            if (data && shouldApplyRemoteUpdate('settings', 0, SETTINGS_KEY)) {
+            if (data && (!isVercelHost || shouldApplyRemoteUpdate('settings', 0, SETTINGS_KEY))) {
               localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
               notifyDataChanged('settings');
             }
@@ -1161,6 +1208,12 @@ export function initOnlineRealtimeSync(): void {
             }
             break;
           case 'questions':
+            if (Array.isArray(data)) {
+              localStorage.setItem(QUESTIONS_KEY, JSON.stringify(data));
+              localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(data));
+              localStorage.setItem('cbt_questions_saved_at', String(Date.now()));
+              notifyDataChanged('questions');
+            }
             break;
           case 'results':
             if (Array.isArray(data)) {
@@ -1221,9 +1274,12 @@ export function initOnlineRealtimeSync(): void {
       }
     });
 
+    // Backup path: if the realtime channel drops, pull a full snapshot so
+    // clients never stay out of date during an exam.
     es.onerror = () => {
       es.close();
       sseConnection = null;
+      void syncSnapshotFromServer(isVercelHost);
       if (!sseReconnectTimer) {
         sseReconnectTimer = setTimeout(() => {
           sseReconnectTimer = null;

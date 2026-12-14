@@ -3,6 +3,7 @@ import http from 'http';
 import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
@@ -778,6 +779,9 @@ interface ServerFeedItem {
 }
 
 // Persistent / In-Memory State
+const SELF_HOSTED =
+  process.env.CBT_SELF_HOSTED === '1' || process.argv.includes('--self-hosted');
+
 const DB_FILE_PATH = process.env.CBT_STATE_FILE
   ? path.resolve(process.env.CBT_STATE_FILE)
   : path.join(__dirname, 'cbt_live_state.json');
@@ -819,10 +823,17 @@ try {
 }
 
 function persistState() {
+  const serialized = JSON.stringify(liveState, null, 2);
   try {
-    fs.writeFileSync(DB_FILE_PATH, JSON.stringify(liveState, null, 2), 'utf-8');
+    fs.writeFileSync(DB_FILE_PATH, serialized, 'utf-8');
+    return;
   } catch (e) {
-    console.warn('[SyncHub] State persist error:', e);
+    console.warn('[SyncHub] State persist error, trying temporary storage:', e);
+  }
+  try {
+    fs.writeFileSync(path.join(os.tmpdir(), 'cbt_live_state.json'), serialized, 'utf-8');
+  } catch (e2) {
+    console.warn('[SyncHub] Temporary persist also failed:', e2);
   }
 }
 
@@ -872,7 +883,10 @@ setInterval(() => {
 }, 15000);
 
 // Automatic 5-Minute Exam Login Token Rotation on Server
+// Disabled on self-hosted exam servers: the admin controls the token so
+// students are not locked out by a token change during an exam.
 setInterval(() => {
+  if (SELF_HOSTED) return;
   if (!liveState.settings) return;
   const lastUpdated = liveState.settings.token_updated_at
     ? new Date(liveState.settings.token_updated_at).getTime()
@@ -930,6 +944,19 @@ app.get('/api/sync/stream', (req, res) => {
 
   req.on('close', () => {
     sseClients.delete(res);
+  });
+});
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'ok',
+    selfHosted: SELF_HOSTED,
+    clients: sseClients.size,
+    hasSettings: Boolean(liveState.settings),
+    exams: Array.isArray(liveState.exams) ? liveState.exams.length : 0,
+    questions: Array.isArray(liveState.questions) ? liveState.questions.length : 0,
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: Date.now(),
   });
 });
 
@@ -1513,8 +1540,6 @@ app.post('/api/export-standalone-html', async (req, res) => {
 app.use(express.static(path.resolve(__dirname, 'public')));
 
 // Mount Vite in development or serve static build in production
-const SELF_HOSTED =
-  process.env.CBT_SELF_HOSTED === '1' || process.argv.includes('--self-hosted');
 const isProduction =
   process.env.NODE_ENV === 'production' || process.argv.includes('--prod') || SELF_HOSTED;
 const portArgIndex = process.argv.indexOf('--port');
