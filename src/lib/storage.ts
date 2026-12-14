@@ -928,6 +928,26 @@ if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
 
 // Global SSE Stream Connection for true online real-time sync across devices
 let sseConnection: EventSource | null = null;
+const APP_DATA_VERSION_KEY = 'cbt_app_data_version';
+const APP_DATA_VERSION = '2026-12-14-clean-v1';
+
+export function purgeLegacyLocalDataOnce(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (localStorage.getItem(APP_DATA_VERSION_KEY) === APP_DATA_VERSION) return false;
+    const doomed: string[] = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key && key.startsWith('cbt_') && key !== APP_DATA_VERSION_KEY) doomed.push(key);
+    }
+    doomed.forEach((key) => localStorage.removeItem(key));
+    localStorage.setItem(APP_DATA_VERSION_KEY, APP_DATA_VERSION);
+    return doomed.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 let sseReconnectTimer: NodeJS.Timeout | null = null;
 
 export function initOnlineRealtimeSync(): void {

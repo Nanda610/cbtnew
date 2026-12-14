@@ -26,6 +26,7 @@ import {
   saveActiveSession,
   initOnlineRealtimeSync,
   hydratePermanentQuestionBank,
+  purgeLegacyLocalDataOnce,
   rotateExamTokenIfExpired,
 } from '@/src/lib/storage.ts';
 import { StudentLogin } from '@/src/components/cbt/StudentLogin.tsx';
@@ -71,9 +72,22 @@ export default function App() {
       }
     }
 
+    // Clear legacy local data once, then load everything from the shared server
+    const purged = purgeLegacyLocalDataOnce();
+    if (purged) {
+      setSettings(getInstitutionSettings());
+      setExams(getExams());
+      setParticipants(getParticipants());
+      setQuestions(getQuestions());
+      setResults(getExamResults());
+    }
+
     // Initialize Cloud Firestore real-time listeners and multi-client sync
     initOnlineRealtimeSync();
-    void hydratePermanentQuestionBank();
+    const host = window.location.hostname.toLowerCase();
+    if (!host.endsWith('.vercel.app') && !host.endsWith('.vercel.dev')) {
+      void hydratePermanentQuestionBank();
+    }
     const handleSync = (e?: Event) => {
       // Ignore high-frequency monitoring feed/camera frame broadcasts to prevent full app re-renders
       if (e && 'detail' in e) {
