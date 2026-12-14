@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { doc, getDoc, getFirestore } from 'firebase/firestore/lite';
+import { doc, getDoc, getFirestore, setDoc } from 'firebase/firestore/lite';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCOvwgJTU7fQP7vDAB9uP8ZJCN05YzNezI',
@@ -37,6 +37,55 @@ async function readPayload<T>(id: string): Promise<{ payload: T | null; updatedA
     payload: (data.payload ?? null) as T,
     updatedAt: Number(data.updatedAt || 0),
   };
+}
+
+function cleanValue<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value));
+}
+
+export async function writePayloadDoc(id: string, payload: unknown): Promise<void> {
+  const safe = cleanValue(payload);
+  const updatedAt = Date.now();
+  const encoded = JSON.stringify(safe);
+  if (encoded.length < 700000 || !Array.isArray(safe)) {
+    await setDoc(doc(cloud, 'test', id), { payload: safe, updatedAt, chunked: false });
+    return;
+  }
+  const chunks: unknown[][] = [];
+  let current: unknown[] = [];
+  let currentSize = 2;
+  for (const item of safe) {
+    const itemSize = JSON.stringify(item).length + 1;
+    if (current.length > 0 && currentSize + itemSize > 700000) {
+      chunks.push(current);
+      current = [];
+      currentSize = 2;
+    }
+    current.push(item);
+    currentSize += itemSize;
+  }
+  if (current.length > 0) chunks.push(current);
+  await Promise.all(chunks.map((chunk, index) => setDoc(doc(cloud, 'test', `${id}__${index}`), { payload: chunk, updatedAt })));
+  await setDoc(doc(cloud, 'test', id), { payload: null, updatedAt, chunked: true, chunkCount: chunks.length });
+}
+
+const PUSH_DOC_IDS: Record<string, string> = {
+  settings: 'cbt_settings',
+  exams: 'cbt_exams',
+  participants: 'cbt_participants',
+  questions: 'cbt_questions',
+  results: 'cbt_results',
+  accounts: 'cbt_accounts',
+  schedules: 'cbt_schedules',
+  sessions: 'cbt_sessions',
+  violations: 'cbt_violations',
+  feeds: 'cbt_feeds',
+  actions: 'cbt_actions',
+  deleted_questions: 'cbt_deleted_questions',
+};
+
+export function sharedDocIdFor(kind: string): string | null {
+  return PUSH_DOC_IDS[kind] || null;
 }
 
 export async function readSharedExamState() {

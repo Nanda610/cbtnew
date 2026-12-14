@@ -419,28 +419,75 @@ export function stopFirestoreRealtimeSync(): void {
 // OUTBOUND SYNC HELPERS (Call from storage.ts when user mutates data)
 // ============================================================================
 
-async function seedSharedDocsIfMissing() {
-  const pairs: Array<[string, string, string]> = [
-    [SHARED_DOCS.settings, SETTINGS_KEY, 'settings'],
-    [SHARED_DOCS.exams, EXAMS_KEY, 'exams'],
-    [SHARED_DOCS.participants, PARTICIPANTS_KEY, 'participants'],
-    [SHARED_DOCS.questions, QUESTIONS_KEY, 'questions'],
-    [SHARED_DOCS.results, RESULTS_KEY, 'results'],
-    [SHARED_DOCS.accounts, ACCOUNTS_KEY, 'accounts'],
-    [SHARED_DOCS.schedules, SCHEDULE_SESSIONS_KEY, 'schedules'],
-  ];
-  for (const [id, key, kind] of pairs) {
+const SHARED_PAIRS: Array<[string, string, string]> = [
+  [SHARED_DOCS.settings, SETTINGS_KEY, 'settings'],
+  [SHARED_DOCS.exams, EXAMS_KEY, 'exams'],
+  [SHARED_DOCS.participants, PARTICIPANTS_KEY, 'participants'],
+  [SHARED_DOCS.questions, QUESTIONS_KEY, 'questions'],
+  [SHARED_DOCS.results, RESULTS_KEY, 'results'],
+  [SHARED_DOCS.accounts, ACCOUNTS_KEY, 'accounts'],
+  [SHARED_DOCS.schedules, SCHEDULE_SESSIONS_KEY, 'schedules'],
+];
+
+function hasSharedData(value: unknown): boolean {
+  if (Array.isArray(value)) return value.length > 0;
+  return Boolean(value && typeof value === 'object' && Object.keys(value as object).length > 0);
+}
+
+export async function pullSharedStateForAllDevices(): Promise<boolean> {
+  let changed = false;
+  try {
+    const response = await fetch('/api/sync/all');
+    const state: any = await response.json();
+    if (state?.source !== 'cloud') {
+      throw new Error('shared cloud empty');
+    }
+    const serverPairs: Array<[string, string, string]> = [
+      [state.settings, SETTINGS_KEY, 'settings'],
+      [state.exams, EXAMS_KEY, 'exams'],
+      [state.participants, PARTICIPANTS_KEY, 'participants'],
+      [state.questions, QUESTIONS_KEY, 'questions'],
+      [state.results, RESULTS_KEY, 'results'],
+      [state.accounts, ACCOUNTS_KEY, 'accounts'],
+      [state.scheduleSessions, SCHEDULE_SESSIONS_KEY, 'schedules'],
+    ];
+    for (const [value, key, kind] of serverPairs) {
+      if (!hasSharedData(value)) continue;
+      const next = JSON.stringify(value);
+      if (localStorage.getItem(key) === next) continue;
+      localStorage.setItem(key, next);
+      if (key === QUESTIONS_KEY) localStorage.setItem('cbt_questions_permanent_backup_v1', next);
+      const revisions = JSON.parse(localStorage.getItem('cbt_admin_revision_v1') || '{}');
+      revisions[kind] = Date.now();
+      localStorage.setItem('cbt_admin_revision_v1', JSON.stringify(revisions));
+      changed = true;
+    }
+  } catch (error) {
+    console.warn('[CloudSync] server pull skipped:', error);
+  }
+  for (const [id, key, kind] of SHARED_PAIRS) {
     try {
-      const raw = localStorage.getItem(key);
-      const revision = Number(JSON.parse(localStorage.getItem('cbt_admin_revision_v1') || '{}')?.[kind] || 0);
-      if (!raw || !revision) continue;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length === 0) continue;
-      await writeSharedDoc(id, parsed);
+      const remote = await readSharedDoc<any>(id);
+      if (!hasSharedData(remote)) {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const local = JSON.parse(raw);
+        if (!hasSharedData(local)) continue;
+        await writeSharedDoc(id, local);
+        continue;
+      }
+      localStorage.setItem(key, JSON.stringify(remote));
+      if (key === QUESTIONS_KEY) localStorage.setItem('cbt_questions_permanent_backup_v1', JSON.stringify(remote));
+      const revisions = JSON.parse(localStorage.getItem('cbt_admin_revision_v1') || '{}');
+      revisions[kind] = Date.now();
+      localStorage.setItem('cbt_admin_revision_v1', JSON.stringify(revisions));
+      changed = true;
     } catch (error) {
-      console.warn('[CloudSync] seed skipped:', id, error);
+      console.warn('[CloudSync] shared pull skipped:', id, error);
     }
   }
+  if (changed) notifyLocalChange('shared_state');
+  return changed;
 }
 
 function remoteIsOlderThanLocalSave(kind: string, remoteUpdatedAt = 0): boolean {
@@ -453,9 +500,9 @@ function remoteIsOlderThanLocalSave(kind: string, remoteUpdatedAt = 0): boolean 
 }
 
 function applyJson(key: string, value: unknown, source: string, kind: string, remoteUpdatedAt = 0) {
-  const localRaw = localStorage.getItem(key);
-  const localEmpty = !localRaw || localRaw === '[]' || localRaw === 'null';
-  if (!localEmpty && remoteIsOlderThanLocalSave(kind, remoteUpdatedAt)) return;
+  const host = window.location.hostname.toLowerCase();
+  const sharedHost = host.endsWith('.vercel.app') || host.endsWith('.vercel.dev');
+  if (!sharedHost && remoteIsOlderThanLocalSave(kind, remoteUpdatedAt)) return;
   const next = JSON.stringify(value);
   if (localStorage.getItem(key) !== next) {
     localStorage.setItem(key, next);
@@ -465,7 +512,7 @@ function applyJson(key: string, value: unknown, source: string, kind: string, re
 
 function startSharedDocumentSync(): Unsubscribe[] {
   const seenActions = new Set<string>();
-  void seedSharedDocsIfMissing();
+  void pullSharedStateForAllDevices();
   return [
     listenSharedDoc(SHARED_DOCS.settings, (payload, updatedAt) => {
       isCloudOnline = true;

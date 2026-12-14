@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { generateAiQuestion, generateBatchAiQuestions } from './src/lib/serverAiQuestionGenerator.ts';
-import { readSharedExamState } from './src/lib/serverSharedCloud.ts';
+import { readSharedExamState, sharedDocIdFor, writePayloadDoc } from './src/lib/serverSharedCloud.ts';
 
 dotenv.config();
 
@@ -928,8 +928,12 @@ app.get('/api/sync/stream', (req, res) => {
 app.get('/api/sync/all', async (_req, res) => {
   try {
     const cloudState = await readSharedExamState();
-    if (cloudState.settings || (Array.isArray(cloudState.exams) && cloudState.exams.length > 0)) {
-      return res.json(cloudState);
+    const hasCloudData =
+      Boolean(cloudState.settings) ||
+      (Array.isArray(cloudState.exams) && cloudState.exams.length > 0) ||
+      (Array.isArray(cloudState.questions) && cloudState.questions.length > 0);
+    if (hasCloudData) {
+      return res.json({ ...cloudState, source: 'cloud' });
     }
   } catch (error) {
     console.warn('[SyncHub] Cloud state unavailable, using local state:', error);
@@ -962,6 +966,25 @@ app.get('/api/sync/all', async (_req, res) => {
     proctorWarnings: warnings,
     timestamp: Date.now(),
   });
+});
+
+// Push a shared document to the cloud so every device sees the same data
+app.post('/api/sync/push', async (req, res) => {
+  try {
+    const { kind, payload } = req.body || {};
+    const docId = sharedDocIdFor(String(kind || ''));
+    if (!docId) {
+      return res.status(400).json({ error: 'Unknown shared document kind' });
+    }
+    if (payload === undefined) {
+      return res.status(400).json({ error: 'payload is required' });
+    }
+    await writePayloadDoc(docId, payload);
+    return res.json({ success: true, kind, docId });
+  } catch (error: any) {
+    console.error('[SyncPush] Failed:', error);
+    return res.status(500).json({ error: error?.message || 'Push failed' });
+  }
 });
 
 // Update Settings (Token, Durations, School Details, etc.)

@@ -41,6 +41,7 @@ import {
 import { saveQuestionBankPermanent, loadQuestionBankPermanent } from './questionBankStore.ts';
 import {
   startFirestoreRealtimeSync,
+  pullSharedStateForAllDevices,
   stopFirestoreRealtimeSync,
   syncSettingsToCloud,
   syncExamsToCloud,
@@ -1443,7 +1444,8 @@ export async function pullAllDataFromSupabase(): Promise<{
 export async function initFirestoreDatabase(): Promise<void> {
   if (typeof window === 'undefined' || isOfflineModeEnabled()) return;
   try {
-    startFirestoreRealtimeSync();
+  startFirestoreRealtimeSync();
+  void pullSharedStateForAllDevices();
   } catch (e) {
     console.warn('[Firestore] Init notice:', e);
   }

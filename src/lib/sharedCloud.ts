@@ -24,10 +24,44 @@ function clean<T>(value: T): T {
   return JSON.parse(JSON.stringify(value));
 }
 
+const KIND_BY_DOC: Record<string, string> = {
+  cbt_settings: 'settings',
+  cbt_exams: 'exams',
+  cbt_participants: 'participants',
+  cbt_questions: 'questions',
+  cbt_results: 'results',
+  cbt_accounts: 'accounts',
+  cbt_schedules: 'schedules',
+  cbt_sessions: 'sessions',
+  cbt_violations: 'violations',
+  cbt_feeds: 'feeds',
+  cbt_actions: 'actions',
+  cbt_deleted_questions: 'deleted_questions',
+};
+
+async function pushThroughServer(id: string, payload: unknown): Promise<void> {
+  const kind = KIND_BY_DOC[id];
+  if (!kind || typeof window === 'undefined') return;
+  try {
+    const response = await fetch('/api/sync/push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, payload }),
+    });
+    if (!response.ok) {
+      console.warn('[CloudSync] server push rejected:', id, response.status);
+    }
+  } catch (error) {
+    console.warn('[CloudSync] server push failed:', id, error);
+  }
+}
+
 export async function writeSharedDoc(id: string, payload: unknown): Promise<void> {
+  await pushThroughServer(id, payload);
   const safePayload = clean(payload);
   const updatedAt = Date.now();
   const encoded = JSON.stringify(safePayload);
+  try {
   if (encoded.length < 700000 || !Array.isArray(safePayload)) {
     await setDoc(ref(id), { payload: safePayload, updatedAt, chunked: false });
     return;
@@ -50,6 +84,9 @@ export async function writeSharedDoc(id: string, payload: unknown): Promise<void
 
   await Promise.all(chunks.map((chunk, index) => setDoc(ref(`${id}__${index}`), { payload: chunk, updatedAt })));
   await setDoc(ref(id), { payload: null, updatedAt, chunked: true, chunkCount: chunks.length });
+  } catch (error) {
+    console.warn('[CloudSync] direct write skipped, server push already attempted:', id, error);
+  }
 }
 
 export async function readSharedDoc<T>(id: string): Promise<T | null> {
