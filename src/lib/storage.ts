@@ -929,7 +929,7 @@ if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
 // Global SSE Stream Connection for true online real-time sync across devices
 let sseConnection: EventSource | null = null;
 const APP_DATA_VERSION_KEY = 'cbt_app_data_version';
-const APP_DATA_VERSION = '2026-12-14-clean-v1';
+const APP_DATA_VERSION = '2026-12-14-clean-v2';
 
 export function purgeLegacyLocalDataOnce(): boolean {
   if (typeof window === 'undefined') return false;
@@ -985,10 +985,14 @@ export async function syncSnapshotFromServer(isVercelHost: boolean): Promise<voi
       hasChanges = true;
     }
     if (Array.isArray(data.results)) {
-      const byId = new Map<string, ExamResult>();
-      getExamResults().forEach((r) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
-      data.results.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
-      localStorage.setItem(RESULTS_KEY, JSON.stringify(Array.from(byId.values())));
+      if (isVercelHost) {
+        const byId = new Map<string, ExamResult>();
+        getExamResults().forEach((r) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+        data.results.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+        localStorage.setItem(RESULTS_KEY, JSON.stringify(Array.from(byId.values())));
+      } else {
+        localStorage.setItem(RESULTS_KEY, JSON.stringify(data.results));
+      }
       hasChanges = true;
     }
     if (hasChanges) notifyDataChanged('sse_resync');
@@ -1046,12 +1050,15 @@ export function initOnlineRealtimeSync(): void {
           hasChanges = true;
         }
         if (Array.isArray(data.results)) {
-          const localRes = getExamResults();
-          const byId = new Map<string, ExamResult>();
-          localRes.forEach((r) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
-          data.results.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
-          const mergedRes = Array.from(byId.values());
-          localStorage.setItem(RESULTS_KEY, JSON.stringify(mergedRes));
+          if (isVercelHost) {
+            const byId = new Map<string, ExamResult>();
+            getExamResults().forEach((r) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+            data.results.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+            localStorage.setItem(RESULTS_KEY, JSON.stringify(Array.from(byId.values())));
+          } else {
+            // Self-hosted server is authoritative: old local results must not come back.
+            localStorage.setItem(RESULTS_KEY, JSON.stringify(data.results));
+          }
           hasChanges = true;
         }
         if (Array.isArray(data.deletedParticipantIds)) {
@@ -1077,8 +1084,9 @@ export function initOnlineRealtimeSync(): void {
           hasChanges = true;
         }
         if (data.monitoringFeeds && typeof data.monitoringFeeds === 'object') {
-          const localFeeds = getMonitoringFeeds();
-          const merged = { ...localFeeds, ...data.monitoringFeeds };
+          const merged = isVercelHost
+            ? { ...getMonitoringFeeds(), ...data.monitoringFeeds }
+            : data.monitoringFeeds;
           localStorage.setItem(MONITORING_FEEDS_KEY, JSON.stringify(merged));
           hasChanges = true;
         }
@@ -1174,10 +1182,19 @@ export function initOnlineRealtimeSync(): void {
             break;
           case 'participants':
             if (Array.isArray(data)) {
-              const merged = mergeParticipantsNonDestructive(data, true);
+              // Self-hosted server owns the participant list; never resurrect old students.
+              const merged = isVercelHost ? mergeParticipantsNonDestructive(data, true) : data;
               saveParticipantsLocalOnly(merged);
               notifyDataChanged('participants');
             }
+            break;
+          case 'data_cleared':
+            localStorage.setItem(PARTICIPANTS_KEY, '[]');
+            localStorage.setItem(RESULTS_KEY, '[]');
+            localStorage.setItem(SESSIONS_KEY, '{}');
+            localStorage.setItem(MONITORING_LOGS_KEY, '[]');
+            localStorage.setItem(MONITORING_FEEDS_KEY, '{}');
+            notifyDataChanged('all');
             break;
           case 'participant_reset':
             if (data?.participant_id) {

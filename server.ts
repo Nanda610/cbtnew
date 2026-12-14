@@ -785,6 +785,8 @@ interface ServerFeedItem {
 const SELF_HOSTED =
   process.env.CBT_SELF_HOSTED === '1' || process.argv.includes('--self-hosted');
 
+const DATA_VERSION = '2026-12-14-clean-v2';
+
 const DB_FILE_PATH = process.env.CBT_STATE_FILE
   ? path.resolve(process.env.CBT_STATE_FILE)
   : path.join(__dirname, 'cbt_live_state.json');
@@ -799,6 +801,7 @@ interface AppLiveState {
   violations: any[];
   accounts: any[] | null;
   scheduleSessions: any[] | null;
+  data_version?: string;
 }
 
 let liveState: AppLiveState = {
@@ -811,19 +814,35 @@ let liveState: AppLiveState = {
   violations: [],
   accounts: null,
   scheduleSessions: null,
+  data_version: DATA_VERSION,
 };
 
 // Try loading persisted state if exists
-try {
-  if (fs.existsSync(DB_FILE_PATH)) {
-    const raw = fs.readFileSync(DB_FILE_PATH, 'utf-8');
-    const parsed = JSON.parse(raw);
-    liveState = { ...liveState, ...parsed };
-    console.log('[SyncHub] Loaded persisted state from disk');
+  try {
+    if (fs.existsSync(DB_FILE_PATH)) {
+      const raw = fs.readFileSync(DB_FILE_PATH, 'utf-8');
+      const parsed = JSON.parse(raw);
+      const storedVersion = parsed.data_version || '0';
+
+      // Data migration: if version mismatch, wipe student data, results, sessions, monitoring
+      if (storedVersion !== DATA_VERSION) {
+        console.log(`[SyncHub] Data version ${storedVersion} -> ${DATA_VERSION}: wiping old student/result/monitoring data`);
+        if (parsed.participants) parsed.participants = [];
+        if (parsed.results) parsed.results = [];
+        if (parsed.sessions) parsed.sessions = {};
+        if (parsed.violations) parsed.violations = [];
+        if (parsed.monitoringFeeds) parsed.monitoringFeeds = {};
+        if (parsed.proctorWarnings) parsed.proctorWarnings = {};
+        // Keep: settings, exams, questions, accounts, scheduleSessions
+        parsed.data_version = DATA_VERSION;
+      }
+
+      liveState = { ...liveState, ...parsed };
+      console.log('[SyncHub] Loaded persisted state from disk');
+    }
+  } catch (e) {
+    console.warn('[SyncHub] State load warning:', e);
   }
-} catch (e) {
-  console.warn('[SyncHub] State load warning:', e);
-}
 
 function persistState() {
   const serialized = JSON.stringify(liveState, null, 2);
@@ -1032,6 +1051,28 @@ app.get('/api/sync/all', async (_req, res) => {
     proctorWarnings: warnings,
     timestamp: Date.now(),
   });
+});
+
+// Wipe old exam data (students, results, active sessions, monitoring) without touching
+// school settings, exams, questions, accounts, or schedules.
+app.post('/api/admin/clear-exam-data', (_req, res) => {
+  try {
+    liveState.participants = [];
+    liveState.results = [];
+    liveState.sessions = {};
+    liveState.violations = [];
+    serverMonitoringFeeds.clear();
+    serverProctorWarnings.clear();
+    persistState();
+    broadcastSyncEvent('participants', []);
+    broadcastSyncEvent('results', []);
+    broadcastSyncEvent('monitoring_logs_cleared', {});
+    broadcastSyncEvent('data_cleared', { at: Date.now() });
+    return res.json({ success: true, clearedAt: new Date().toISOString() });
+  } catch (error: any) {
+    console.error('[ClearExamData] Failed:', error);
+    return res.status(500).json({ error: error?.message || 'Clear failed' });
+  }
 });
 
 // Remove all previously stored shared documents
