@@ -778,7 +778,9 @@ interface ServerFeedItem {
 }
 
 // Persistent / In-Memory State
-const DB_FILE_PATH = path.join(__dirname, 'cbt_live_state.json');
+const DB_FILE_PATH = process.env.CBT_STATE_FILE
+  ? path.resolve(process.env.CBT_STATE_FILE)
+  : path.join(__dirname, 'cbt_live_state.json');
 
 interface AppLiveState {
   settings: any | null;

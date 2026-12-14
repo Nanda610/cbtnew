@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: cbt-app
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/sync/all
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CBT_SELF_HOSTED
+        value: "1"
+      - key: CBT_STATE_FILE
+        value: /data/cbt_live_state.json
+      - key: PORT
+        value: "3000"
+    disk:
+      name: cbt-data
+      mountPath: /data
+      sizeGB: 1

@@ -68,6 +68,12 @@ export function isOfflineModeEnabled(): boolean {
       return true;
     }
   }
+  // Any non-local host is served by the shared CBT server, so always stay online
+  // and follow the server state instead of an isolated local copy.
+  const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  if (!isLocalHost) {
+    return false;
+  }
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     return true;
   }
