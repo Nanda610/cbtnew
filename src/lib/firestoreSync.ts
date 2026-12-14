@@ -37,6 +37,7 @@ import {
   readSharedDoc,
   SHARED_DOCS,
   writeSharedDoc,
+  flushPendingPushes,
 } from './sharedCloud.ts';
 
 const SETTINGS_KEY = 'cbt_smp_tka_institution_settings_v3';
@@ -147,7 +148,7 @@ export function startFirestoreRealtimeSync(): () => void {
     void pullSharedStateForAllDevices();
     sharedPollingTimer = setInterval(() => {
       void pullSharedStateForAllDevices();
-    }, 60_000);
+    }, 5_000);
   } else {
     // Local development: full real-time listeners are fine.
     activeUnsubscribers.push(...startSharedDocumentSync());
@@ -457,6 +458,9 @@ function hasSharedData(value: unknown): boolean {
 
 export async function pullSharedStateForAllDevices(): Promise<boolean> {
   let changed = false;
+  try {
+    await flushPendingPushes();
+  } catch {}
   try {
     const response = await fetch('/api/sync/all');
     const state: any = await response.json();

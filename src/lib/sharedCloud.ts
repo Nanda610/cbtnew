@@ -39,6 +39,52 @@ const KIND_BY_DOC: Record<string, string> = {
   cbt_deleted_questions: 'deleted_questions',
 };
 
+const PENDING_PUSH_KEY = 'cbt_pending_shared_push_v1';
+
+function readPendingPushes(): Record<string, unknown> {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PENDING_PUSH_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function queuePendingPush(kind: string, payload: unknown): void {
+  try {
+    const pending = readPendingPushes();
+    pending[kind] = payload;
+    localStorage.setItem(PENDING_PUSH_KEY, JSON.stringify(pending));
+  } catch {}
+}
+
+export async function flushPendingPushes(): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  const pending = readPendingPushes();
+  const kinds = Object.keys(pending);
+  if (kinds.length === 0) return false;
+  let allOk = true;
+  for (const kind of kinds) {
+    try {
+      const response = await fetch('/api/sync/push', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, payload: pending[kind] }),
+      });
+      if (!response.ok) {
+        allOk = false;
+        break;
+      }
+      delete pending[kind];
+      localStorage.setItem(PENDING_PUSH_KEY, JSON.stringify(pending));
+    } catch {
+      allOk = false;
+      break;
+    }
+  }
+  return allOk;
+}
+
 async function pushThroughServer(id: string, payload: unknown): Promise<void> {
   const kind = KIND_BY_DOC[id];
   if (!kind || typeof window === 'undefined') return;
@@ -49,10 +95,12 @@ async function pushThroughServer(id: string, payload: unknown): Promise<void> {
       body: JSON.stringify({ kind, payload }),
     });
     if (!response.ok) {
-      console.warn('[CloudSync] server push rejected:', id, response.status);
+      console.warn('[CloudSync] server push queued for retry:', id, response.status);
+      queuePendingPush(kind, payload);
     }
   } catch (error) {
-    console.warn('[CloudSync] server push failed:', id, error);
+    console.warn('[CloudSync] server push queued for retry:', id, error);
+    queuePendingPush(kind, payload);
   }
 }
 

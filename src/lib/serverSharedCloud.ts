@@ -90,7 +90,7 @@ export function sharedDocIdFor(kind: string): string | null {
 }
 
 let cachedState: { value: any; fetchedAt: number } | null = null;
-const CACHE_TTL_MS = 60_000;
+const CACHE_TTL_MS = 20_000;
 
 export async function readSharedExamStateCached() {
   if (cachedState && Date.now() - cachedState.fetchedAt < CACHE_TTL_MS) {
