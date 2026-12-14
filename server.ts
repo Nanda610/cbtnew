@@ -29,6 +29,9 @@ app.use(express.json({ limit: '50mb' }));
 app.use((_req, res, next) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-Standalone-CBT', 'true');
+  // Allow embedding in Google Sites / iframes
+  res.setHeader('X-Frame-Options', 'ALLOWALL');
+  res.setHeader('Content-Security-Policy', "frame-ancestors * 'self';");
   next();
 });
 
