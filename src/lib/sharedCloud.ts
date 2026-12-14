@@ -55,7 +55,11 @@ export async function writeSharedDoc(id: string, payload: unknown): Promise<void
 export async function readSharedDoc<T>(id: string): Promise<T | null> {
   const snap = await getDoc(ref(id));
   if (!snap.exists()) return null;
-  return (snap.data().payload ?? null) as T;
+  const data = snap.data();
+  if (data.chunked && Number(data.chunkCount) > 0) {
+    return (await readChunkedPayload(id, Number(data.chunkCount))) as T;
+  }
+  return (data.payload ?? null) as T;
 }
 
 export async function mergeSharedMap(id: string, key: string, value: unknown): Promise<void> {

@@ -989,8 +989,10 @@ export function initOnlineRealtimeSync(): void {
           saveParticipantsLocalOnly(data.participants);
           hasChanges = true;
         }
-        if (Array.isArray(data.questions)) {
-          // Question bank is locally authoritative. Remote snapshots must not delete or restore it.
+        if (Array.isArray(data.questions) && data.questions.length > 0 && shouldApplyRemoteUpdate('questions', data.revisions?.questions || 0, QUESTIONS_KEY)) {
+          localStorage.setItem(QUESTIONS_KEY, JSON.stringify(data.questions));
+          localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(data.questions));
+          hasChanges = true;
         }
         if (Array.isArray(data.accounts) && shouldApplyRemoteUpdate('accounts', data.revisions?.accounts || 0, ACCOUNTS_KEY)) {
           localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(data.accounts));

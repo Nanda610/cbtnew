@@ -424,19 +424,19 @@ async function seedSharedDocsIfMissing() {
     [SHARED_DOCS.settings, SETTINGS_KEY, 'settings'],
     [SHARED_DOCS.exams, EXAMS_KEY, 'exams'],
     [SHARED_DOCS.participants, PARTICIPANTS_KEY, 'participants'],
-
+    [SHARED_DOCS.questions, QUESTIONS_KEY, 'questions'],
     [SHARED_DOCS.results, RESULTS_KEY, 'results'],
     [SHARED_DOCS.accounts, ACCOUNTS_KEY, 'accounts'],
     [SHARED_DOCS.schedules, SCHEDULE_SESSIONS_KEY, 'schedules'],
   ];
   for (const [id, key, kind] of pairs) {
     try {
-      const existing = await readSharedDoc(id);
-      if (existing) continue;
       const raw = localStorage.getItem(key);
       const revision = Number(JSON.parse(localStorage.getItem('cbt_admin_revision_v1') || '{}')?.[kind] || 0);
       if (!raw || !revision) continue;
-      await writeSharedDoc(id, JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length === 0) continue;
+      await writeSharedDoc(id, parsed);
     } catch (error) {
       console.warn('[CloudSync] seed skipped:', id, error);
     }
@@ -453,7 +453,9 @@ function remoteIsOlderThanLocalSave(kind: string, remoteUpdatedAt = 0): boolean 
 }
 
 function applyJson(key: string, value: unknown, source: string, kind: string, remoteUpdatedAt = 0) {
-  if (remoteIsOlderThanLocalSave(kind, remoteUpdatedAt)) return;
+  const localRaw = localStorage.getItem(key);
+  const localEmpty = !localRaw || localRaw === '[]' || localRaw === 'null';
+  if (!localEmpty && remoteIsOlderThanLocalSave(kind, remoteUpdatedAt)) return;
   const next = JSON.stringify(value);
   if (localStorage.getItem(key) !== next) {
     localStorage.setItem(key, next);
@@ -486,8 +488,10 @@ function startSharedDocumentSync(): Unsubscribe[] {
       isCloudOnline = true;
       if (Array.isArray(payload)) applyJson(PARTICIPANTS_KEY, payload, 'firestore_participants', 'participants', updatedAt);
     }),
-    listenSharedDoc(SHARED_DOCS.questions, () => {
+    listenSharedDoc(SHARED_DOCS.questions, (payload, updatedAt) => {
       isCloudOnline = true;
+      if (!Array.isArray(payload) || payload.length === 0) return;
+      applyJson(QUESTIONS_KEY, payload, 'firestore_questions', 'questions', updatedAt);
     }),
     listenSharedDoc(SHARED_DOCS.deletedQuestions, (payload, updatedAt) => {
       isCloudOnline = true;
