@@ -430,86 +430,40 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
   };
 
   return (
-    <div
-      className={`min-h-screen flex flex-col justify-between p-3 sm:p-6 md:p-8 relative overflow-x-hidden transition-colors duration-500 ${
-        sketchTheme === 'BLUEPRINT'
-          ? 'bg-[#060c1a] text-slate-100'
-          : sketchTheme === 'MATH_GRID'
-          ? 'bg-[#081226] text-slate-100'
-          : 'bg-slate-950 text-slate-100'
-      }`}
-    >
-      {/* ===================== ARCHITECTURAL SKETCH BACKGROUND PATTERNS ===================== */}
-      {sketchTheme === 'BLUEPRINT' && (
-        <div
-          className="fixed inset-0 pointer-events-none opacity-40 z-0"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
-              linear-gradient(to right, rgba(56, 189, 248, 0.18) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(56, 189, 248, 0.18) 1px, transparent 1px)
-            `,
-            backgroundSize: '24px 24px, 24px 24px, 120px 120px, 120px 120px',
-          }}
-        />
-      )}
+    <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden p-3 text-slate-100 transition-colors duration-500 sm:p-6 md:p-8">
+      {/* Ambient background glow (soft, modern) */}
+      <div
+        className="fixed inset-0 -z-10 pointer-events-none"
+        style={{
+          backgroundImage: `
+            radial-gradient(ellipse 60% 40% at 15% 0%, rgba(20,184,166,0.16), transparent 70%),
+            radial-gradient(ellipse 45% 35% at 90% 15%, rgba(56,189,248,0.12), transparent 70%),
+            radial-gradient(ellipse 50% 45% at 50% 110%, rgba(167,139,250,0.10), transparent 70%)
+          `,
+        }}
+      />
 
-      {sketchTheme === 'MATH_GRID' && (
-        <div
-          className="fixed inset-0 pointer-events-none opacity-30 z-0"
-          style={{
-            backgroundImage: `
-              radial-gradient(circle, rgba(56, 189, 248, 0.35) 1px, transparent 1px),
-              linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px)
-            `,
-            backgroundSize: '20px 20px, 20px 20px, 20px 20px',
-          }}
-        />
-      )}
-
-      {/* Decorative Technical Crosshair Markings in Corners */}
-      <div className="fixed top-4 left-4 pointer-events-none z-0 hidden lg:block font-mono text-[10px] text-sky-500/40 select-none">
-        <div>+ LOC [00,00]</div>
-        <div className="text-[9px] text-sky-600/30">SCALE 1:1 // BLUEPRINT</div>
-      </div>
-      <div className="fixed top-4 right-4 pointer-events-none z-0 hidden lg:block font-mono text-[10px] text-sky-500/40 select-none text-right">
-        <div>+ LOC [MAX_X,00]</div>
-        <div className="text-[9px] text-sky-600/30">REV 2026.4 // DIKDASMEN</div>
-      </div>
-      <div className="fixed bottom-4 left-4 pointer-events-none z-0 hidden lg:block font-mono text-[10px] text-sky-500/40 select-none">
-        <div>+ ARCH // GRID-ACTIVE</div>
-      </div>
-      <div className="fixed bottom-4 right-4 pointer-events-none z-0 hidden lg:block font-mono text-[10px] text-sky-500/40 select-none text-right">
-        <div>CBT-ENGINE-V2.6 +</div>
-      </div>
-
-      {/* ===================== TOP ARCHITECTURAL HEADER BAR ===================== */}
-      <header className="relative z-10 max-w-6xl w-full mx-auto pb-4 border-b border-sky-500/20 flex flex-wrap items-center justify-between gap-4">
-        {/* Left: School Identity & Blueprint Stamp */}
+      {/* ===================== HEADER ===================== */}
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
+        {/* Left: School Identity */}
         <div className="flex items-center gap-3.5">
-          {/* Logo Avatar Display */}
-          <div className="w-12 h-12 rounded-2xl bg-sky-950/80 border-2 border-sky-400/40 flex items-center justify-center text-sky-400 shadow-lg shadow-sky-950/50 backdrop-blur-md overflow-hidden p-1">
+          <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-teal-400/30 bg-gradient-to-br from-teal-500/20 to-sky-500/10 p-1.5 shadow-lg shadow-teal-950/40 backdrop-blur-md">
             {settings.logo_url ? (
               <img
                 src={settings.logo_url}
                 alt={settings.school_name}
-                className="w-full h-full object-contain rounded-xl"
+                className="h-full w-full rounded-xl object-contain"
               />
             ) : (
-              <GraduationCap className="w-6 h-6 text-sky-300" />
+              <GraduationCap className="h-6 w-6 text-teal-300" />
             )}
           </div>
 
-          {/* School Name & Event Info Container */}
           <div className="flex flex-col justify-center">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-extrabold text-white text-base sm:text-lg tracking-tight">
-                {settings.school_name}
-              </h1>
-</div>
-            <p className="text-xs text-sky-200/70 font-mono tracking-wide">
+            <h1 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
+              {settings.school_name}
+            </h1>
+            <p className="font-mono text-xs tracking-wide text-teal-200/70">
               {settings.exam_event_name} • TA {settings.academic_year || '2025/2026'}
             </p>
           </div>
@@ -519,84 +473,40 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
         <div className="flex items-center gap-3 flex-wrap">
           <PWAOfflineControl />
 
-          {/* Proctor Live Token Badge (Auto-Rotates Every 5 Minutes) */}
+          {/* Proctor Live Token Badge */}
           {settings.active_exam_token && (
-            <div className="flex items-center gap-2.5 bg-gradient-to-r from-amber-500/15 to-amber-600/10 border-2 border-dashed border-amber-500/50 px-3.5 py-1.5 rounded-2xl shadow-lg shadow-amber-950/30 backdrop-blur-md">
-              <Shield className="w-4 h-4 text-amber-400 shrink-0" />
+            <div className="flex items-center gap-2.5 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-500/15 to-amber-600/10 px-3.5 py-1.5 shadow-lg shadow-amber-950/30 backdrop-blur-md">
+              <Shield className="h-4 w-4 shrink-0 text-amber-300" />
               <div className="text-right leading-tight">
-                <span className="block text-[9px] font-mono font-bold text-amber-300 uppercase tracking-wider">
-                  TOKEN PROKTOR • GANTI {formattedTokenCountdown}
+                <span className="block font-mono text-[9px] font-bold uppercase tracking-wider text-amber-200/90">
+                  TOKEN PROKTOR • {formattedTokenCountdown}
                 </span>
-                <span className="font-mono text-base font-black text-amber-300 tracking-widest">
+                <span className="font-mono text-base font-black tracking-widest text-amber-200">
                   {settings.active_exam_token}
                 </span>
               </div>
             </div>
           )}
 
-          {/* Sketch Background Theme Selector */}
-          <div className="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-sky-500/30 text-xs shadow-inner">
-            <button
-              onClick={() => setSketchTheme('BLUEPRINT')}
-              className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                sketchTheme === 'BLUEPRINT'
-                  ? 'bg-sky-500 text-slate-950 shadow-sm'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-              title="Gaya Kertas Blueprint Arsitektur"
-            >
-              <Grid className="w-3 h-3" />
-              <span className="hidden sm:inline">Blueprint</span>
-            </button>
-            <button
-              onClick={() => setSketchTheme('MATH_GRID')}
-              className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                sketchTheme === 'MATH_GRID'
-                  ? 'bg-sky-500 text-slate-950 shadow-sm'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-              title="Gaya Kertas Kotak Matematika"
-            >
-              <Layers className="w-3 h-3" />
-              <span className="hidden sm:inline">Grid</span>
-            </button>
-          </div>
-
           {/* Admin / Proctor Button */}
           <button
             onClick={onGoToAdmin}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold transition cursor-pointer shadow-sm hover:border-sky-400/40"
+            className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 shadow-sm transition hover:border-teal-400/50 hover:bg-white/10 hover:text-white"
           >
-            <Shield className="w-4 h-4 text-sky-400" />
+            <Shield className="h-4 w-4 text-teal-300" />
             <span className="hidden sm:inline">Panel Proktor</span>
             <span className="sm:hidden">Proktor</span>
           </button>
         </div>
       </header>
 
-      {/* ===================== MAIN LOGIN DRAFTING CARD ===================== */}
-      <main className="relative z-10 max-w-lg w-full mx-auto my-6 sm:my-10 animate-in fade-in zoom-in-95 duration-300">
-        {/* Technical Blueprint Frame with Drafting Corners */}
-        <div className="relative rounded-3xl bg-slate-900/85 backdrop-blur-xl border-2 border-sky-500/40 p-6 sm:p-8 shadow-2xl shadow-sky-950/60 overflow-hidden ring-1 ring-sky-400/20">
-          {/* Top Edge Drafting Dimension Line */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-400 via-indigo-500 to-emerald-400" />
+      {/* ===================== MAIN LOGIN CARD ===================== */}
+      <main className="relative z-10 mx-auto w-full max-w-lg mt-6 sm:my-10 animate-in fade-in zoom-in-95 duration-400">
+        <div className="relative rounded-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-teal-500/10 p-6 sm:p-8 ring-1 ring-white/5 overflow-hidden">
+          {/* Subtle top accent bar */}
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-400 via-sky-500 to-emerald-400" />
 
-          {/* Corner Drafting Angle Markers (L-Brackets) */}
-          <div className="absolute top-2 left-2 text-sky-400/40 font-mono text-[10px] select-none pointer-events-none">
-            ┌ 01
-          </div>
-          <div className="absolute top-2 right-2 text-sky-400/40 font-mono text-[10px] select-none pointer-events-none">
-            02 ┐
-          </div>
-          <div className="absolute bottom-2 left-2 text-sky-400/40 font-mono text-[10px] select-none pointer-events-none">
-            └ 03
-          </div>
-          <div className="absolute bottom-2 right-2 text-sky-400/40 font-mono text-[10px] select-none pointer-events-none">
-            04 ┘
-          </div>
-
-          {/* Technical Card Header */}
-          <div className="text-center mb-6">
+          <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Login Peserta CBT
             </h2>
@@ -605,23 +515,21 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
             </p>
           </div>
 
-          {/* Login Form */}
-          <form onSubmit={handleLoginSubmit} noValidate className="space-y-4">
+          <form onSubmit={handleLoginSubmit} noValidate className="space-y-5">
             {/* 1. Mata Pelajaran Ujian */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-200 flex items-center gap-1.5 font-mono">
-                  <span className="text-sky-400">[01]</span>
-                  <Layers className="w-3.5 h-3.5 text-sky-400" />
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="flex items-center gap-1.5 text-xs font-bold text-slate-200">
+                  <Layers className="h-3.5 w-3.5 text-teal-300" />
                   MATA PELAJARAN UJIAN
                 </label>
-                <span className="text-[10px] font-mono text-sky-400/80">SELECT_SUBJECT</span>
+                <span className="font-mono text-[10px] text-teal-300/70">PILIH</span>
               </div>
               <div className="relative">
                 <select
                   value={selectedExamId}
                   onChange={(e) => setSelectedExamId(e.target.value)}
-                  className="w-full bg-slate-950/90 border-2 border-slate-800 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-100 outline-none transition appearance-none cursor-pointer"
+                  className="w-full cursor-pointer appearance-none rounded-xl border-2 border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 text-sm font-semibold text-slate-100 outline-none transition focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20"
                 >
                   {activeExams.map((ex) => (
                     <option key={ex.id} value={ex.id} className="bg-slate-900 text-white">
@@ -640,13 +548,12 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
 
             {/* 2. Nomor Peserta */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-200 flex items-center gap-1.5 font-mono">
-                  <span className="text-sky-400">[02]</span>
-                  <KeyRound className="w-3.5 h-3.5 text-sky-400" />
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="flex items-center gap-1.5 text-xs font-bold text-slate-200">
+                  <KeyRound className="h-3.5 w-3.5 text-teal-300" />
                   NOMOR PESERTA RESMI
                 </label>
-                <span className="text-[10px] font-mono text-slate-400">SESUAI KARTU</span>
+                <span className="font-mono text-[10px] text-slate-400">SESUAI KARTU</span>
               </div>
               <div className="relative">
                 <input
@@ -654,57 +561,55 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
                   placeholder="Contoh: 2026-001 (atau klik peserta cepat)"
                   value={examNumber}
                   onChange={(e) => setExamNumber(e.target.value)}
-                  className="w-full bg-slate-950/90 border-2 border-slate-800 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-white placeholder:text-slate-600 outline-none transition"
+                  className="w-full rounded-xl border-2 border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 font-mono text-sm font-bold text-white outline-none transition placeholder:text-slate-500 focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20"
                 />
               </div>
             </div>
 
             {/* 3. Nama Lengkap Siswa */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-200 flex items-center gap-1.5 font-mono">
-                  <span className="text-sky-400">[03]</span>
-                  <User className="w-3.5 h-3.5 text-sky-400" />
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="flex items-center gap-1.5 text-xs font-bold text-slate-200">
+                  <User className="h-3.5 w-3.5 text-teal-300" />
                   NAMA LENGKAP PESERTA
                 </label>
-                <span className="text-[10px] font-mono text-slate-400">HURUF KAPITAL</span>
+                <span className="font-mono text-[10px] text-slate-400">HURUF KAPITAL</span>
               </div>
               <input
                 type="text"
                 placeholder="Contoh: Ahmad Fauzan Pratama"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full bg-slate-950/90 border-2 border-slate-800 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white placeholder:text-slate-600 outline-none transition"
+                className="w-full rounded-xl border-2 border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 text-sm font-semibold text-white outline-none transition placeholder:text-slate-500 focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20"
               />
             </div>
 
-            {/* 4. Token Ujian (Jika Aktif) */}
+            {/* 4. Token Ujian */}
             {settings.is_token_required && (
-              <div className="p-3 rounded-2xl bg-amber-500/5 border border-amber-500/30">
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-amber-300 flex items-center gap-1.5 font-mono">
-                    <span className="text-amber-400">[04]</span>
-                    <Shield className="w-3.5 h-3.5 text-amber-400" />
+              <div className="rounded-2xl border border-amber-400/35 bg-amber-500/[0.07] p-3">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-amber-200">
+                    <Shield className="h-3.5 w-3.5 text-amber-300" />
                     TOKEN OTORISASI UJIAN
                   </label>
-                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono font-bold">
-                    AUTO-ROTASI 5 MENIT ({formattedTokenCountdown})
+                  <span className="rounded-md bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200">
+                    {formattedTokenCountdown}
                   </span>
                 </div>
                 <input
                   type="text"
                   required
                   maxLength={10}
-                  placeholder="Masukkan 6 digit token proktor..."
+                  placeholder="Masukkan token proktor…"
                   value={examToken}
                   onChange={(e) => setExamToken(e.target.value.toUpperCase())}
-                  className="w-full bg-slate-950 border-2 border-amber-500/40 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-3.5 py-2.5 text-sm font-mono tracking-widest font-black text-amber-300 placeholder:text-slate-600 outline-none transition uppercase text-center"
+                  className="w-full rounded-xl border-2 border-amber-400/40 bg-slate-950/90 px-3.5 py-2.5 text-center font-mono text-sm font-black uppercase tracking-widest text-amber-200 outline-none transition placeholder:text-slate-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
                 />
               </div>
             )}
 
 
-            {/* Primary Action Button (Modern Sketch Blueprint Button) */}
+            {/* Primary Action Button */}
             <button
               type="submit"
               id="btn-login-submit"
@@ -712,49 +617,47 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
               onClick={(e) => {
                 handleLoginSubmit(e);
               }}
-              className="w-full mt-3 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-600 to-sky-600 hover:from-sky-400 hover:to-indigo-500 active:scale-[0.99] text-white font-extrabold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-xl shadow-sky-950/80 cursor-pointer border border-sky-300/40 group relative overflow-hidden disabled:opacity-85 select-none"
+              className="group relative mt-2 flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border border-teal-300/30 bg-gradient-to-r from-teal-500 via-teal-600 to-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-teal-500/25 transition-all duration-200 select-none hover:from-teal-400 hover:to-emerald-500 active:scale-[0.99] disabled:opacity-85"
             >
-              <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+              <div className="pointer-events-none absolute inset-0 bg-white/10 opacity-0 transition-opacity group-hover:opacity-100" />
               {isVerifying ? (
                 <>
-                  <RotateCcw className="w-4 h-4 text-sky-200 animate-spin" />
-                  <span className="tracking-wide">MEMVERIFIKASI &amp; MEMBUKA RUANG UJIAN...</span>
+                  <RotateCcw className="h-4 w-4 animate-spin text-white/90" />
+                  <span className="tracking-wide">MEMVERIFIKASI &amp; MEMBUKA RUANG UJIAN…</span>
                 </>
               ) : (
                 <>
-                  <LogIn className="w-4 h-4 text-sky-200 group-hover:translate-x-0.5 transition-transform" />
+                  <LogIn className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   <span className="tracking-wide">VERIFIKASI &amp; MULAI UJIAN CBT</span>
                 </>
               )}
             </button>
           </form>
 
-          {/* Technical System Status Indicators */}
-          <div className="mt-5 pt-4 border-t border-sky-500/20 flex flex-wrap items-center justify-between text-[10px] font-mono text-slate-400 gap-2">
-            <span className="flex items-center gap-1 text-emerald-400">
-              <CheckCircle2 className="w-3 h-3" />
-              <span>KATEX FORMULA // ACTIVE</span>
+          {/* System Status */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-[10px] font-mono text-slate-400">
+            <span className="flex items-center gap-1 text-emerald-300">
+              <CheckCircle2 className="h-3 w-3" />
+              <span>RUMUS KATEX AKTIF</span>
             </span>
-            <span className="flex items-center gap-1 text-sky-400">
-              <Activity className="w-3 h-3" />
-              <span>AUDIO TTS // PUCK HD</span>
+            <span className="flex items-center gap-1 text-teal-300">
+              <Activity className="h-3 w-3" />
+              <span>AUDIO TTS</span>
             </span>
-            <span className="text-slate-500">
-              PORT: 01
-            </span>
+            <span className="text-slate-500">PORT: 01</span>
           </div>
         </div>
       </main>
 
-      {/* ===================== ARCHITECTURAL TITLE BLOCK FOOTER ===================== */}
-      <footer className="relative z-10 max-w-6xl w-full mx-auto pt-4 border-t border-sky-500/20 flex flex-col sm:flex-row items-center justify-between text-[11px] font-mono text-slate-400 gap-2">
+      {/* ===================== FOOTER ===================== */}
+      <footer className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 border-t border-white/[0.07] pt-4 text-[11px] font-mono text-slate-400 sm:flex-row">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
           <span>SISTEM CBT TKA SMP 2026</span>
           <span>•</span>
-          <span className="text-sky-400 font-bold">By : Hansdev</span>
+          <span className="font-bold text-teal-300">By : Hansdev</span>
         </div>
-        <div className="text-center sm:text-right text-slate-500">
+        <div className="text-center text-slate-500 sm:text-right">
           © 2026 {settings.school_name} • Standar Asesmen Kemendikbud Dikdasmen
         </div>
       </footer>

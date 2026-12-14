@@ -111,45 +111,35 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#060c1a] flex flex-col justify-center items-center p-4 relative overflow-hidden select-none">
-      {/* Blueprint Grid Background Pattern */}
+    <div className="relative flex min-h-screen select-none flex-col items-center justify-center overflow-hidden p-4">
+      {/* Ambient glow */}
       <div
-        className="fixed inset-0 pointer-events-none opacity-30 z-0"
+        className="pointer-events-none fixed inset-0 -z-10"
         style={{
           backgroundImage: `
-            linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
-            linear-gradient(to right, rgba(56, 189, 248, 0.18) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(56, 189, 248, 0.18) 1px, transparent 1px)
+            radial-gradient(ellipse 55% 40% at 20% 0%, rgba(20,184,166,0.15), transparent 70%),
+            radial-gradient(ellipse 45% 35% at 85% 20%, rgba(56,189,248,0.12), transparent 70%),
+            radial-gradient(ellipse 50% 40% at 50% 110%, rgba(167,139,250,0.10), transparent 70%)
           `,
-          backgroundSize: '24px 24px, 24px 24px, 120px 120px, 120px 120px',
         }}
       />
 
-      {/* Decorative Blueprint Corner Crosshairs */}
-      <div className="fixed top-4 left-4 pointer-events-none z-0 hidden sm:block font-mono text-[10px] text-sky-500/40">
-        + ACCOUNT_AUTH // ORIGIN [0,0]
-      </div>
-      <div className="fixed top-4 right-4 pointer-events-none z-0 hidden sm:block font-mono text-[10px] text-sky-500/40 text-right">
-        + MULTI_ROLE_GATEWAY // ACTIVE
-      </div>
+      <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/10 to-white/5 p-6 shadow-2xl shadow-teal-500/10 ring-1 ring-white/5 backdrop-blur-2xl md:p-8">
+        {/* Top accent */}
+        <div className="absolute left-0 right-0 top-0 h-1.5 bg-gradient-to-r from-teal-400 via-sky-500 to-emerald-400" />
 
-      <div className="relative z-10 max-w-xl w-full bg-slate-900/95 border-2 border-sky-500/40 rounded-3xl p-6 md:p-8 shadow-2xl shadow-sky-950/80 backdrop-blur-xl ring-1 ring-sky-400/20 overflow-hidden">
-        {/* Top Edge Gradient Line */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-cyan-400 via-indigo-500 to-amber-400" />
-
-        {/* Header Back Link */}
+        {/* Back link */}
         <button
           type="button"
           onClick={onBackToStudent}
-          className="flex items-center gap-1.5 text-xs text-sky-300/80 hover:text-white transition mb-5 cursor-pointer font-mono"
+          className="mb-5 flex cursor-pointer items-center gap-1.5 text-xs text-teal-200/80 transition hover:text-white"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>[←] Kembali ke Portal Siswa</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Kembali ke Portal Siswa</span>
         </button>
 
-        {/* Role Selector Tabs (3 Roles: Pengawas, Guru, Admin) */}
-        <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-slate-950/80 border border-sky-500/30 rounded-2xl mb-6">
+        {/* Role Selector Tabs */}
+        <div className="mb-6 grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-slate-950/60 p-1.5">
           <button
             type="button"
             onClick={() => {
@@ -158,13 +148,13 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
               setPin('');
               setErrorMsg('');
             }}
-            className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-bold transition-all ${
               loginRole === 'PENGAWAS'
-                ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-md shadow-cyan-950/50'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-950/40'
+                : 'text-slate-400 hover:bg-white/5 hover:text-white'
             }`}
           >
-            <Eye className="w-4 h-4 text-cyan-300" />
+            <Eye className="h-4 w-4 text-cyan-200" />
             <span>Pengawas</span>
           </button>
 
@@ -176,13 +166,13 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
               setPin('');
               setErrorMsg('');
             }}
-            className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-bold transition-all ${
               loginRole === 'GURU'
-                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-950/50'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-950/40'
+                : 'text-slate-400 hover:bg-white/5 hover:text-white'
             }`}
           >
-            <UserCheck className="w-4 h-4 text-emerald-300" />
+            <UserCheck className="h-4 w-4 text-emerald-200" />
             <span>Guru Pengajar</span>
           </button>
 
@@ -194,21 +184,21 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
               setPin('');
               setErrorMsg('');
             }}
-            className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-bold transition-all ${
               loginRole === 'ADMIN'
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-950/50'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-950/40'
+                : 'text-slate-400 hover:bg-white/5 hover:text-white'
             }`}
           >
-            <ShieldCheck className="w-4 h-4 text-indigo-300" />
+            <ShieldCheck className="h-4 w-4 text-indigo-200" />
             <span>Proktor / Admin</span>
           </button>
         </div>
 
         {/* Title Section */}
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 font-mono text-[10px] font-bold tracking-wider uppercase mb-2">
-            <Compass className="w-3 h-3 text-sky-400" />
+        <div className="mb-6 text-center">
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-teal-200">
+            <Compass className="h-3 w-3 text-teal-300" />
             <span>
               {loginRole === 'PENGAWAS'
                 ? 'RUANG PENGAWAS UJIAN'
@@ -218,7 +208,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
             </span>
           </div>
 
-          <h2 className="text-xl font-black text-white tracking-tight">
+          <h2 className="text-xl font-black tracking-tight text-white">
             {loginRole === 'PENGAWAS'
               ? 'Otorisasi Pengawas Ruang'
               : loginRole === 'GURU'
@@ -226,12 +216,12 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
               : 'Otorisasi Proktor & Admin'}
           </h2>
 
-          <p className="text-xs text-slate-300 mt-1">{settings.school_name}</p>
+          <p className="mt-1 text-xs text-slate-300">{settings.school_name}</p>
 
           {/* Access Menu Scope Banner */}
-          <div className="mt-3 p-3 rounded-2xl bg-slate-950/80 border border-slate-800 text-left">
-            <div className="text-[10px] font-mono uppercase text-sky-400 font-bold mb-1.5 flex items-center gap-1.5">
-              <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="mt-3 rounded-2xl border border-white/10 bg-slate-950/70 p-3 text-left">
+            <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-teal-300">
+              <UserCheck className="h-3.5 w-3.5 text-cyan-300" />
               <span>
                 Akses Hak Menu ({loginRole === 'PENGAWAS' ? 'Pengawas Ruang' : loginRole === 'GURU' ? 'Guru Pengajar' : 'Proktor Utama'}):
               </span>

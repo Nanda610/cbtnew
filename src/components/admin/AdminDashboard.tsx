@@ -1735,15 +1735,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const currentExamObj = exams.find((e) => e.id === selectedExamForQuestions);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="flex min-h-screen flex-col text-slate-100">
       {/* Top Bar */}
-      <header className="bg-slate-900 border-b border-slate-800 px-4 md:px-6 py-3 sticky top-0 z-30 flex items-center justify-between">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.07] bg-[#070d19]/85 px-4 py-3 backdrop-blur-xl md:px-6">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 font-bold">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-teal-400/40 bg-gradient-to-br from-teal-500/25 to-sky-500/15 text-xs font-bold text-teal-200 shadow-lg shadow-teal-950/40">
             CBT
           </div>
           <div>
-            <h1 className="font-extrabold text-white text-sm md:text-base leading-tight flex items-center gap-2">
+            <h1 className="flex items-center gap-2 text-sm font-extrabold leading-tight text-white md:text-base">
               <span>
                 {isPengawas
                   ? 'Dashboard Pengawas Ruang Ujian'
@@ -1752,34 +1752,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   : 'Dashboard Proktor & Administrator'}
               </span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider font-mono border ${
+                className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
                   isPengawas
-                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                    ? 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200'
                     : isGuru
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                    : 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+                    ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                    : 'border-teal-400/40 bg-teal-500/15 text-teal-200'
                 }`}
               >
-                {isPengawas
-                  ? '👁️ Pengawas Mode'
-                  : isGuru
-                  ? '👨‍🏫 Guru Pengajar'
-                  : '🛡️ Admin / Proktor'}
+                {isPengawas ? 'Pengawas' : isGuru ? 'Guru Pengajar' : 'Admin / Proktor'}
               </span>
             </h1>
             <p className="text-xs text-slate-400">
-              {settings.school_name} • Tahun Pelajaran {settings.academic_year || '2025/2026'}
-              {loggedInUserAccount ? ` • Login: ${loggedInUserAccount.full_name}` : ''}
+              {settings.school_name} • TP {settings.academic_year || '2025/2026'}
+              {loggedInUserAccount ? ` • ${loggedInUserAccount.full_name}` : ''}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Cloud Realtime Status Indicator */}
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <Cloud className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Realtime Cloud Aktif</span>
+          <div className="hidden items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300 shadow-sm sm:flex">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+            <Cloud className="h-3.5 w-3.5" />
+            <span>Realtime</span>
           </div>
           {!isPengawas && !isGuru && (
             <button
