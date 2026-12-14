@@ -128,6 +128,8 @@ export async function seedFirestoreIfEmpty(): Promise<boolean> {
 /**
  * Initializes bidirectional real-time listeners across all core CBT entities.
  */
+let sharedPollingTimer: ReturnType<typeof setInterval> | null = null;
+
 export function startFirestoreRealtimeSync(): () => void {
   if (typeof window === 'undefined' || isSyncInitialized) {
     return () => {};
@@ -135,9 +137,28 @@ export function startFirestoreRealtimeSync(): () => void {
 
   isSyncInitialized = true;
   activeUnsubscribers = [];
-  activeUnsubscribers.push(...startSharedDocumentSync());
+
+  const host = window.location.hostname.toLowerCase();
+  const isPublishedHost = host.endsWith('.vercel.app') || host.endsWith('.vercel.dev');
+
+  if (isPublishedHost) {
+    // Public hosting: avoid per-document listeners (expensive reads).
+    // Use a lightweight 60-second poll to /api/sync/all instead.
+    void pullSharedStateForAllDevices();
+    sharedPollingTimer = setInterval(() => {
+      void pullSharedStateForAllDevices();
+    }, 60_000);
+  } else {
+    // Local development: full real-time listeners are fine.
+    activeUnsubscribers.push(...startSharedDocumentSync());
+  }
+
   return () => {
     stopFirestoreRealtimeSync();
+    if (sharedPollingTimer) {
+      clearInterval(sharedPollingTimer);
+      sharedPollingTimer = null;
+    }
   };
 
   // Seed check in background

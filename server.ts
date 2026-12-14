@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { generateAiQuestion, generateBatchAiQuestions } from './src/lib/serverAiQuestionGenerator.ts';
-import { readSharedExamState, sharedDocIdFor, writePayloadDoc } from './src/lib/serverSharedCloud.ts';
+import { readSharedExamStateCached, sharedDocIdFor, writePayloadDoc } from './src/lib/serverSharedCloud.ts';
 
 dotenv.config();
 
@@ -927,7 +927,7 @@ app.get('/api/sync/stream', (req, res) => {
 // Full state retrieval
 app.get('/api/sync/all', async (_req, res) => {
   try {
-    const cloudState = await readSharedExamState();
+    const cloudState = await readSharedExamStateCached();
     const hasCloudData =
       Boolean(cloudState.settings) ||
       (Array.isArray(cloudState.exams) && cloudState.exams.length > 0) ||

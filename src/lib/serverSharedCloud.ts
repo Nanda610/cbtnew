@@ -44,6 +44,7 @@ function cleanValue<T>(value: T): T {
 }
 
 export async function writePayloadDoc(id: string, payload: unknown): Promise<void> {
+  invalidateSharedStateCache();
   const safe = cleanValue(payload);
   const updatedAt = Date.now();
   const encoded = JSON.stringify(safe);
@@ -86,6 +87,22 @@ const PUSH_DOC_IDS: Record<string, string> = {
 
 export function sharedDocIdFor(kind: string): string | null {
   return PUSH_DOC_IDS[kind] || null;
+}
+
+let cachedState: { value: any; fetchedAt: number } | null = null;
+const CACHE_TTL_MS = 60_000;
+
+export async function readSharedExamStateCached() {
+  if (cachedState && Date.now() - cachedState.fetchedAt < CACHE_TTL_MS) {
+    return cachedState.value;
+  }
+  const value = await readSharedExamState();
+  cachedState = { value, fetchedAt: Date.now() };
+  return value;
+}
+
+export function invalidateSharedStateCache(): void {
+  cachedState = null;
 }
 
 export async function readSharedExamState() {
