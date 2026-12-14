@@ -963,11 +963,14 @@ export function initOnlineRealtimeSync(): void {
     }
     return;
   }
-  // Start real-time Firestore listeners for true cloud multi-device sync
-  startFirestoreRealtimeSync();
+  const currentHost = window.location.hostname.toLowerCase();
+  const isVercelHost = currentHost.endsWith('.vercel.app') || currentHost.endsWith('.vercel.dev');
 
-  // Initialize Cloud Firestore persistent database
-  initFirestoreDatabase().catch((e) => console.warn('Firestore boot notice:', e));
+  if (isVercelHost) {
+    // Cloud hosting uses shared Firestore documents
+    startFirestoreRealtimeSync();
+    initFirestoreDatabase().catch((e) => console.warn('Firestore boot notice:', e));
+  }
 
   try {
     if (sseConnection) {
@@ -975,8 +978,11 @@ export function initOnlineRealtimeSync(): void {
       sseConnection = null;
     }
 
-    const publishedHost = window.location.hostname.toLowerCase();
-    const useServerMemorySync = publishedHost.includes('localhost') || publishedHost.includes('127.0.0.1');
+    const useServerMemorySync = !isVercelHost;
+
+    // Self-hosted servers are the source of truth; cloud hosts keep local edits when newer.
+    const applyRemote = (kind: string, revision: number, key: string) =>
+      !isVercelHost || shouldApplyRemoteUpdate(kind, revision, key);
 
     // 1. Initial State Fetch from Server Hub
     fetch('/api/sync/all')
@@ -984,11 +990,11 @@ export function initOnlineRealtimeSync(): void {
       .then((data) => {
         if (!data) return;
         let hasChanges = false;
-        if (data.settings && shouldApplyRemoteUpdate('settings', data.revisions?.settings || 0, SETTINGS_KEY)) {
+        if (data.settings && applyRemote('settings', data.revisions?.settings || 0, SETTINGS_KEY)) {
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(data.settings));
           hasChanges = true;
         }
-        if (Array.isArray(data.exams) && shouldApplyRemoteUpdate('exams', data.revisions?.exams || 0, EXAMS_KEY)) {
+        if (Array.isArray(data.exams) && applyRemote('exams', data.revisions?.exams || 0, EXAMS_KEY)) {
           localStorage.setItem(EXAMS_KEY, JSON.stringify(data.exams));
           hasChanges = true;
         }
@@ -1006,20 +1012,20 @@ export function initOnlineRealtimeSync(): void {
           data.deletedParticipantIds.forEach((id: string) => localDel.add(id));
           localStorage.setItem(DELETED_PARTICIPANTS_KEY, JSON.stringify(Array.from(localDel)));
         }
-        if (Array.isArray(data.participants) && shouldApplyRemoteUpdate('participants', data.revisions?.participants || 0, PARTICIPANTS_KEY)) {
+        if (Array.isArray(data.participants) && applyRemote('participants', data.revisions?.participants || 0, PARTICIPANTS_KEY)) {
           saveParticipantsLocalOnly(data.participants);
           hasChanges = true;
         }
-        if (Array.isArray(data.questions) && data.questions.length > 0 && shouldApplyRemoteUpdate('questions', data.revisions?.questions || 0, QUESTIONS_KEY)) {
+        if (Array.isArray(data.questions) && data.questions.length > 0 && applyRemote('questions', data.revisions?.questions || 0, QUESTIONS_KEY)) {
           localStorage.setItem(QUESTIONS_KEY, JSON.stringify(data.questions));
           localStorage.setItem(QUESTION_BACKUP_KEY, JSON.stringify(data.questions));
           hasChanges = true;
         }
-        if (Array.isArray(data.accounts) && shouldApplyRemoteUpdate('accounts', data.revisions?.accounts || 0, ACCOUNTS_KEY)) {
+        if (Array.isArray(data.accounts) && applyRemote('accounts', data.revisions?.accounts || 0, ACCOUNTS_KEY)) {
           localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(data.accounts));
           hasChanges = true;
         }
-        if (Array.isArray(data.scheduleSessions) && shouldApplyRemoteUpdate('schedules', data.revisions?.schedules || 0, SCHEDULE_SESSIONS_KEY)) {
+        if (Array.isArray(data.scheduleSessions) && applyRemote('schedules', data.revisions?.schedules || 0, SCHEDULE_SESSIONS_KEY)) {
           localStorage.setItem(SCHEDULE_SESSIONS_KEY, JSON.stringify(data.scheduleSessions));
           hasChanges = true;
         }

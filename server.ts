@@ -933,6 +933,33 @@ app.get('/api/sync/stream', (req, res) => {
 
 // Full state retrieval
 app.get('/api/sync/all', async (_req, res) => {
+  if (SELF_HOSTED) {
+    const feeds: Record<string, ServerFeedItem> = {};
+    const now = Date.now();
+    for (const [id, feed] of serverMonitoringFeeds.entries()) {
+      if (now - feed.last_heartbeat < 10 * 60 * 1000) feeds[id] = feed;
+    }
+    const warnings: Record<string, any> = {};
+    for (const [id, warn] of serverProctorWarnings.entries()) {
+      warnings[id] = warn;
+    }
+    return res.json({
+      settings: liveState.settings,
+      exams: liveState.exams,
+      participants: liveState.participants,
+      questions: liveState.questions,
+      results: liveState.results,
+      sessions: liveState.sessions,
+      violations: liveState.violations,
+      accounts: liveState.accounts,
+      scheduleSessions: liveState.scheduleSessions,
+      monitoringFeeds: feeds,
+      proctorWarnings: warnings,
+      source: 'self-hosted',
+      timestamp: Date.now(),
+    });
+  }
+
   try {
     const cloudState = await readSharedExamStateCached();
     const hasCloudData =
@@ -1484,7 +1511,10 @@ app.post('/api/export-standalone-html', async (req, res) => {
 app.use(express.static(path.resolve(__dirname, 'public')));
 
 // Mount Vite in development or serve static build in production
-const isProduction = process.env.NODE_ENV === 'production';
+const SELF_HOSTED =
+  process.env.CBT_SELF_HOSTED === '1' || process.argv.includes('--self-hosted');
+const isProduction =
+  process.env.NODE_ENV === 'production' || process.argv.includes('--prod') || SELF_HOSTED;
 const portArgIndex = process.argv.indexOf('--port');
 const portFromArg =
   portArgIndex !== -1 && process.argv[portArgIndex + 1] ? Number(process.argv[portArgIndex + 1]) : undefined;
