@@ -7,7 +7,14 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { generateAiQuestion, generateBatchAiQuestions } from './src/lib/serverAiQuestionGenerator.ts';
-import { readSharedExamStateCached, sharedDocIdFor, writePayloadDoc } from './src/lib/serverSharedCloud.ts';
+import {
+  readSharedExamStateCached,
+  sharedDocIdFor,
+  writePayloadDoc,
+  deleteSharedDoc,
+  invalidateSharedStateCache,
+  SHARED_DOC_IDS,
+} from './src/lib/serverSharedCloud.ts';
 
 dotenv.config();
 
@@ -966,6 +973,29 @@ app.get('/api/sync/all', async (_req, res) => {
     proctorWarnings: warnings,
     timestamp: Date.now(),
   });
+});
+
+// Remove all previously stored shared documents
+app.post('/api/sync/reset-cloud', async (_req, res) => {
+  try {
+    const ids = Array.from(new Set(Object.values(SHARED_DOC_IDS)));
+    const removed: string[] = [];
+    for (const id of ids) {
+      await deleteSharedDoc(id);
+      removed.push(id);
+      for (let index = 0; index < 10; index += 1) {
+        try {
+          await deleteSharedDoc(`${id}__${index}`);
+        } catch {}
+      }
+    }
+    await deleteSharedDoc('cbt_settings_media');
+    invalidateSharedStateCache();
+    return res.json({ success: true, removed });
+  } catch (error: any) {
+    console.error('[SyncReset] Failed:', error);
+    return res.status(500).json({ error: error?.message || 'Reset failed' });
+  }
 });
 
 // Push a shared document to the cloud so every device sees the same data
