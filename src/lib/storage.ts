@@ -81,6 +81,7 @@ const QUESTION_BANK_RESET_AT = 1797116400000;
 const DELETED_QUESTIONS_KEY = 'cbt_smp_tka_deleted_questions_v1';
 const SESSIONS_KEY = 'cbt_smp_tka_sessions_v3';
 const RESULTS_KEY = 'cbt_smp_tka_exam_results_v3';
+const RESULTS_TOMBSTONES_KEY = 'cbt_result_tombstones_v1';
 const MONITORING_FEEDS_KEY = 'cbt_smp_tka_monitoring_feeds_v1';
 const MONITORING_LOGS_KEY = 'cbt_smp_tka_monitoring_logs_v1';
 const PROCTOR_WARNINGS_KEY = 'cbt_smp_tka_proctor_warnings_v1';
@@ -929,7 +930,7 @@ if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
 // Global SSE Stream Connection for true online real-time sync across devices
 let sseConnection: EventSource | null = null;
 const APP_DATA_VERSION_KEY = 'cbt_app_data_version';
-const APP_DATA_VERSION = '2026-12-14-clean-v2';
+const APP_DATA_VERSION = '2026-12-15-clean-v3';
 
 export function purgeLegacyLocalDataOnce(): boolean {
   if (typeof window === 'undefined') return false;
@@ -985,13 +986,14 @@ export async function syncSnapshotFromServer(isVercelHost: boolean): Promise<voi
       hasChanges = true;
     }
     if (Array.isArray(data.results)) {
+      const safeIncoming = filterDeletedResults(data.results);
       if (isVercelHost) {
         const byId = new Map<string, ExamResult>();
         getExamResults().forEach((r) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
-        data.results.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+        safeIncoming.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
         localStorage.setItem(RESULTS_KEY, JSON.stringify(Array.from(byId.values())));
       } else {
-        localStorage.setItem(RESULTS_KEY, JSON.stringify(data.results));
+        localStorage.setItem(RESULTS_KEY, JSON.stringify(safeIncoming));
       }
       hasChanges = true;
     }
@@ -1050,14 +1052,15 @@ export function initOnlineRealtimeSync(): void {
           hasChanges = true;
         }
         if (Array.isArray(data.results)) {
+          const safeIncoming = filterDeletedResults(data.results);
           if (isVercelHost) {
             const byId = new Map<string, ExamResult>();
             getExamResults().forEach((r) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
-            data.results.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+            safeIncoming.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
             localStorage.setItem(RESULTS_KEY, JSON.stringify(Array.from(byId.values())));
           } else {
             // Self-hosted server is authoritative: old local results must not come back.
-            localStorage.setItem(RESULTS_KEY, JSON.stringify(data.results));
+            localStorage.setItem(RESULTS_KEY, JSON.stringify(safeIncoming));
           }
           hasChanges = true;
         }
@@ -1234,11 +1237,18 @@ export function initOnlineRealtimeSync(): void {
             break;
           case 'results':
             if (Array.isArray(data)) {
-              const localRes = getExamResults();
-              const byId = new Map<string, ExamResult>();
-              localRes.forEach((r) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
-              data.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
-              localStorage.setItem(RESULTS_KEY, JSON.stringify(Array.from(byId.values())));
+              const filteredIncoming = filterDeletedResults(data);
+              if (isVercelHost) {
+                // Vercel: merge but respect tombstones
+                const localRes = getExamResults();
+                const byId = new Map<string, ExamResult>();
+                localRes.forEach((r) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+                filteredIncoming.forEach((r: ExamResult) => byId.set(r.id || `${r.participant_id}_${r.exam_id}`, r));
+                localStorage.setItem(RESULTS_KEY, JSON.stringify(Array.from(byId.values())));
+              } else {
+                // Self-hosted: server is authoritative; replace entirely, filter tombstones
+                localStorage.setItem(RESULTS_KEY, JSON.stringify(filterDeletedResults(data)));
+              }
               notifyDataChanged('results');
             }
             break;
@@ -2113,8 +2123,46 @@ export function clearQuestionTombstones(ids: string[]): void {
   );
 }
 
-export function mergeQuestionBanks(...groups: Question[][]): Question[] {
-  const deleted = new Set(getQuestionTombstones());
+function resultKeyOf(result: Pick<ExamResult, 'id' | 'participant_id' | 'exam_id'>): string {
+  return result.id || `${result.participant_id}_${result.exam_id}`;
+}
+
+export function getResultTombstones(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RESULTS_TOMBSTONES_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function tombstoneResultIds(ids: string[]): void {
+  if (typeof window === 'undefined' || ids.length === 0) return;
+  const next = Array.from(new Set([...getResultTombstones(), ...ids.filter(Boolean)]));
+  localStorage.setItem(RESULTS_TOMBSTONES_KEY, JSON.stringify(next));
+}
+
+export function clearResultTombstonesForIds(ids: string[]): void {
+  if (typeof window === 'undefined' || ids.length === 0) return;
+  const incoming = new Set(ids);
+  localStorage.setItem(
+    RESULTS_TOMBSTONES_KEY,
+    JSON.stringify(getResultTombstones().filter((id) => !incoming.has(id)))
+  );
+}
+
+export function clearResultTombstones(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(RESULTS_TOMBSTONES_KEY);
+}
+
+export function filterDeletedResults(results: ExamResult[]): ExamResult[] {
+  const dead = new Set(getResultTombstones());
+  return results.filter((result) => !dead.has(resultKeyOf(result)));
+}
+
+export function mergeQuestionBanks(...groups: Question[][]): Question[] {  const deleted = new Set(getQuestionTombstones());
   const byId = new Map<string, Question>();
   groups.flat().forEach((question, index) => {
     if (!question) return;
@@ -2257,26 +2305,30 @@ export function syncAllSmpGeneralSubjects(): { exams: Exam[]; questions: Questio
 }
 
 export function getExamResults(): ExamResult[] {
-  if (typeof window === 'undefined') return INITIAL_RESULTS;
+  if (typeof window === 'undefined') return [];
   const saved = localStorage.getItem(RESULTS_KEY);
   if (!saved) {
-    return INITIAL_RESULTS;
+    return [];
   }
   try {
     const list: ExamResult[] = JSON.parse(saved);
-    const demo = list.find((r) => r.id === 'res-demo-01');
-    if (demo && (!demo.detail_answers || Object.keys(demo.detail_answers).length < 5)) {
-      demo.detail_answers = INITIAL_RESULTS[0].detail_answers;
-      localStorage.setItem(RESULTS_KEY, JSON.stringify(list));
-    }
-    return list;
+    return filterDeletedResults(list);
   } catch {
-    return INITIAL_RESULTS;
+    return [];
   }
 }
 
 export function saveExamResults(results: ExamResult[]): void {
   if (typeof window === 'undefined') return;
+  const current = getExamResults();
+  const currentIds = new Set(current.map(resultKeyOf));
+  const incomingIds = new Set(results.map(resultKeyOf));
+  const deleted = Array.from(currentIds).filter((id) => !incomingIds.has(id));
+  if (deleted.length > 0) {
+    tombstoneResultIds(deleted);
+  }
+  // A result that is present again (e.g. re-test) must not stay hidden.
+  clearResultTombstonesForIds(Array.from(incomingIds));
   localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
   markAdminRevision('results');
   notifyDataChanged('results');
@@ -2493,6 +2545,7 @@ export function resetAllDataToDefaults(): void {
   if (typeof window === 'undefined') return;
   clearDeletedExamIds();
   clearDeletedParticipantIds();
+  clearResultTombstones();
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(INITIAL_SETTINGS));
   localStorage.setItem(EXAMS_KEY, JSON.stringify(INITIAL_EXAMS));
   localStorage.setItem(PARTICIPANTS_KEY, JSON.stringify(INITIAL_PARTICIPANTS));
@@ -2500,6 +2553,7 @@ export function resetAllDataToDefaults(): void {
   localStorage.setItem(QUESTION_BACKUP_KEY, '[]');
   localStorage.setItem('cbt_questions_cleared_at', String(Date.now()));
   localStorage.setItem(RESULTS_KEY, JSON.stringify(INITIAL_RESULTS));
+  persistResultsToFirestore(INITIAL_RESULTS).catch(() => {});
   notifyDataChanged('all');
 }
 

@@ -785,7 +785,7 @@ interface ServerFeedItem {
 const SELF_HOSTED =
   process.env.CBT_SELF_HOSTED === '1' || process.argv.includes('--self-hosted');
 
-const DATA_VERSION = '2026-12-14-clean-v2';
+const DATA_VERSION = '2026-12-15-clean-v3';
 
 const DB_FILE_PATH = process.env.CBT_STATE_FILE
   ? path.resolve(process.env.CBT_STATE_FILE)
@@ -1109,6 +1109,46 @@ app.post('/api/sync/push', async (req, res) => {
     if (payload === undefined) {
       return res.status(400).json({ error: 'payload is required' });
     }
+
+    // Self-hosted mode: the server keeps the live state used by every client.
+    if (SELF_HOSTED) {
+      switch (kind) {
+        case 'settings':
+          liveState.settings = payload;
+          break;
+        case 'exams':
+          liveState.exams = Array.isArray(payload) ? payload : liveState.exams;
+          break;
+        case 'participants':
+          liveState.participants = Array.isArray(payload) ? payload : liveState.participants;
+          break;
+        case 'questions':
+          liveState.questions = Array.isArray(payload) ? payload : liveState.questions;
+          break;
+        case 'results':
+          liveState.results = Array.isArray(payload) ? payload : liveState.results;
+          break;
+        case 'accounts':
+          liveState.accounts = Array.isArray(payload) ? payload : liveState.accounts;
+          break;
+        case 'schedules':
+          liveState.scheduleSessions = Array.isArray(payload) ? payload : liveState.scheduleSessions;
+          break;
+        case 'sessions':
+          liveState.sessions =
+            payload && typeof payload === 'object' ? (payload as Record<string, any>) : liveState.sessions;
+          break;
+        case 'violations':
+          liveState.violations = Array.isArray(payload) ? payload : liveState.violations;
+          break;
+        default:
+          break;
+      }
+      persistState();
+      broadcastSyncEvent(String(kind), payload);
+      return res.json({ success: true, kind, docId, broadcast: true });
+    }
+
     await writePayloadDoc(docId, payload);
     return res.json({ success: true, kind, docId });
   } catch (error: any) {

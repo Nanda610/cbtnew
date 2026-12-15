@@ -703,10 +703,19 @@ export async function syncResultsToCloud(results: ExamResult[]): Promise<void> {
 
 export async function syncResultToCloud(result: ExamResult): Promise<void> {
   try {
-    const current = (await readSharedDoc<ExamResult[]>(SHARED_DOCS.results)) || [];
     const resultId = result.id || `${result.participant_id}_${result.exam_id}`;
-    const next = current.filter((item) => (item.id || `${item.participant_id}_${item.exam_id}`) !== resultId);
-    next.unshift({ ...result, id: result.id || resultId });
+    let tombstones: string[] = [];
+    try {
+      tombstones = JSON.parse(localStorage.getItem('cbt_result_tombstones_v1') || '[]');
+    } catch {}
+    if (tombstones.includes(resultId)) return;
+    const current = (await readSharedDoc<ExamResult[]>(SHARED_DOCS.results)) || [];
+    const dead = new Set(tombstones);
+    const next = current.filter((item) => {
+      const id = item.id || `${item.participant_id}_${item.exam_id}`;
+      return id !== resultId && !dead.has(id);
+    });
+    next.unshift({ ...result, id: resultId });
     await writeSharedDoc(SHARED_DOCS.results, next);
   } catch (e) {
     handleFirestoreError(e, OperationType.WRITE, 'test/cbt_results');
