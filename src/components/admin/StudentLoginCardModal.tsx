@@ -456,68 +456,29 @@ export const StudentLoginCardModal: React.FC<StudentLoginCardModalProps> = ({
   const handlePrint = () => {
     const htmlContent = generateA4Html();
     
-    // Remove old iframe if present
-    const oldIframe = document.getElementById('print-ktp-iframe');
-    if (oldIframe && oldIframe.parentNode) {
-      oldIframe.parentNode.removeChild(oldIframe);
+    // Open a new window for printing (more reliable than iframe)
+    const printWindow = window.open('', '_blank', 'width=800,height=600');
+    if (!printWindow) {
+      alert('Popup diblokir oleh browser. Silakan izinkan popup untuk mencetak.');
+      return;
     }
-
-    // Position off-screen with full A4 size so browser layout engine computes exact dimensions
-    const iframe = document.createElement('iframe');
-    iframe.id = 'print-ktp-iframe';
-    iframe.style.position = 'absolute';
-    iframe.style.left = '-9999px';
-    iframe.style.top = '-9999px';
-    iframe.style.width = '210mm';
-    iframe.style.height = '297mm';
-    iframe.style.border = 'none';
-    document.body.appendChild(iframe);
-
-    const doc = iframe.contentWindow?.document || iframe.contentDocument;
-    if (doc) {
-      doc.open();
-      doc.write(htmlContent);
-      doc.close();
-
-      const iframeWin = iframe.contentWindow;
-      if (iframeWin) {
-        const triggerPrint = () => {
-          try {
-            iframeWin.focus();
-            iframeWin.print();
-          } catch (err) {
-            window.print();
-          }
-        };
-
-        const images = Array.from(doc.getElementsByTagName('img'));
-        if (images.length === 0) {
-          setTimeout(triggerPrint, 350);
-        } else {
-          let loadedCount = 0;
-          const totalImages = images.length;
-          const checkDone = () => {
-            loadedCount++;
-            if (loadedCount >= totalImages) {
-              setTimeout(triggerPrint, 250);
-            }
-          };
-
-          images.forEach((img) => {
-            if (img.complete) {
-              checkDone();
-            } else {
-              img.onload = checkDone;
-              img.onerror = checkDone;
-            }
-          });
-
-          setTimeout(triggerPrint, 1200);
-        }
+    
+    printWindow.document.open();
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+    
+    // Wait for content to load then print
+    setTimeout(() => {
+      try {
+        printWindow.focus();
+        printWindow.print();
+        // Optional: close window after print dialog closes
+        // printWindow.onafterprint = () => printWindow.close();
+      } catch (err) {
+        console.error('Print failed:', err);
+        alert('Gagal mencetak. Silakan coba lagi atau gunakan browser lain.');
       }
-    } else {
-      window.print();
-    }
+    }, 500);
   };
 
   // Action: Export Excel Kredensial Kartu Login (Token Asesmen is HIDDEN)
