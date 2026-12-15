@@ -1,192 +1,108 @@
 {
   "settings": {
-    "signature_url": "cloud-media:signature_url",
-    "exam_event_name": "Penilaian Asesmen",
-    "school_name": "SMP ISLAM YASPAI",
-    "kop_banner_url": "cloud-media:kop_banner_url",
-    "updated_at": "2026-10-15T15:45:05.277Z",
-    "is_token_required": true,
-    "academic_year": "2026/2027",
-    "school_address": "Jl. Raya Gondanglegi",
     "headmaster_nip": "19710514 199702 1 003",
+    "is_token_required": true,
+    "token_updated_at": "2026-12-15T08:36:00.335Z",
+    "school_address": "Jl. Raya Gondanglegi",
+    "updated_at": "2026-10-15T15:45:05.277Z",
     "school_npsn": "20519118",
-    "stamp_url": "cloud-media:stamp_url",
+    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg",
     "headmaster_city_date": "Jakarta, Mei 2026",
+    "academic_year": "2026/2027",
+    "active_exam_token": "48JEWY",
+    "school_name": "SMP ISLAM YASPAI",
     "admin_pin": "123456",
-    "token_updated_at": "2026-12-15T08:05:57.057Z",
-    "active_exam_token": "6CWAZK",
+    "kop_banner_url": "cloud-media:kop_banner_url",
     "school_city": "Pasuruan",
-    "headmaster_name": "Drs. H. Bambang Sudiro, M.Pd.",
-    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg"
+    "exam_event_name": "Penilaian Asesmen",
+    "signature_url": "cloud-media:signature_url",
+    "stamp_url": "cloud-media:stamp_url",
+    "headmaster_name": "Drs. H. Bambang Sudiro, M.Pd."
   },
   "exams": [
     {
-      "id": "exam-1797296611014",
-      "title": "Pendidikan Pancasila Lks 9",
-      "subject_name": "PKN",
-      "duration_minutes": 45,
-      "is_active": false,
-      "randomize_questions": true,
-      "total_questions": 50,
-      "kkm": 80,
       "target_classes": [
         "9"
       ],
-      "created_at": "2026-12-15T01:03:31.014Z"
-    },
-    {
-      "id": "exam-1797296597093",
-      "title": "Pendidikan Pancasila Lks 8",
-      "subject_name": "PKN",
-      "duration_minutes": 45,
-      "is_active": false,
-      "randomize_questions": true,
       "total_questions": 50,
-      "kkm": 80,
-      "target_classes": [
-        "8"
-      ],
-      "created_at": "2026-12-15T01:03:17.093Z"
-    },
-    {
-      "id": "exam-1797296582825",
-      "title": "Pendidikan Pancasila Lks 7",
-      "subject_name": "PKN",
-      "duration_minutes": 45,
-      "is_active": false,
-      "randomize_questions": true,
-      "total_questions": 50,
-      "kkm": 80,
-      "target_classes": [
-        "7"
-      ],
-      "created_at": "2026-12-15T01:03:02.825Z"
-    },
-    {
-      "id": "exam-1797293757837",
-      "title": "Bahasa Indonesia Lks 9",
-      "subject_name": "BIN",
-      "duration_minutes": 45,
       "is_active": true,
-      "randomize_questions": true,
-      "total_questions": 50,
-      "kkm": 80,
-      "target_classes": [
-        "9"
-      ],
-      "created_at": "2026-12-15T00:15:57.837Z"
-    },
-    {
-      "id": "exam-1797293743540",
-      "title": "Bahasa Indonesia Lks 8",
-      "subject_name": "BIN",
-      "duration_minutes": 45,
-      "is_active": true,
-      "randomize_questions": true,
-      "total_questions": 50,
-      "kkm": 80,
-      "target_classes": [
-        "8"
-      ],
-      "created_at": "2026-12-15T00:15:43.540Z"
-    },
-    {
-      "id": "exam-1797293729617",
-      "title": "Bahasa Indonesia Lks 7",
-      "subject_name": "BIN",
-      "duration_minutes": 45,
-      "is_active": true,
-      "randomize_questions": true,
-      "total_questions": 50,
-      "kkm": 80,
-      "target_classes": [
-        "7"
-      ],
-      "created_at": "2026-12-15T00:15:29.617Z"
-    },
-    {
-      "kkm": 80,
-      "subject_name": "IPA",
-      "duration_minutes": 45,
       "created_at": "2026-12-14T09:15:36.003Z",
+      "randomize_questions": true,
       "title": "Ilmu Pengetahuan Alam Lks 9",
-      "is_active": false,
       "id": "exam-1797239736003",
-      "randomize_questions": true,
-      "target_classes": [
-        "9"
-      ],
-      "total_questions": 50
+      "kkm": 80,
+      "duration_minutes": 45,
+      "subject_name": "IPA"
     },
     {
-      "randomize_questions": true,
+      "kkm": 80,
+      "total_questions": 50,
+      "subject_name": "IPA",
+      "duration_minutes": 45,
+      "target_classes": [
+        "8"
+      ],
+      "created_at": "2026-12-14T09:15:08.444Z",
+      "is_active": true,
       "id": "exam-1797239708444",
-      "duration_minutes": 45,
-      "total_questions": 50,
-      "subject_name": "IPA",
-      "is_active": false,
       "title": "Ilmu Pengetahuan Alam Lks 8",
-      "kkm": 80,
-      "target_classes": [
-        "8"
-      ],
-      "created_at": "2026-12-14T09:15:08.444Z"
-    },
-    {
-      "total_questions": 50,
-      "id": "exam-1797239666984",
-      "subject_name": "IPA",
-      "created_at": "2026-12-14T09:14:26.984Z",
-      "target_classes": [
-        "7"
-      ],
-      "duration_minutes": 45,
-      "randomize_questions": true,
-      "kkm": 80,
-      "title": "Ilmu Pengetahuan Alam Lks 7",
-      "is_active": false
-    },
-    {
-      "id": "exam-1797239023946",
-      "randomize_questions": true,
-      "target_classes": [
-        "8"
-      ],
-      "created_at": "2026-12-14T09:03:43.946Z",
-      "duration_minutes": 45,
-      "total_questions": 50,
-      "subject_name": "PADB",
-      "title": "Pendidikan Agama Islam Lks 8",
-      "is_active": false,
-      "kkm": 80
-    },
-    {
-      "title": "Pendidikan Agama Islam Lks 9",
-      "total_questions": 50,
-      "target_classes": [
-        "9"
-      ],
-      "kkm": 80,
-      "id": "exam-1797238997003",
-      "subject_name": "PADB",
-      "created_at": "2026-12-14T09:03:17.003Z",
-      "duration_minutes": 45,
-      "is_active": false,
       "randomize_questions": true
     },
     {
-      "title": "Pendidikan Agama Islam Lks 7",
-      "created_at": "2026-12-14T09:02:34.283Z",
-      "randomize_questions": true,
-      "id": "exam-1797238954283",
-      "subject_name": "PADB",
-      "is_active": false,
+      "title": "Ilmu Pengetahuan Alam Lks 7",
       "kkm": 80,
+      "created_at": "2026-12-14T09:14:26.984Z",
       "duration_minutes": 45,
+      "subject_name": "IPA",
+      "total_questions": 50,
+      "randomize_questions": true,
+      "is_active": true,
+      "id": "exam-1797239666984",
+      "target_classes": [
+        "7"
+      ]
+    },
+    {
+      "target_classes": [
+        "8"
+      ],
+      "id": "exam-1797239023946",
+      "randomize_questions": true,
+      "kkm": 80,
+      "title": "Pendidikan Agama Islam Lks 8",
+      "created_at": "2026-12-14T09:03:43.946Z",
+      "subject_name": "PADB",
+      "total_questions": 50,
+      "duration_minutes": 45,
+      "is_active": true
+    },
+    {
+      "total_questions": 50,
+      "is_active": true,
+      "subject_name": "PADB",
+      "duration_minutes": 45,
+      "kkm": 80,
+      "id": "exam-1797238997003",
+      "target_classes": [
+        "9"
+      ],
+      "created_at": "2026-12-14T09:03:17.003Z",
+      "title": "Pendidikan Agama Islam Lks 9",
+      "randomize_questions": true
+    },
+    {
+      "id": "exam-1797238954283",
+      "is_active": true,
+      "created_at": "2026-12-14T09:02:34.283Z",
+      "subject_name": "PADB",
+      "duration_minutes": 45,
+      "total_questions": 50,
       "target_classes": [
         "7"
       ],
-      "total_questions": 50
+      "randomize_questions": true,
+      "title": "Pendidikan Agama Islam Lks 7",
+      "kkm": 80
     }
   ],
   "participants": [
@@ -18428,58 +18344,58 @@
   ],
   "scheduleSessions": [
     {
+      "max_capacity": 40,
+      "active_subject_id": "smp-tka-mat",
+      "session_code": "SESI-01",
+      "session_token": "48JEWY",
       "assigned_exam_ids": [
         "smp-tka-mat",
         "smp-tka-indo"
       ],
-      "max_capacity": 40,
-      "session_name": "Sesi 1 (Pagi)",
-      "session_code": "SESI-01",
-      "room_name": "Lab Komputer 1 (Server A)",
-      "end_time": "09:30",
+      "status": "BERJALAN",
       "id": "sesi-1",
-      "active_subject_name": "Matematika TKA SMP/MTs",
-      "notes": "Sesi Utama Pagi - Kelas 9 Unggulan & Reguler",
-      "session_token": "6CWAZK",
-      "active_subject_id": "smp-tka-mat",
+      "session_name": "Sesi 1 (Pagi)",
       "start_time": "07:30",
-      "status": "BERJALAN"
+      "room_name": "Lab Komputer 1 (Server A)",
+      "notes": "Sesi Utama Pagi - Kelas 9 Unggulan & Reguler",
+      "active_subject_name": "Matematika TKA SMP/MTs",
+      "end_time": "09:30"
     },
     {
-      "id": "sesi-2",
-      "notes": "Sesi Siang - Kelas 9 & Kelas 8 Reguler",
-      "status": "BERJALAN",
-      "room_name": "Lab Komputer 1 (Server A)",
       "assigned_exam_ids": [
         "smp-tka-ipa",
         "smp-tka-inggris"
       ],
       "end_time": "12:00",
-      "active_subject_name": "Ilmu Pengetahuan Alam (IPA)",
-      "session_token": "6CWAZK",
+      "room_name": "Lab Komputer 1 (Server A)",
       "max_capacity": 40,
       "active_subject_id": "smp-tka-ipa",
       "session_code": "SESI-02",
+      "notes": "Sesi Siang - Kelas 9 & Kelas 8 Reguler",
+      "active_subject_name": "Ilmu Pengetahuan Alam (IPA)",
+      "id": "sesi-2",
+      "session_token": "48JEWY",
+      "session_name": "Sesi 2 (Siang)",
       "start_time": "10:00",
-      "session_name": "Sesi 2 (Siang)"
+      "status": "BERJALAN"
     },
     {
-      "session_code": "SESI-03",
-      "id": "sesi-3",
+      "active_subject_name": "Ilmu Pengetahuan Sosial (IPS)",
       "session_name": "Sesi 3 (Sore / Susulan)",
+      "start_time": "13:00",
+      "active_subject_id": "smp-tka-ips",
+      "end_time": "15:00",
+      "notes": "Sesi Khusus / Susulan / Remedial Terjadwal",
+      "room_name": "Lab Komputer 2 (Server B)",
       "assigned_exam_ids": [
         "smp-tka-ips",
         "smp-tka-ppkn"
       ],
-      "notes": "Sesi Khusus / Susulan / Remedial Terjadwal",
-      "max_capacity": 30,
-      "session_token": "6CWAZK",
-      "active_subject_name": "Ilmu Pengetahuan Sosial (IPS)",
-      "end_time": "15:00",
       "status": "BERJALAN",
-      "room_name": "Lab Komputer 2 (Server B)",
-      "active_subject_id": "smp-tka-ips",
-      "start_time": "13:00"
+      "max_capacity": 30,
+      "id": "sesi-3",
+      "session_code": "SESI-03",
+      "session_token": "48JEWY"
     }
   ],
   "data_version": "2026-12-15-clean-v3"
