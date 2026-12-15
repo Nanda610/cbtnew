@@ -115,6 +115,9 @@ import {
   saveExams,
   markExamDeleted,
   saveParticipants,
+  dedupeParticipants,
+  isExamNumberTaken,
+  isStudentNameTaken,
   markParticipantDeleted,
   recoverAllMissingParticipants,
   saveQuestions,
@@ -438,11 +441,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     e.preventDefault();
     if (!newPartNumber || !newPartName) return;
 
+    const targetClass = getGradeNumberFromClassString(newPartClass) || '7';
+
+    // Block duplicate exam number
+    if (isExamNumberTaken(participants, newPartNumber)) {
+      setConfirmModal({
+        isOpen: true,
+        title: 'Nomor Peserta Sudah Dipakai',
+        message: `Nomor peserta "${newPartNumber.trim()}" sudah digunakan siswa lain. Setiap siswa harus punya nomor peserta unik.`,
+        confirmText: 'Mengerti',
+        confirmStyle: 'indigo',
+        onConfirm: () => {},
+      });
+      return;
+    }
+
+    // Block duplicate name in the same class
+    if (isStudentNameTaken(participants, newPartName, targetClass)) {
+      setConfirmModal({
+        isOpen: true,
+        title: 'Nama Siswa Sudah Ada',
+        message: `Siswa bernama "${newPartName.trim()}" sudah terdaftar di kelas ${targetClass}. Data ganda tidak diperbolehkan.`,
+        confirmText: 'Mengerti',
+        confirmStyle: 'indigo',
+        onConfirm: () => {},
+      });
+      return;
+    }
+
     const newParticipant: Participant = {
       id: `part-${Date.now()}`,
       exam_number: newPartNumber.trim(),
       full_name: newPartName.trim(),
-      class_name: getGradeNumberFromClassString(newPartClass) || '7',
+      class_name: targetClass,
       nisn: newPartNisn.trim() || '0000000000',
       is_active: true,
       status: 'BELUM_UJIAN',
@@ -560,31 +591,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             .filter((p): p is Participant => p !== null);
 
           if (imported.length > 0) {
-            // Merge non-destructively with existing participants
-            const byExamNum = new Map<string, Participant>();
-            participants.forEach((p) => byExamNum.set(p.exam_number.toLowerCase(), p));
-            imported.forEach((imp) => {
-              const key = imp.exam_number.toLowerCase();
-              const existing = byExamNum.get(key);
-              if (existing) {
-                byExamNum.set(key, {
-                  ...existing,
-                  full_name: imp.full_name || existing.full_name,
-                  class_name: imp.class_name || existing.class_name,
-                  nisn: imp.nisn !== '0090000000' ? imp.nisn : existing.nisn,
-                });
-              } else {
-                byExamNum.set(`${key}__${imp.id}`, imp);
-              }
-            });
+            const merged = [...participants, ...imported];
+            const unique = dedupeParticipants(merged);
+            const skipped = merged.length - unique.length;
 
-            const updated = Array.from(byExamNum.values());
-            onUpdateParticipants(updated);
-            saveParticipants(updated);
-            showToast(`Berhasil mengimpor ${imported.length} peserta dari file Excel! Total: ${updated.length} siswa.`);
-          } else {
-            showToast('Tidak ditemukan baris data siswa pada file Excel.');
+            onUpdateParticipants(unique);
+            saveParticipants(unique);
+
+            if (skipped > 0) {
+              showToast(`${imported.length} baris dibaca, ${skipped} data ganda dilewati, ${unique.length - participants.length} siswa baru ditambahkan.`);
+            } else {
+              showToast(`${imported.length} baris dibaca, ${unique.length - participants.length} siswa baru ditambahkan.`);
+            }
           }
+        } else {
+          showToast('Tidak ditemukan baris data siswa pada file Excel.');
         }
       } catch (err) {
         showToast('Gagal membaca file Excel. Pastikan format kolom sesuai.');

@@ -13,8 +13,8 @@
     "stamp_url": "cloud-media:stamp_url",
     "headmaster_city_date": "Jakarta, Mei 2026",
     "admin_pin": "123456",
-    "token_updated_at": "2026-12-15T07:39:16.275Z",
-    "active_exam_token": "AWXH5U",
+    "token_updated_at": "2026-12-15T08:05:57.057Z",
+    "active_exam_token": "6CWAZK",
     "school_city": "Pasuruan",
     "headmaster_name": "Drs. H. Bambang Sudiro, M.Pd.",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg"
@@ -202,15 +202,6 @@
       "session_name": "Sesi 3 (13:00 - 15:00 WIB)"
     },
     {
-      "id": "part-1797295079322",
-      "exam_number": "2026-101",
-      "full_name": "ABDULMUIZZULBASID",
-      "class_name": "7",
-      "nisn": "0096735481",
-      "is_active": true,
-      "status": "BELUM_UJIAN"
-    },
-    {
       "id": "part-import-1797259049245-1",
       "exam_number": "2026-102",
       "full_name": "ACHMAD RICKI NUR FADILLAH",
@@ -231,15 +222,6 @@
       "status": "BELUM_UJIAN",
       "session_id": "sesi-3",
       "session_name": "Sesi 3 (13:00 - 15:00 WIB)"
-    },
-    {
-      "id": "part-1797311802100",
-      "exam_number": "2026-103",
-      "full_name": "afikamaysarani",
-      "class_name": "9",
-      "nisn": "0092334136",
-      "is_active": true,
-      "status": "SELESAI"
     },
     {
       "id": "part-import-1797259049245-3",
@@ -319,15 +301,6 @@
       "session_name": "Sesi 3 (13:00 - 15:00 WIB)"
     },
     {
-      "id": "part-1797308699515",
-      "exam_number": "2026-110",
-      "full_name": "FAIRUS ISNAN ALFARIZY",
-      "class_name": "9",
-      "nisn": "0090000000",
-      "is_active": true,
-      "status": "BELUM_UJIAN"
-    },
-    {
       "id": "part-import-1797259049245-10",
       "exam_number": "2026-111",
       "full_name": "HAZIRAH",
@@ -359,24 +332,6 @@
       "status": "BELUM_UJIAN",
       "session_id": "sesi-2",
       "session_name": "Sesi 2 (10:00 - 12:00 WIB)"
-    },
-    {
-      "id": "part-1797311846274",
-      "exam_number": "2026-113",
-      "full_name": "M KELVIN MEY RITO SUBEKHI",
-      "class_name": "9",
-      "nisn": "0095324448",
-      "is_active": true,
-      "status": "SELESAI"
-    },
-    {
-      "id": "part-1797308761150",
-      "exam_number": "2026-113",
-      "full_name": "M KELVIN MEY RITO SUBKEHI",
-      "class_name": "9",
-      "nisn": "0090000000",
-      "is_active": true,
-      "status": "BELUM_UJIAN"
     },
     {
       "id": "part-import-1797259049245-13",
@@ -544,15 +499,6 @@
       "session_name": "Sesi 2 (10:00 - 12:00 WIB)"
     },
     {
-      "id": "part-1797311799405",
-      "exam_number": "2026-129",
-      "full_name": "RAHELLYDYZ SUKMA RAMADHAN",
-      "class_name": "8",
-      "nisn": "0099388816",
-      "is_active": true,
-      "status": "SELESAI"
-    },
-    {
       "id": "part-import-1797259049245-29",
       "exam_number": "2026-130",
       "full_name": "RENITA ANGGRAENI",
@@ -617,15 +563,6 @@
       "status": "BELUM_UJIAN",
       "session_id": "sesi-3",
       "session_name": "Sesi 3 (13:00 - 15:00 WIB)"
-    },
-    {
-      "id": "part-1797295593352",
-      "exam_number": "2026121",
-      "full_name": "MUCHAMMAD REZA FERDIANSYAH",
-      "class_name": "9",
-      "nisn": "0093546889",
-      "is_active": true,
-      "status": "BELUM_UJIAN"
     }
   ],
   "questions": [
@@ -18503,7 +18440,7 @@
       "id": "sesi-1",
       "active_subject_name": "Matematika TKA SMP/MTs",
       "notes": "Sesi Utama Pagi - Kelas 9 Unggulan & Reguler",
-      "session_token": "AWXH5U",
+      "session_token": "6CWAZK",
       "active_subject_id": "smp-tka-mat",
       "start_time": "07:30",
       "status": "BERJALAN"
@@ -18519,7 +18456,7 @@
       ],
       "end_time": "12:00",
       "active_subject_name": "Ilmu Pengetahuan Alam (IPA)",
-      "session_token": "AWXH5U",
+      "session_token": "6CWAZK",
       "max_capacity": 40,
       "active_subject_id": "smp-tka-ipa",
       "session_code": "SESI-02",
@@ -18536,7 +18473,7 @@
       ],
       "notes": "Sesi Khusus / Susulan / Remedial Terjadwal",
       "max_capacity": 30,
-      "session_token": "AWXH5U",
+      "session_token": "6CWAZK",
       "active_subject_name": "Ilmu Pengetahuan Sosial (IPS)",
       "end_time": "15:00",
       "status": "BERJALAN",

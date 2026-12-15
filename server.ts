@@ -844,6 +844,50 @@ let liveState: AppLiveState = {
     console.warn('[SyncHub] State load warning:', e);
   }
 
+/**
+ * Server-side duplicate guard: one record per student name + class and per exam number.
+ * Keeps the richest record when duplicates collide.
+ */
+function dedupeParticipantList(list: any[]): any[] {
+  const norm = (value: any) =>
+    String(value || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const score = (p: any) =>
+    (p?.exam_number ? 2 : 0) +
+    (p?.nisn && p.nisn !== '0090000000' && p.nisn !== '0000000000' ? 1 : 0) +
+    (p?.photo_url ? 1 : 0) +
+    (p?.session_id ? 1 : 0) +
+    (p?.status && p.status !== 'BELUM_UJIAN' ? 1 : 0);
+
+  const byId = new Map<string, any>();
+  for (const p of list) {
+    if (!p || !p.full_name) continue;
+    const id = String(p.id || '').trim();
+    if (!id) continue;
+    const existing = byId.get(id);
+    if (!existing) byId.set(id, { ...p, id });
+    else byId.set(id, score(p) > score(existing) ? { ...existing, ...p } : { ...p, ...existing });
+  }
+
+  const byStudent = new Map<string, any>();
+  for (const p of byId.values()) {
+    const nameKey = `${norm(p.full_name)}|${String(p.class_name || '').trim().toLowerCase()}`;
+    const examKey = String(p.exam_number || '').trim().toLowerCase();
+    const existing = byStudent.get(nameKey) || (examKey ? byStudent.get(`exam:${examKey}`) : undefined);
+    const winner = existing
+      ? score(p) > score(existing) ? { ...existing, ...p } : { ...p, ...existing }
+      : p;
+    byStudent.set(nameKey, winner);
+    if (examKey) byStudent.set(`exam:${examKey}`, winner);
+  }
+
+  const unique = new Map<string, any>();
+  for (const [key, p] of byStudent.entries()) {
+    if (key.startsWith('exam:')) continue;
+    unique.set(p.id, p);
+  }
+  return Array.from(unique.values());
+}
+
 function persistState() {
   const serialized = JSON.stringify(liveState, null, 2);
   try {
@@ -1121,20 +1165,7 @@ app.post('/api/sync/push', async (req, res) => {
           break;
         case 'participants':
           if (Array.isArray(payload)) {
-            const seenId = new Set<string>();
-            const seenStudent = new Set<string>();
-            const unique: any[] = [];
-            for (const p of payload) {
-              if (!p || !p.full_name) continue;
-              const id = String(p.id || '').trim();
-              if (!id) continue;
-              const studentKey = `${String(p.exam_number || '').trim().toLowerCase()}__${String(p.full_name).trim().toLowerCase()}`;
-              if (seenId.has(id) || seenStudent.has(studentKey)) continue;
-              seenId.add(id);
-              seenStudent.add(studentKey);
-              unique.push(p);
-            }
-            liveState.participants = unique;
+            liveState.participants = dedupeParticipantList(payload);
           }
           break;
         case 'questions':
@@ -1247,17 +1278,7 @@ app.post('/api/sync/participants', (req, res) => {
     });
 
     const merged = Array.from(byId.values());
-
-    // Remove duplicates that share the same student identity (exam number + name).
-    const seenStudent = new Set<string>();
-    const unique = merged.filter((p: any) => {
-      if (!p || !p.full_name) return false;
-      const key = `${String(p.exam_number || '').trim().toLowerCase()}__${String(p.full_name).trim().toLowerCase()}`;
-      if (seenStudent.has(key)) return false;
-      seenStudent.add(key);
-      return true;
-    });
-
+    const unique = dedupeParticipantList(merged);
     liveState.participants = unique;
     persistState();
     broadcastSyncEvent('participants', unique);

@@ -319,19 +319,51 @@ export const StudentLogin: React.FC<StudentLoginProps> = ({
       }
     }
 
-    // Verify Participant in Database or dynamically register new student
+    // Verify Participant: exam number must be unique, and name must match the owner.
+    const normalize = (v: string) =>
+      String(v || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
     let matchedParticipant = participants.find(
-      (p) =>
-        p.exam_number.toLowerCase() === cleanNum.toLowerCase() &&
-        (p.full_name.toLowerCase().includes(cleanName.toLowerCase()) ||
-          cleanName.toLowerCase().includes(p.full_name.toLowerCase()))
+      (p) => String(p.exam_number || '').trim().toLowerCase() === cleanNum.toLowerCase()
     );
 
-    if (!matchedParticipant) {
+    if (matchedParticipant) {
+      const ownerName = normalize(matchedParticipant.full_name);
+      const inputName = normalize(cleanName);
+      const nameMatches = ownerName === inputName;
+      if (!nameMatches) {
+        setIsVerifying(false);
+        setAlertModal({
+          isOpen: true,
+          title: 'Nomor Peserta Sudah Digunakan',
+          message: `Nomor peserta "${cleanNum}" sudah terdaftar atas nama siswa lain. Gunakan nomor peserta Anda sendiri sesuai kartu ujian, atau hubungi Proktor.`,
+          type: 'INACTIVE',
+        });
+        return;
+      }
+    } else {
       const defaultClassForGuest = !isAllClassesTarget(targetExam.target_classes)
         ? targetExam.target_classes?.[0] || '9'
         : '9';
-      // Create new participant dynamically so ANY custom input functions smoothly
+
+      // Prevent creating a second account with the same student name in the same class.
+      const duplicateName = participants.some(
+        (p) =>
+          normalize(p.full_name) === normalize(cleanName) &&
+          String(p.class_name || '').trim() === String(defaultClassForGuest).trim()
+      );
+      if (duplicateName) {
+        setIsVerifying(false);
+        setAlertModal({
+          isOpen: true,
+          title: 'Nama Siswa Sudah Terdaftar',
+          message: `Siswa bernama "${cleanName}" sudah terdaftar di kelas ${defaultClassForGuest}. Silakan gunakan nomor peserta yang terdaftar atau hubungi Proktor untuk menghapus data ganda.`,
+          type: 'INACTIVE',
+        });
+        return;
+      }
+
+      // Create new participant dynamically so custom input still works.
       matchedParticipant = {
         id: `part-${Date.now()}`,
         exam_number: cleanNum,

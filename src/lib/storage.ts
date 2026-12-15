@@ -1789,37 +1789,86 @@ function normalizeNameKey(value: string): string {
 }
 
 /**
- * Removes duplicate student records caused by sync races.
- * Two records are duplicates only when BOTH exam number and name match,
- * so different students who happen to share a name are preserved.
+ * Removes duplicate student records caused by sync races or repeated entry.
+ * A student is identified by name + class, and by exam number.
+ * The richest record wins; homonyms in different classes stay separate.
  */
 export function dedupeParticipants(list: Participant[]): Participant[] {
   const score = (p: Participant) =>
     (p.exam_number ? 2 : 0) +
-    (p.nisn && p.nisn !== '0090000000' ? 1 : 0) +
+    (p.nisn && p.nisn !== '0090000000' && p.nisn !== '0000000000' ? 1 : 0) +
     (p.photo_url ? 1 : 0) +
     (p.session_id ? 1 : 0) +
     (p.status && p.status !== 'BELUM_UJIAN' ? 1 : 0);
 
+  const mergeInto = (existing: Participant, incoming: Participant): Participant =>
+    score(incoming) > score(existing) ? { ...existing, ...incoming } : { ...incoming, ...existing };
+
+  // 1) Collapse identical ids.
   const byId = new Map<string, Participant>();
   for (const raw of list) {
     if (!raw || !raw.full_name) continue;
     const id = String(raw.id || '').trim();
     if (!id) continue;
     const existing = byId.get(id);
-    byId.set(id, existing && score(existing) >= score(raw) ? { ...raw, ...existing, id } : { ...existing, ...raw, id });
+    byId.set(id, existing ? mergeInto(existing, raw) : { ...raw, id });
   }
 
+  // 2) Collapse duplicate students: same name + class, or same exam number.
   const byStudent = new Map<string, Participant>();
   for (const p of byId.values()) {
-    const key = `${String(p.exam_number || '').trim().toLowerCase()}__${normalizeNameKey(p.full_name)}`;
-    const existing = byStudent.get(key);
-    if (!existing || score(p) > score(existing)) {
-      byStudent.set(key, p);
+    const nameKey = `${normalizeNameKey(p.full_name)}|${String(p.class_name || '').trim().toLowerCase()}`;
+    const examKey = String(p.exam_number || '').trim().toLowerCase();
+    const existing = byStudent.get(nameKey) || (examKey ? byStudent.get(`exam:${examKey}`) : undefined);
+    if (!existing) {
+      byStudent.set(nameKey, p);
+      if (examKey) byStudent.set(`exam:${examKey}`, p);
+      continue;
     }
+    const winner = mergeInto(existing, p);
+    byStudent.set(nameKey, winner);
+    if (examKey) byStudent.set(`exam:${examKey}`, winner);
   }
 
-  return Array.from(byStudent.values());
+  // Collect unique records (ignore the auxiliary exam: keys).
+  const unique = new Map<string, Participant>();
+  for (const [key, p] of byStudent.entries()) {
+    if (key.startsWith('exam:')) continue;
+    const existing = unique.get(p.id);
+    unique.set(p.id, existing ? mergeInto(existing, p) : p);
+  }
+  return Array.from(unique.values());
+}
+
+/** True when another participant already uses this exam number (excluding one id). */
+export function isExamNumberTaken(
+  list: Participant[],
+  examNumber: string,
+  ignoreId?: string
+): boolean {
+  const target = String(examNumber || '').trim().toLowerCase();
+  if (!target) return false;
+  return list.some(
+    (p) => p.id !== ignoreId && String(p.exam_number || '').trim().toLowerCase() === target
+  );
+}
+
+/** True when another participant already has the same name in the same class. */
+export function isStudentNameTaken(
+  list: Participant[],
+  fullName: string,
+  className: string,
+  ignoreId?: string
+): boolean {
+  const nameKey = normalizeNameKey(fullName);
+  const classKey = String(className || '').trim().toLowerCase();
+  if (!nameKey) return false;
+  return list.some(
+    (p) =>
+      p.id !== ignoreId &&
+      normalizeNameKey(p.full_name) === nameKey &&
+      String(p.class_name || '').trim().toLowerCase() === classKey
+  );
 }
 
 export function mergeParticipantsNonDestructive(
