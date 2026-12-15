@@ -785,7 +785,7 @@ interface ServerFeedItem {
 const SELF_HOSTED =
   process.env.CBT_SELF_HOSTED === '1' || process.argv.includes('--self-hosted');
 
-const DATA_VERSION = '2026-12-15-clean-v3';
+const DATA_VERSION = '2026-12-15-clean-v4';
 
 const DB_FILE_PATH = process.env.CBT_STATE_FILE
   ? path.resolve(process.env.CBT_STATE_FILE)
@@ -833,6 +833,7 @@ let liveState: AppLiveState = {
         if (parsed.violations) parsed.violations = [];
         if (parsed.monitoringFeeds) parsed.monitoringFeeds = {};
         if (parsed.proctorWarnings) parsed.proctorWarnings = {};
+        if (parsed.scheduleSessions) parsed.scheduleSessions = [];
         // Keep: settings, exams, questions, accounts, scheduleSessions
         parsed.data_version = DATA_VERSION;
       }

@@ -103,7 +103,7 @@ export const ExamSessionManagement: React.FC = () => {
   const [schedCode, setSchedCode] = useState<string>('SESI-01');
   const [schedStart, setSchedStart] = useState<string>('07:30');
   const [schedEnd, setSchedEnd] = useState<string>('09:30');
-  const [schedRoom, setSchedRoom] = useState<string>('Lab Komputer 1 (Server A)');
+  const [schedRoom, setSchedRoom] = useState<string>('Lab Komputer 1');
   const [schedStatus, setSchedStatus] = useState<SessionExecutionStatus>('SIAP');
   const [schedToken, setSchedToken] = useState<string>('TKA26');
   const [schedCapacity, setSchedCapacity] = useState<number>(40);
@@ -237,7 +237,7 @@ export const ExamSessionManagement: React.FC = () => {
       setSchedCode(`SESI-0${nextNum}`);
       setSchedStart(nextNum === 1 ? '07:30' : nextNum === 2 ? '10:00' : '13:00');
       setSchedEnd(nextNum === 1 ? '09:30' : nextNum === 2 ? '12:00' : '15:00');
-      setSchedRoom('Lab Komputer 1 (Server A)');
+      setSchedRoom('Lab Komputer 1');
       setSchedStatus('SIAP');
       setSchedToken(`SESI${nextNum}`);
       setSchedCapacity(40);
@@ -1124,7 +1124,7 @@ export const ExamSessionManagement: React.FC = () => {
                     type="text"
                     value={schedRoom}
                     onChange={(e) => setSchedRoom(e.target.value)}
-                    placeholder="Lab Komputer 1 (Server A)"
+                      placeholder="Lab Komputer 1"
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
                     required
                   />

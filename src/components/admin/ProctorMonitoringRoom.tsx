@@ -550,20 +550,16 @@ export const ProctorMonitoringRoom: React.FC<ProctorMonitoringRoomProps> = ({
                 title={
                   isLab2User
                     ? 'Dibatasi: Pengawas Lab 2 tidak diizinkan mengakses Monitoring Lab 1'
-                    : 'Akses Pengawas Lab Komputer 1 (Monitoring Ujian Sesi 1)'
+                    : 'Akses Pengawas Lab Komputer 1 Sesi 1 (Monitoring Ujian Sesi 1)'
                 }
               >
                 <Building2 className="w-3.5 h-3.5 text-cyan-300" />
-                <span>Pengawas Lab Komputer 1</span>
+                <span>Pengawas Lab Komputer 1 Sesi 1</span>
                 {isLab2User ? (
                   <span className="px-1.5 py-0.2 text-[9px] bg-rose-500/20 text-rose-400 rounded border border-rose-500/30 font-mono flex items-center gap-0.5">
                     <Lock className="w-2.5 h-2.5" /> Dibatasi
                   </span>
-                ) : (
-                  <span className="px-1.5 py-0.2 text-[9px] bg-emerald-500/20 text-emerald-300 rounded border border-emerald-500/30 font-mono">
-                    Sesi 1
-                  </span>
-                )}
+                ) : null}
               </button>
 
               <button
@@ -585,20 +581,16 @@ export const ProctorMonitoringRoom: React.FC<ProctorMonitoringRoomProps> = ({
                 title={
                   isLab1User
                     ? 'Dibatasi: Pengawas Lab 1 tidak diizinkan mengakses Monitoring Lab 2'
-                    : 'Akses Pengawas Lab Komputer 2 (Monitoring Ujian Sesi 2)'
+                    : 'Akses Pengawas Lab Komputer 2 Sesi 2 (Monitoring Ujian Sesi 2)'
                 }
               >
                 <Server className="w-3.5 h-3.5 text-indigo-300" />
-                <span>Pengawas Lab Komputer 2</span>
+                <span>Pengawas Lab Komputer 2 Sesi 2</span>
                 {isLab1User ? (
                   <span className="px-1.5 py-0.2 text-[9px] bg-rose-500/20 text-rose-400 rounded border border-rose-500/30 font-mono flex items-center gap-0.5">
                     <Lock className="w-2.5 h-2.5" /> Dibatasi
                   </span>
-                ) : (
-                  <span className="px-1.5 py-0.2 text-[9px] bg-indigo-500/20 text-indigo-300 rounded border border-indigo-500/30 font-mono">
-                    Sesi 2
-                  </span>
-                )}
+                ) : null}
               </button>
             </div>
 
@@ -1018,8 +1010,8 @@ export const ProctorMonitoringRoom: React.FC<ProctorMonitoringRoomProps> = ({
             <Video className="w-4 h-4 text-emerald-400 animate-pulse shrink-0" />
             <span>
               {activeRoom === 'LAB_2'
-                ? 'Monitoring Aktif: Pengawas Ruang Lab Komputer 2 — Ujian Shift Sesi 2'
-                : 'Monitoring Aktif: Pengawas Ruang Lab Komputer 1 — Ujian Shift Sesi 1'}
+                ? 'Monitoring Aktif: Pengawas Lab Komputer 2 Sesi 2 — Ujian Shift Sesi 2'
+                : 'Monitoring Aktif: Pengawas Lab Komputer 1 Sesi 1 — Ujian Shift Sesi 1'}
             </span>
           </div>
 

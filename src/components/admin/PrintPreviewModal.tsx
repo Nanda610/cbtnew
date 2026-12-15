@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Printer,
   X,
@@ -12,6 +12,8 @@ import {
   FileText,
   HelpCircle,
   Eye,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
 
 interface PrintPreviewModalProps {
@@ -37,8 +39,9 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 }) => {
   const [zoomLevel, setZoomLevel] = useState<number>(85); // %
   const [showGuides, setShowGuides] = useState<boolean>(true);
-
-  if (!isOpen) return null;
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [isPrinting, setIsPrinting] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const handleZoomIn = () => {
     setZoomLevel((prev) => Math.min(prev + 15, 150));
@@ -70,6 +73,8 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
   const scaledWidth = 210 * (zoomLevel / 100); // mm
   const scaledHeight = 297 * (zoomLevel / 100); // mm
+
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-70 flex flex-col bg-slate-950/95 backdrop-blur-md text-slate-100 overflow-hidden animate-in fade-in duration-200">
@@ -146,16 +151,26 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             <span className="hidden sm:inline">Unduh HTML</span>
           </button>
 
-          {/* Primary Print Button */}
+            {/* Primary Print Button */}
           <button
             type="button"
-            onClick={() => {
-              onPrint();
-            }}
-            className="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg shadow-indigo-950/60 transition"
+            onClick={handlePrint}
+            disabled={isPrinting}
+            className="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg shadow-indigo-950/60 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Printer className="w-4 h-4" />
-            <span>🖨️ Cetak Sekarang / Simpan PDF</span>
+            <>
+              {isPrinting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Memproses...</span>
+                </>
+              ) : (
+                <>
+                  <Printer className="w-4 w-4" />
+                  <span>🖨️ Cetak Sekarang / Simpan PDF</span>
+                </>
+              )}
+            </>
           </button>
 
           {/* Close */}
@@ -192,6 +207,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             >
               {/* Native Iframe Rendering HTML A4 exact Document */}
               <iframe
+                ref={iframeRef}
                 srcDoc={htmlContent}
                 title="Pratinjau Cetak A4"
                 className="w-[210mm] h-[297mm] border-none block"
@@ -200,6 +216,12 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   height: '297mm',
                   border: 'none',
                 }}
+                onLoad={() => {
+                  // Mark iframe as loaded and ready for printing
+                  // Small delay to ensure content is fully rendered
+                  setTimeout(() => setIframeLoaded(true), 100);
+                }}
+                sandbox="allow-scripts allow-same-origin allow-forms"
               />
             </div>
           </div>
@@ -273,13 +295,23 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <div className="pt-3 border-t border-slate-800 space-y-2">
             <button
               type="button"
-              onClick={() => {
-                onPrint();
-              }}
-              className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer transition"
+              onClick={handlePrint}
+              disabled={isPrinting}
+              className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Printer className="w-4 h-4" />
-              <span>Cetak / Simpan PDF</span>
+              <>
+                {isPrinting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Memproses...</span>
+                  </>
+                ) : (
+                  <>
+                    <Printer className="w-4 w-4" />
+                    <span>Cetak / Simpan PDF</span>
+                  </>
+                )}
+              </>
             </button>
             <button
               type="button"
@@ -294,3 +326,5 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
     </div>
   );
 };
+
+export default PrintPreviewModal;

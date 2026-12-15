@@ -457,9 +457,9 @@ export const StudentLoginCardModal: React.FC<StudentLoginCardModalProps> = ({
     const htmlContent = generateA4Html();
     
     // Open a new window for printing (more reliable than iframe)
-    const printWindow = window.open('', '_blank', 'width=800,height=600');
+    const printWindow = window.open('', '_blank', 'width=1024,height=768');
     if (!printWindow) {
-      alert('Popup diblokir oleh browser. Silakan izinkan popup untuk mencetak.');
+      alert('Popup diblokir oleh browser. Silakan izinkan popup untuk mencetak, lalu coba lagi.');
       return;
     }
     
@@ -467,8 +467,8 @@ export const StudentLoginCardModal: React.FC<StudentLoginCardModalProps> = ({
     printWindow.document.write(htmlContent);
     printWindow.document.close();
     
-    // Wait for content to load then print
-    setTimeout(() => {
+    // Wait for content to fully load then print
+    printWindow.onload = () => {
       try {
         printWindow.focus();
         printWindow.print();
@@ -478,7 +478,19 @@ export const StudentLoginCardModal: React.FC<StudentLoginCardModalProps> = ({
         console.error('Print failed:', err);
         alert('Gagal mencetak. Silakan coba lagi atau gunakan browser lain.');
       }
-    }, 500);
+    };
+    
+    // Fallback: if onload doesn't fire within 3 seconds, try to print anyway
+    setTimeout(() => {
+      if (printWindow && !printWindow.closed) {
+        try {
+          printWindow.focus();
+          printWindow.print();
+        } catch (err) {
+          console.error('Print fallback failed:', err);
+        }
+      }
+    }, 3000);
   };
 
   // Action: Export Excel Kredensial Kartu Login (Token Asesmen is HIDDEN)
