@@ -87,16 +87,20 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
       ? 'Semua Sesi (Seluruh Peserta)'
       : schedule?.session_name || `Sesi ${activeSessionFilter}`;
 
-  const schoolName = settings.school_name || reportMeta.schoolName || 'Satuan Pendidikan';
-  const eventName = settings.exam_event_name || reportMeta.examEventName || 'Ujian Berbasis Komputer';
-  const academicYear = settings.academic_year || reportMeta.academicYear || '';
-  const cityName = settings.school_city || reportMeta.locationCity || 'Pasuruan';
-  const headName = settings.headmaster_name || 'Kepala Sekolah';
-  const headNip = settings.headmaster_nip || '';
-  const proctorName = settings.proctor_name || reportMeta.chiefProctorName || 'Proktor Ujian';
-  const proctorNip = settings.proctor_nip || reportMeta.chiefProctorNip || '';
-  const supervisorName = settings.supervisor_name || sessionProctors[0]?.fullName || 'Pengawas Ruang';
-  const supervisorNip = settings.supervisor_nip || sessionProctors[0]?.nip || '';
+  const schoolName = localSettings.school_name || reportMeta.schoolName || 'Satuan Pendidikan';
+  const eventName = localSettings.exam_event_name || reportMeta.examEventName || 'Ujian Berbasis Komputer';
+  const academicYear = localSettings.academic_year || reportMeta.academicYear || '';
+  const cityName = localSettings.school_city || reportMeta.locationCity || 'Pasuruan';
+  const headName = localSettings.headmaster_name || 'Kepala Sekolah';
+  const headNip = localSettings.headmaster_nip || '';
+  const proctorName =
+    localSettings.proctor_name || sessionProctors[0]?.fullName || reportMeta.chiefProctorName || 'Proktor Ujian';
+  const proctorNip =
+    localSettings.proctor_nip || sessionProctors[0]?.nip || reportMeta.chiefProctorNip || '';
+  const supervisorName =
+    localSettings.supervisor_name || sessionProctors[1]?.fullName || sessionProctors[0]?.fullName || 'Pengawas Ruang';
+  const supervisorNip =
+    localSettings.supervisor_nip || sessionProctors[1]?.nip || sessionProctors[0]?.nip || '';
   const uploadSignature = (field: 'signature_url' | 'proctor_signature_url' | 'supervisor_signature_url', file?: File) => {
     if (!file) return;
     const reader = new FileReader();
@@ -113,7 +117,7 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
     <div className="text-center text-xs min-w-[180px]">
       <p className="font-bold">{title}</p>
       <div className="relative mx-auto mt-2 flex h-20 w-36 items-center justify-center">
-        {showStamp && settings.stamp_url && <img src={settings.stamp_url} alt="Stempel" className="absolute h-16 opacity-80" />}
+        {showStamp && localSettings.stamp_url && <img src={localSettings.stamp_url} alt="Stempel" className="absolute h-16 opacity-80" />}
         {signatureUrl && <img src={signatureUrl} alt={`TTD ${title}`} className="relative z-10 max-h-16 object-contain" />}
       </div>
       <p className="font-bold uppercase underline">{name}</p>
@@ -523,9 +527,9 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
 
               {/* Signatures Footer */}
               <div className="grid grid-cols-3 gap-4 pt-4 font-serif">
-                {signatureBlock('Kepala Sekolah', headName, headNip, settings.signature_url, true)}
-                {signatureBlock('Pengawas Ruang', supervisorName, supervisorNip, settings.supervisor_signature_url)}
-                {signatureBlock(`Proktor, ${cityName}`, proctorName, proctorNip, settings.proctor_signature_url)}
+                {signatureBlock('Kepala Sekolah', headName, headNip, localSettings.signature_url, true)}
+                {signatureBlock('Pengawas Ruang', supervisorName, supervisorNip, localSettings.supervisor_signature_url)}
+                {signatureBlock(`Proktor, ${cityName}`, proctorName, proctorNip, localSettings.proctor_signature_url)}
               </div>
             </div>
           )}
@@ -594,9 +598,9 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
 
               {/* Signatures Footer */}
               <div className="grid grid-cols-3 gap-4 pt-6 font-serif">
-                {signatureBlock('Kepala Sekolah', headName, headNip, settings.signature_url, true)}
-                {signatureBlock('Pengawas Ruang', supervisorName, supervisorNip, settings.supervisor_signature_url)}
-                {signatureBlock(`Proktor, ${cityName}`, proctorName, proctorNip, settings.proctor_signature_url)}
+                {signatureBlock('Kepala Sekolah', headName, headNip, localSettings.signature_url, true)}
+                {signatureBlock('Pengawas Ruang', supervisorName, supervisorNip, localSettings.supervisor_signature_url)}
+                {signatureBlock(`Proktor, ${cityName}`, proctorName, proctorNip, localSettings.proctor_signature_url)}
               </div>
             </div>
           )}
@@ -674,9 +678,9 @@ export const KemendikbudOfficialDocs: React.FC<KemendikbudOfficialDocsProps> = (
                 <p className="mb-4">Demikian Berita Acara ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.</p>
                 
                 <div className="grid grid-cols-3 gap-4 pt-2">
-                  {signatureBlock('Kepala Sekolah', headName, headNip, settings.signature_url, true)}
-                  {signatureBlock('Pengawas Ruang', supervisorName, supervisorNip, settings.supervisor_signature_url)}
-                  {signatureBlock(`Proktor, ${cityName}, ${formattedDateString}`, proctorName, proctorNip, settings.proctor_signature_url)}
+                  {signatureBlock('Kepala Sekolah', headName, headNip, localSettings.signature_url, true)}
+                  {signatureBlock('Pengawas Ruang', supervisorName, supervisorNip, localSettings.supervisor_signature_url)}
+                  {signatureBlock(`Proktor, ${cityName}, ${formattedDateString}`, proctorName, proctorNip, localSettings.proctor_signature_url)}
                 </div>
               </div>
 

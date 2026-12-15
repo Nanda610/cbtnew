@@ -128,6 +128,7 @@ import {
   questionFingerprint,
   persistQuestionsToFirestore,
   saveExamResults,
+  deleteExamResults,
   resetParticipantSession,
   resetAllCheatingLocks,
   resetAllResultsAndSessions,
@@ -1195,10 +1196,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         const selected = new Set(ids);
         const updated = results.filter((result) => !selected.has(resultKey(result)));
         onUpdateResults?.(updated);
-        saveExamResults(updated);
+        deleteExamResults(ids);
         setSelectedResultIds((prev) => prev.filter((id) => !selected.has(id)));
         setResultsPage(1);
-        showToast(`${ids.length} rekap nilai berhasil dihapus.`);
+        showToast(`${ids.length} rekap nilai berhasil dihapus permanen.`);
       },
     });
   };
@@ -3104,6 +3105,60 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </div>
                         </div>
                       )}
+                    </div>
+                  </div>
+
+                  {/* Identitas Proktor & Pengawas untuk Tanda Tangan Dokumen Resmi */}
+                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4 space-y-3">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                        Identitas Proktor &amp; Pengawas (Tanda Tangan Dokumen Resmi)
+                      </h4>
+                      <p className="mt-0.5 text-[11px] text-slate-400">
+                        Nama ini dipakai otomatis pada kolom tanda tangan Proktor dan Pengawas di Daftar Hadir, Berita Acara, dan dokumen resmi lainnya.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-300">Nama Proktor</label>
+                        <input
+                          type="text"
+                          value={tempSettings.proctor_name || ''}
+                          onChange={(e) => setTempSettings({ ...tempSettings, proctor_name: e.target.value })}
+                          placeholder="Contoh: Ahmad Subekti, S.Pd."
+                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-200 outline-none focus:border-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-300">NIP / NUPTK Proktor</label>
+                        <input
+                          type="text"
+                          value={tempSettings.proctor_nip || ''}
+                          onChange={(e) => setTempSettings({ ...tempSettings, proctor_nip: e.target.value })}
+                          placeholder="19800101 200501 1 001"
+                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-200 outline-none focus:border-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-300">Nama Pengawas Ruang</label>
+                        <input
+                          type="text"
+                          value={tempSettings.supervisor_name || ''}
+                          onChange={(e) => setTempSettings({ ...tempSettings, supervisor_name: e.target.value })}
+                          placeholder="Contoh: Siti Aminah, S.Pd."
+                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-200 outline-none focus:border-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-300">NIP / NUPTK Pengawas</label>
+                        <input
+                          type="text"
+                          value={tempSettings.supervisor_nip || ''}
+                          onChange={(e) => setTempSettings({ ...tempSettings, supervisor_nip: e.target.value })}
+                          placeholder="19850202 201001 2 002"
+                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-200 outline-none focus:border-emerald-500"
+                        />
+                      </div>
                     </div>
                   </div>
 

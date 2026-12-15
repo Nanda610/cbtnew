@@ -1120,7 +1120,22 @@ app.post('/api/sync/push', async (req, res) => {
           liveState.exams = Array.isArray(payload) ? payload : liveState.exams;
           break;
         case 'participants':
-          liveState.participants = Array.isArray(payload) ? payload : liveState.participants;
+          if (Array.isArray(payload)) {
+            const seenId = new Set<string>();
+            const seenStudent = new Set<string>();
+            const unique: any[] = [];
+            for (const p of payload) {
+              if (!p || !p.full_name) continue;
+              const id = String(p.id || '').trim();
+              if (!id) continue;
+              const studentKey = `${String(p.exam_number || '').trim().toLowerCase()}__${String(p.full_name).trim().toLowerCase()}`;
+              if (seenId.has(id) || seenStudent.has(studentKey)) continue;
+              seenId.add(id);
+              seenStudent.add(studentKey);
+              unique.push(p);
+            }
+            liveState.participants = unique;
+          }
           break;
         case 'questions':
           liveState.questions = Array.isArray(payload) ? payload : liveState.questions;
@@ -1232,10 +1247,21 @@ app.post('/api/sync/participants', (req, res) => {
     });
 
     const merged = Array.from(byId.values());
-    liveState.participants = merged;
+
+    // Remove duplicates that share the same student identity (exam number + name).
+    const seenStudent = new Set<string>();
+    const unique = merged.filter((p: any) => {
+      if (!p || !p.full_name) return false;
+      const key = `${String(p.exam_number || '').trim().toLowerCase()}__${String(p.full_name).trim().toLowerCase()}`;
+      if (seenStudent.has(key)) return false;
+      seenStudent.add(key);
+      return true;
+    });
+
+    liveState.participants = unique;
     persistState();
-    broadcastSyncEvent('participants', merged);
-    return res.json({ success: true, count: merged.length });
+    broadcastSyncEvent('participants', unique);
+    return res.json({ success: true, count: unique.length });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }

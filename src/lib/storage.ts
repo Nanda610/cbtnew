@@ -1187,7 +1187,7 @@ export function initOnlineRealtimeSync(): void {
             if (Array.isArray(data)) {
               // Self-hosted server owns the participant list; never resurrect old students.
               const merged = isVercelHost ? mergeParticipantsNonDestructive(data, true) : data;
-              saveParticipantsLocalOnly(merged);
+              saveParticipantsLocalOnly(dedupeParticipants(merged));
               notifyDataChanged('participants');
             }
             break;
@@ -1640,8 +1640,8 @@ export async function saveInstitutionSettings(settings: InstitutionSettings): Pr
     academicYear: settings.academic_year || reportMeta.academicYear,
     examEventName: settings.exam_event_name || reportMeta.examEventName,
     locationCity: settings.school_city || reportMeta.locationCity,
-    chiefProctorName: settings.headmaster_name || reportMeta.chiefProctorName,
-    chiefProctorNip: settings.headmaster_nip || reportMeta.chiefProctorNip,
+    chiefProctorName: settings.proctor_name || settings.headmaster_name || reportMeta.chiefProctorName,
+    chiefProctorNip: settings.proctor_nip || settings.headmaster_nip || reportMeta.chiefProctorNip,
   });
   notifyDataChanged('settings');
 
@@ -1780,6 +1780,48 @@ function getRawLocalParticipants(): Participant[] {
  * Non-destructively merges participant records from all local keys, backup vault,
  * exam results, active sessions, monitoring feeds, INITIAL_PARTICIPANTS, and incoming remote arrays.
  */
+function normalizeNameKey(value: string): string {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Removes duplicate student records caused by sync races.
+ * Two records are duplicates only when BOTH exam number and name match,
+ * so different students who happen to share a name are preserved.
+ */
+export function dedupeParticipants(list: Participant[]): Participant[] {
+  const score = (p: Participant) =>
+    (p.exam_number ? 2 : 0) +
+    (p.nisn && p.nisn !== '0090000000' ? 1 : 0) +
+    (p.photo_url ? 1 : 0) +
+    (p.session_id ? 1 : 0) +
+    (p.status && p.status !== 'BELUM_UJIAN' ? 1 : 0);
+
+  const byId = new Map<string, Participant>();
+  for (const raw of list) {
+    if (!raw || !raw.full_name) continue;
+    const id = String(raw.id || '').trim();
+    if (!id) continue;
+    const existing = byId.get(id);
+    byId.set(id, existing && score(existing) >= score(raw) ? { ...raw, ...existing, id } : { ...existing, ...raw, id });
+  }
+
+  const byStudent = new Map<string, Participant>();
+  for (const p of byId.values()) {
+    const key = `${String(p.exam_number || '').trim().toLowerCase()}__${normalizeNameKey(p.full_name)}`;
+    const existing = byStudent.get(key);
+    if (!existing || score(p) > score(existing)) {
+      byStudent.set(key, p);
+    }
+  }
+
+  return Array.from(byStudent.values());
+}
+
 export function mergeParticipantsNonDestructive(
   incomingList: Participant[] = [],
   respectDeleted: boolean = true
@@ -2006,14 +2048,14 @@ function withNumericClass(participants: Participant[]): Participant[] {
 export function getParticipants(): Participant[] {
   if (typeof window === 'undefined') return withNumericClass(INITIAL_PARTICIPANTS);
   if (localStorage.getItem(PARTICIPANTS_KEY)) {
-    return withNumericClass(getRawLocalParticipants());
+    return withNumericClass(dedupeParticipants(getRawLocalParticipants()));
   }
-  return withNumericClass(mergeParticipantsNonDestructive([], true));
+  return withNumericClass(dedupeParticipants(mergeParticipantsNonDestructive([], true)));
 }
 
 export function saveParticipants(participants: Participant[]): void {
   if (typeof window === 'undefined') return;
-  const cleaned = cleanFirestoreData(participants);
+  const cleaned = cleanFirestoreData(dedupeParticipants(participants));
   saveParticipantsLocalOnly(cleaned);
   markAdminRevision('participants');
   notifyDataChanged('participants');
@@ -2320,23 +2362,31 @@ export function getExamResults(): ExamResult[] {
 
 export function saveExamResults(results: ExamResult[]): void {
   if (typeof window === 'undefined') return;
-  const current = getExamResults();
-  const currentIds = new Set(current.map(resultKeyOf));
-  const incomingIds = new Set(results.map(resultKeyOf));
-  const deleted = Array.from(currentIds).filter((id) => !incomingIds.has(id));
-  if (deleted.length > 0) {
-    tombstoneResultIds(deleted);
-  }
-  // A result that is present again (e.g. re-test) must not stay hidden.
-  clearResultTombstonesForIds(Array.from(incomingIds));
+  // Never auto-tombstone here: a stale partial list must not permanently hide results.
+  // But a result explicitly present in this list must be visible again.
+  clearResultTombstonesForIds(results.map(resultKeyOf));
   localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
   markAdminRevision('results');
   notifyDataChanged('results');
   persistResultsToFirestore(results).catch(() => {});
 }
 
+/** Explicit delete used by admin UI: records tombstones so deleted results never return. */
+export function deleteExamResults(ids: string[]): void {
+  if (typeof window === 'undefined' || ids.length === 0) return;
+  const dead = new Set(ids);
+  tombstoneResultIds(ids);
+  const remaining = getExamResults().filter((result) => !dead.has(resultKeyOf(result)));
+  localStorage.setItem(RESULTS_KEY, JSON.stringify(remaining));
+  markAdminRevision('results');
+  notifyDataChanged('results');
+  persistResultsToFirestore(remaining).catch(() => {});
+}
+
 export function addExamResult(result: ExamResult): void {
   const all = getExamResults();
+  // A fresh submission must not stay hidden by an earlier deletion.
+  clearResultTombstonesForIds([resultKeyOf(result)]);
   const existingIdx = all.findIndex(
     (r) => r.participant_id === result.participant_id && r.exam_id === result.exam_id
   );
