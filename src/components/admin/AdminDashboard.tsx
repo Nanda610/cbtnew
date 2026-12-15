@@ -418,6 +418,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       school_name: String(tempSettings.school_name || '').trim(),
       exam_event_name: String(tempSettings.exam_event_name || '').trim(),
       admin_pin: String(tempSettings.admin_pin || '').trim(),
+      // Explicitly preserve KOP fields
+      kop_dinas_name: String(tempSettings.kop_dinas_name || '').trim(),
+      kop_banner_url: String(tempSettings.kop_banner_url || '').trim(),
+      kop_logo_url: String(tempSettings.kop_logo_url || '').trim(),
+      kop_secondary_logo_url: String(tempSettings.kop_secondary_logo_url || '').trim(),
     };
     if (!nextSettings.academic_year) {
       setSettingsSuccessMsg('Tahun pelajaran wajib diisi, misalnya 2025/2026.');
